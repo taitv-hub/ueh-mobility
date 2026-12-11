@@ -13,9 +13,11 @@ Tùy chọn cho lập trình viên có Node 18+: `node server.js`; kiểm thử 
 
 ## Bấm thử
 
+Trang chủ là phần giới thiệu và hướng dẫn. **Chạy thử hành trình** mở chuỗi mô phỏng E302 → A.203 tự chạy; **Thử giữ chỗ** và **Thử quét xe** mở trang thao tác tương ứng. Xe, vé và bãi đỗ đều là dữ liệu mẫu. Các chế độ quét camera và nhập mã vẫn có trong phần mở rộng.
+
 * Chọn **Thử hành trình từ phòng E → phòng A**, rồi **Đi thử từ phòng**. Nhân vật đi từ cửa phòng qua CT1 xuống trệt, qua cổng Nguyễn Văn Thủ tới trạm E. Đến cuối cảnh sẽ chuyển sang OSM. Thanh tiến độ cho phép tua nhanh. Chọn xe máy điện để đi ra xe XM-01.
 * Xe điện E → A.203: điền hoặc quét QR xe, xác nhận thuê, bấm **Chạy thử Xe máy điện**. Tuyến liền tới cổng xe A-P1 mô phỏng. Thử trả tại bãi khác trước, sau đó chọn A-P1. Khi trả thành công, hướng dẫn tiếp từ cửa đi bộ A-P1 qua sảnh lên phòng.
-* FLEX A → E302: chọn điểm đi A, phòng E302 và FLEX. Bật lượt V để ghé trạm V hoặc bỏ chọn để đi thẳng. Giữ một chỗ rồi thử mã sai, mã đúng trên vé và quét lại. Sau khi lên xe mới dùng được **Xác nhận xuống tại trạm E**, rồi **Đi tiếp đến phòng**. Chiều E → A luôn đi thẳng.
+* FLEX A → E302: chọn điểm đi A, phòng E302 và FLEX. Bật lượt V để ghé trạm V hoặc bỏ chọn để đi thẳng. Giữ một chỗ rồi thử mã sai, mã đúng trên vé và quét lại. Sau khi lên xe mới dùng được **Xác nhận xuống xe** để sang phần chỉ dẫn đến phòng. Chiều E → A luôn đi thẳng.
 * Bấm tiêu đề cảnh 3D để thu gọn. Chỉ dẫn chữ vẫn dùng được. Việc chạy thử, tua hoặc đổi góc nhìn không thay đổi trạng thái vé hoặc lượt thuê.
 * Kiểm tra trên preview 4173 ở khung desktop và 390 × 844. Cả hai hành trình giữ đúng phòng, từ chối bãi sai, chặn xuống xe khi chưa quét và từ chối mã quét lặp.
 
