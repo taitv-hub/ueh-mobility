@@ -1,6 +1,323 @@
-// Dữ liệu trạm có nguồn UEH; tất cả điểm, thời gian và hình học còn lại là mô phỏng.
-export const stations={A:{name:'Trạm A',address:'Đối diện 138B Nguyễn Đình Chiểu',verified:true},V:{name:'Trạm V',address:'115 Trần Quốc Thảo',verified:true},E:{name:'Trạm E',address:'06 Phan Kế Bính',verified:true}};
-export const rooms=[{id:'A.203',campus:'A',building:'A',floor:2,door:'Cửa A.203',provenance:'Mô phỏng'}, {id:'A.405',campus:'A',building:'A',floor:4,door:'Cửa A.405',provenance:'Mô phỏng'}, {id:'E302',campus:'E',building:'E',floor:3,door:'Cửa E302',provenance:'Mã phòng và tầng theo TCH'}, {id:'E501',campus:'E',building:'E',floor:5,door:'Cửa E501',provenance:'Mã phòng và tầng theo TCH'}];
-export const parking={A:{id:'A-P1',vehicle:'Cổng xe bãi A-P1',pedestrian:'Cửa đi bộ A-P1',lobby:'Sảnh A'},E:{id:'E-P1',vehicle:'Cổng xe bãi E-P1',pedestrian:'Cửa đi bộ E-P1',lobby:'Sảnh E'}};
-export const vehicles=[{id:'XM-01',code:'UEH-DEMO-XM-01',location:'Gần trạm E',battery:82},{id:'XM-02',code:'UEH-DEMO-XM-02',location:'Gần trạm A',battery:76}];
-export const source='https://www.ueh.edu.vn/cuoc-song-ueh/tin-tuc/ueh-flex-giai-phap-di-chuyen-linh-hoat-mo-rong-ket-noi-giao-thong-xanh-tai-ueh-79176';
+// Dữ liệu trạm công bố UEH; phòng Cơ sở A đối chiếu mặt bằng PDF 2025 (01..05 PNG) + campus_geometry.json;
+// phòng Cơ sở E đối chiếu dữ liệu wayfinding Tech-Convergence-Hub (floor-rooms.ts / room-catalogue.ts).
+// Thời gian, vị trí xe đang chạy, mật độ giao thông và đoạn đi bộ ngoài cổng là dữ liệu mô phỏng.
+
+export const campuses = {
+  A: {
+    id: 'A',
+    name: 'UEH Cơ sở A',
+    address: '59C Nguyễn Đình Chiểu (cổng phụ 17 Phạm Ngọc Thạch), P. Xuân Hòa',
+    lonLat: [106.69482, 10.78302],
+    gates: {
+      NDC: { id: 'A-GATE-NDC', name: 'Cổng 59C Nguyễn Đình Chiểu', localXY: [25.5, -2.5], lonLat: [106.69476, 10.78321] },
+      PNT: { id: 'A-GATE-PNT', name: 'Cổng 17 Phạm Ngọc Thạch', localXY: [-0.8, 37.8], lonLat: [106.69521, 10.78309] },
+    },
+  },
+  E: {
+    id: 'E',
+    name: 'UEH Cơ sở E',
+    address: '54 Nguyễn Văn Thủ, P. Đa Kao, Quận 1',
+    lonLat: [106.69898, 10.7897],
+    gates: {
+      NVT: { id: 'E-GATE-NVT', name: 'Cổng 54 Nguyễn Văn Thủ', localXZ: [14.1, 7.2], lonLat: [106.69888, 10.7898] },
+    },
+  },
+  V: {
+    id: 'V',
+    name: 'UEH Cơ sở V',
+    address: '232/6 Võ Thị Sáu (điểm đón 115 Trần Quốc Thảo)',
+    lonLat: [106.68233, 10.78539],
+  },
+};
+
+export const stations = {
+  A: {
+    id: 'A',
+    name: 'Trạm FLEX A',
+    address: 'Đối diện 138B Nguyễn Đình Chiểu (cách cổng 59C Cơ sở A ~45 m)',
+    campusAddress: '59C Nguyễn Đình Chiểu',
+    lonLat: [106.694652, 10.783272],
+    verified: true,
+  },
+  V: {
+    id: 'V',
+    name: 'Trạm FLEX V',
+    address: '115 Trần Quốc Thảo',
+    campusAddress: 'Cơ sở V · Trần Quốc Thảo / Võ Thị Sáu',
+    lonLat: [106.68233, 10.78539],
+    verified: true,
+  },
+  E: {
+    id: 'E',
+    name: 'Trạm FLEX E',
+    address: '06 Phan Kế Bính (khác cổng trường 54 Nguyễn Văn Thủ, đi bộ ~110 m)',
+    campusAddress: '54 Nguyễn Văn Thủ',
+    lonLat: [106.699668, 10.789595],
+    verified: true,
+  },
+};
+
+export const rooms = [
+  // Campus A — traced from 02_Mat_bang/02_Lau_1.png, 03_Lau_2.png, 04_Lau_3.png & campus_geometry.json (1:1 metres, Z up)
+  {
+    id: 'A.201',
+    campus: 'A',
+    building: 'A',
+    floor: 2,
+    floorLabel: 'Lầu 2',
+    elevation: 8.1,
+    purpose: 'Phòng học',
+    category: 'classroom',
+    areaM2: 95.8,
+    door: 'Cửa phòng học A.201',
+    doorXY: [38.78, 11.2],
+    doorOrientation: 'east',
+    box: [26.2, 7.9, 38.78, 15.45],
+    sourcePng: '02_Mat_bang/03_Lau_2.png',
+    provenance: 'Mặt bằng PDF 2025 (03_Lau_2.png) · cửa mở hướng Đông ra hành lang Tây sân thông tầng',
+  },
+  {
+    id: 'A.203',
+    campus: 'A',
+    building: 'A',
+    floor: 2,
+    floorLabel: 'Lầu 2',
+    elevation: 8.1,
+    purpose: 'Ban Quản trị Hạ tầng',
+    category: 'office',
+    areaM2: 74.2,
+    door: 'Cửa A.203 (Ban Quản trị Hạ tầng)',
+    doorXY: [28.4, 26.1],
+    doorOrientation: 'south',
+    box: [27.37, 26.1, 34.13, 39.55],
+    sourcePng: '02_Mat_bang/03_Lau_2.png',
+    provenance: 'Mặt bằng PDF 2025 (03_Lau_2.png) · văn phòng hành chính, cửa mở phía Nam ra hành lang',
+  },
+  {
+    id: 'A.210',
+    campus: 'A',
+    building: 'A',
+    floor: 2,
+    floorLabel: 'Lầu 2',
+    elevation: 8.1,
+    purpose: 'Phòng học',
+    category: 'classroom',
+    areaM2: 73.2,
+    door: 'Cửa phòng học A.210',
+    doorXY: [58.56, 15.5],
+    doorOrientation: 'west',
+    box: [58.56, 11.8, 66.28, 23.5],
+    sourcePng: '02_Mat_bang/03_Lau_2.png',
+    provenance: 'Mặt bằng PDF 2025 (03_Lau_2.png) · cánh Đông, cửa mở hướng Tây ra hành lang sân thông tầng',
+  },
+  {
+    id: 'A.217',
+    campus: 'A',
+    building: 'A',
+    floor: 2,
+    floorLabel: 'Lầu 2',
+    elevation: 8.1,
+    purpose: 'Phòng học',
+    category: 'classroom',
+    areaM2: 95.5,
+    door: 'Cửa phòng học A.217',
+    doorXY: [21.8, 4.85],
+    doorOrientation: 'north',
+    box: [12.9, -2.5, 27.7, 4.85],
+    sourcePng: '02_Mat_bang/03_Lau_2.png',
+    provenance: 'Mặt bằng PDF 2025 (03_Lau_2.png) · dãy mặt Nguyễn Đình Chiểu, cửa mở hướng Bắc',
+  },
+  {
+    id: 'A.302',
+    campus: 'A',
+    building: 'A',
+    floor: 3,
+    floorLabel: 'Lầu 3',
+    elevation: 12.32,
+    purpose: 'Phòng học',
+    category: 'classroom',
+    areaM2: 107.4,
+    door: 'Cửa phòng học A.302',
+    doorXY: [22.0, 0.8],
+    doorOrientation: 'south',
+    box: [9.2, 0.8, 24.0, 7.6],
+    sourcePng: '02_Mat_bang/04_Lau_3.png',
+    provenance: 'Mặt bằng PDF 2025 (04_Lau_3.png) · dãy trước Lầu 3, cửa mở ra hành lang hiên mặt Nguyễn Đình Chiểu',
+  },
+  {
+    id: 'A.303',
+    campus: 'A',
+    building: 'A',
+    floor: 3,
+    floorLabel: 'Lầu 3',
+    elevation: 12.32,
+    purpose: 'Phòng học',
+    category: 'classroom',
+    areaM2: 72.8,
+    door: 'Cửa phòng học A.303',
+    doorXY: [26.2, 0.8],
+    doorOrientation: 'south',
+    box: [24.0, 0.8, 34.6, 7.6],
+    sourcePng: '02_Mat_bang/04_Lau_3.png',
+    provenance: 'Mặt bằng PDF 2025 (04_Lau_3.png) · dãy trước Lầu 3 gần sảnh S1, cửa mở ra hành lang hiên NĐC',
+  },
+  {
+    id: 'A.114',
+    campus: 'A',
+    building: 'A',
+    floor: 1,
+    floorLabel: 'Lầu 1',
+    elevation: 4.1,
+    purpose: 'Phòng học',
+    category: 'classroom',
+    areaM2: 57.4,
+    door: 'Cửa phòng học A.114',
+    doorXY: [36.5, 26.1],
+    doorOrientation: 'south',
+    box: [34.13, 26.1, 46.72, 39.55],
+    sourcePng: '02_Mat_bang/02_Lau_1.png',
+    provenance: 'Mặt bằng PDF 2025 (02_Lau_1.png) · dãy Bắc Lầu 1',
+  },
+
+  // Campus E — traced from TCH floor-rooms.ts & room-catalogue.ts (local frame x: 0..14.1, z: 0..7.35; tour scale 2.57m)
+  {
+    id: 'E302',
+    campus: 'E',
+    building: 'E',
+    floor: 3,
+    floorLabel: 'Tầng 3',
+    elevation: 9.6,
+    purpose: 'Lab Robot không gian & Đại dương',
+    category: 'lab',
+    door: 'Cửa phòng E302',
+    doorXZ: [4.2, 2.62],
+    doorsXZ: [[4.2, 2.62], [5.38, 4.6]],
+    box: [2.72, 2.62, 5.38, 6.95],
+    sourcePng: 'TCH floor-rooms.ts / CampusEMap.tsx',
+    provenance: 'Dữ liệu phòng & cửa theo TCH · Tầng 3 thang máy không dừng, đi cầu thang CT1/CT2',
+  },
+  {
+    id: 'E501',
+    campus: 'E',
+    building: 'E',
+    floor: 5,
+    floorLabel: 'Tầng 5',
+    elevation: 16.0,
+    purpose: 'Phòng học',
+    category: 'classroom',
+    door: 'Cửa phòng học E501',
+    doorXZ: [8.18, 4.6],
+    doorsXZ: [[8.18, 4.6]],
+    box: [8.18, 2.62, 9.85, 6.95],
+    sourcePng: 'TCH floor-rooms.ts / room-catalogue.ts',
+    provenance: 'Dữ liệu phòng & cửa theo TCH · Tầng 5 có thang máy (0,4,5,6) và cầu thang CT1/CT2',
+  },
+  {
+    id: 'E401',
+    campus: 'E',
+    building: 'E',
+    floor: 4,
+    floorLabel: 'Tầng 4',
+    elevation: 12.8,
+    purpose: 'Lab Smart Mobility & Seaport Logistics',
+    category: 'lab',
+    door: 'Cửa phòng E401',
+    doorXZ: [8.18, 4.6],
+    doorsXZ: [[8.18, 4.6]],
+    box: [8.18, 2.62, 9.85, 6.95],
+    sourcePng: 'TCH floor-rooms.ts / room-catalogue.ts',
+    provenance: 'Dữ liệu phòng & cửa theo TCH · Tầng 4 có thang máy (0,4,5,6) và cầu thang CT1/CT2',
+  },
+  {
+    id: 'E103',
+    campus: 'E',
+    building: 'E',
+    floor: 1,
+    floorLabel: 'Tầng 1',
+    elevation: 3.2,
+    purpose: 'Phòng học',
+    category: 'classroom',
+    door: 'Cửa phòng học E103',
+    doorXZ: [1.3, 2.62],
+    doorsXZ: [[1.3, 2.62]],
+    box: [0.35, 2.62, 2.55, 6.95],
+    sourcePng: 'TCH floor-rooms.ts / room-catalogue.ts',
+    provenance: 'Dữ liệu phòng & cửa theo TCH · Tầng 1 thang máy không dừng, đi cầu thang CT2/CT1',
+  },
+  {
+    id: 'E701',
+    campus: 'E',
+    building: 'E',
+    floor: 7,
+    floorLabel: 'Tầng 7',
+    elevation: 22.4,
+    purpose: 'Không gian Hội họp & Cà phê',
+    category: 'support',
+    door: 'Cửa phòng E701',
+    doorXZ: [8.18, 4.6],
+    doorsXZ: [[8.18, 4.6]],
+    box: [8.18, 2.62, 9.85, 6.95],
+    sourcePng: 'TCH floor-rooms.ts / room-catalogue.ts',
+    provenance: 'Dữ liệu phòng & cửa theo TCH · Tầng 7 chỉ có cầu thang bộ CT1 phục vụ',
+  },
+];
+
+export const parking = {
+  A: {
+    id: 'A-P1',
+    name: 'Bãi xe đạp điện A-P1',
+    vehicle: 'Cổng xe bãi A-P1 (17 Phạm Ngọc Thạch)',
+    pedestrian: 'Lối đi bộ hiên Phạm Ngọc Thạch',
+    lobby: 'Sảnh 1 Cơ sở A',
+    lonLat: [106.69521, 10.78309],
+  },
+  E: {
+    id: 'E-P1',
+    name: 'Bãi xe đạp điện E-P1',
+    vehicle: 'Cổng xe bãi E-P1 (54 Nguyễn Văn Thủ)',
+    pedestrian: 'Cổng đi bộ 54 Nguyễn Văn Thủ',
+    lobby: 'Sảnh công nghệ tương tác Tầng trệt E',
+    lonLat: [106.69888, 10.7898],
+  },
+};
+
+// Phương tiện cá nhân: XE ĐẠP ĐIỆN (thay hoàn toàn xe máy điện)
+export const vehicles = [
+  {
+    id: 'EB-01',
+    code: 'UEH-EB-01',
+    legacyCodes: ['UEH-DEMO-EB-01'],
+    kind: 'ebike',
+    label: 'Xe đạp điện EB-01',
+    campus: 'E',
+    bayId: 'E-P1',
+    location: 'Bãi E-P1 · Cổng 54 Nguyễn Văn Thủ',
+    battery: 88,
+    rangeKm: 24,
+  },
+  {
+    id: 'EB-02',
+    code: 'UEH-EB-02',
+    legacyCodes: ['UEH-DEMO-EB-02'],
+    kind: 'ebike',
+    label: 'Xe đạp điện EB-02',
+    campus: 'A',
+    bayId: 'A-P1',
+    location: 'Bãi A-P1 · Cổng 17 Phạm Ngọc Thạch',
+    battery: 81,
+    rangeKm: 21,
+  },
+];
+
+export const FLEX_SEAT_CAPACITY = 12;
+
+export const source =
+  'https://www.ueh.edu.vn/cuoc-song-ueh/tin-tuc/ueh-flex-giai-phap-di-chuyen-linh-hoat-mo-rong-ket-noi-giao-thong-xanh-tai-ueh-79176';
+
+export function roomById(id) {
+  return rooms.find((r) => r.id === id) || null;
+}
+
+export function roomsForCampus(campus) {
+  return rooms.filter((r) => r.campus === campus);
+}

@@ -1,0 +1,1131 @@
+// WebGL Three.js 3D Mesh Renderer cho Campus A (campus-a-geometry.json + bối cảnh M01 + GLB lazy-load),
+// Campus E (campus-e-source.dae.gz qua ColladaLoader đúng hệ tọa độ từng tầng + bối cảnh Nguyễn Văn Thủ),
+// và Tuyến phố (Xe buýt điện FLEX & Xe đạp điện 3D + vỉa hè, cây, khối phố, xe minh họa).
+// Hỗ trợ OrbitControls, Theo chân / Toàn cảnh / Cắt tầng, và tự giải phóng tài nguyên khi đổi màn hình.
+
+import {
+  CAMPUS_A_ELEVATIONS,
+  CAMPUS_E_RULES,
+  campusELocalToViewerNorm,
+} from './campus-nav.js';
+import { roomsForCampus } from './data.js';
+
+let webglSupportedCache = null;
+export function isWebGLAvailable() {
+  if (webglSupportedCache !== null) return webglSupportedCache;
+  try {
+    if (typeof window === 'undefined' || typeof THREE === 'undefined' || !window.WebGLRenderingContext) {
+      webglSupportedCache = false;
+      return false;
+    }
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+    webglSupportedCache = Boolean(gl);
+  } catch {
+    webglSupportedCache = false;
+  }
+  return webglSupportedCache;
+}
+
+// ============================================================================
+// 1. TRIANGULATE POLYGON VỚI LỖ THÔNG TẦNG (KHÔNG FAN LẤP SÂN THÔNG TẦNG)
+// ============================================================================
+
+export function triangulatePlanarFace(verts, outerIdx, holesIdx) {
+  if (!holesIdx?.length) {
+    if (outerIdx.length === 3) return [[outerIdx[0], outerIdx[1], outerIdx[2]]];
+    if (outerIdx.length === 4) {
+      return [
+        [outerIdx[0], outerIdx[1], outerIdx[2]],
+        [outerIdx[0], outerIdx[2], outerIdx[3]],
+      ];
+    }
+  }
+  let nx = 0, ny = 0, nz = 0;
+  for (let i = 0; i < outerIdx.length; i++) {
+    const c = verts[outerIdx[i]];
+    const n = verts[outerIdx[(i + 1) % outerIdx.length]];
+    nx += (c[1] - n[1]) * (c[2] + n[2]);
+    ny += (c[2] - n[2]) * (c[0] + n[0]);
+    nz += (c[0] - n[0]) * (c[1] + n[1]);
+  }
+  const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz);
+  let proj;
+  if (az >= ax && az >= ay) {
+    proj = nz >= 0 ? (p) => new THREE.Vector2(p[0], p[1]) : (p) => new THREE.Vector2(p[1], p[0]);
+  } else if (ay >= ax) {
+    proj = ny >= 0 ? (p) => new THREE.Vector2(p[2], p[0]) : (p) => new THREE.Vector2(p[0], p[2]);
+  } else {
+    proj = nx >= 0 ? (p) => new THREE.Vector2(p[1], p[2]) : (p) => new THREE.Vector2(p[2], p[1]);
+  }
+  const contour = outerIdx.map((idx) => proj(verts[idx]));
+  const holes = (holesIdx || []).map((loop) => loop.map((idx) => proj(verts[idx])));
+  const allIndices = [...outerIdx, ...(holesIdx || []).flat()];
+  const tris = THREE.ShapeUtils.triangulateShape(contour, holes);
+  return tris.map(([a, b, c]) => [allIndices[a], allIndices[b], allIndices[c]]);
+}
+
+// Phép đổi hệ mét Campus A (X_plan, Y_plan, Z_up) -> Three.js Y-up giữ nguyên tỉ lệ 1:1 (det = +1)
+export const CAMPUS_A_CENTER = [35, 20];
+export function campusAToThreeVec([x, y, z]) {
+  return new THREE.Vector3(x - CAMPUS_A_CENTER[0], z, CAMPUS_A_CENTER[1] - y);
+}
+
+// ============================================================================
+// 2. BỘ NHỚ ĐỆM LAZY-LOAD CHO MÔ HÌNH CAMPUS A & CAMPUS E
+// ============================================================================
+
+let campusACachePromise = null;
+let campusAGlbPromise = null;
+let campusEDaePromise = null;
+
+function classifyCampusATag(tag = '') {
+  if (tag === '07_Luoi_kiem_tra') return 'hidden';
+  if (tag === '01a_San_tret' || tag === '08a_Ground_walls') return 'floor-0';
+  if (tag === '01b_San_lau_1' || tag === '08b_L1_walls') return 'floor-1';
+  if (tag === '01c_San_lau_2' || tag === '08c_L2_walls') return 'floor-2';
+  if (tag === '01d_San_lau_3' || tag === '08d_L3_walls') return 'floor-3';
+  if (tag === '01e_San_mai' || tag === '05_Mai_va_san_trong') return 'floor-4';
+  if (tag === '06_Be_de') return 'base';
+  return 'shell';
+}
+
+function compileJsonGroupBuckets(jsonData, bucketFn) {
+  const buckets = new Map(); // key -> Map(matKey -> number[] positions)
+  const matDefs = jsonData.materials || {};
+
+  function pushMesh(bucketKey, m) {
+    const matInfo = matDefs[m.material] || { color: [215, 220, 214] };
+    const opacity = matInfo.opacity ?? 1;
+    const rgb = matInfo.color || [215, 220, 214];
+    const matKey = `${rgb[0]},${rgb[1]},${rgb[2]},${opacity}`;
+    if (!buckets.has(bucketKey)) buckets.set(bucketKey, new Map());
+    const byMat = buckets.get(bucketKey);
+    if (!byMat.has(matKey)) byMat.set(matKey, { rgb, opacity, positions: [] });
+    const arr = byMat.get(matKey).positions;
+    const verts = m.vertices;
+    for (const f of m.faces || []) {
+      const outer = Array.isArray(f) ? f : f.indices;
+      const holes = Array.isArray(f) ? [] : f.holes || [];
+      const tris = triangulatePlanarFace(verts, outer, holes);
+      for (const [i0, i1, i2] of tris) {
+        const p0 = verts[i0], p1 = verts[i1], p2 = verts[i2];
+        if (!p0 || !p1 || !p2) continue;
+        arr.push(
+          p0[0] - CAMPUS_A_CENTER[0], p0[2], CAMPUS_A_CENTER[1] - p0[1],
+          p1[0] - CAMPUS_A_CENTER[0], p1[2], CAMPUS_A_CENTER[1] - p1[1],
+          p2[0] - CAMPUS_A_CENTER[0], p2[2], CAMPUS_A_CENTER[1] - p2[1]
+        );
+      }
+    }
+  }
+
+  function walk(g, inheritedTag) {
+    if (g.visible === false) return;
+    const tag = g.tag || inheritedTag || '';
+    const bKey = bucketFn(tag);
+    if (bKey === 'hidden') return;
+    for (const m of g.meshes || []) pushMesh(bKey, m);
+    for (const child of g.groups || []) walk(child, tag);
+  }
+
+  for (const g of jsonData.groups || []) walk(g, g.tag);
+
+  // Build BufferGeometries once
+  const compiled = new Map();
+  for (const [bKey, byMat] of buckets.entries()) {
+    const items = [];
+    for (const { rgb, opacity, positions } of byMat.values()) {
+      if (!positions.length) continue;
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.computeVertexNormals();
+      items.push({ geo, rgb, opacity });
+    }
+    compiled.set(bKey, items);
+  }
+  return compiled;
+}
+
+async function loadCampusABundles() {
+  if (!campusACachePromise) {
+    campusACachePromise = Promise.all([
+      fetch('./assets/models/campus-a-geometry.json').then((r) => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }),
+      fetch('./assets/models/campus-a-context-lite.json')
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    ]).then(([archJson, ctxJson]) => {
+      const arch = compileJsonGroupBuckets(archJson, classifyCampusATag);
+      const context = ctxJson ? compileJsonGroupBuckets(ctxJson, () => 'context') : new Map();
+      return { arch, context };
+    });
+  }
+  return campusACachePromise;
+}
+
+async function loadCampusAGlb() {
+  if (!THREE.GLTFLoader) throw new Error('Thiếu GLTFLoader');
+  if (!campusAGlbPromise) {
+    campusAGlbPromise = new Promise((resolve, reject) => {
+      const loader = new THREE.GLTFLoader();
+      loader.load(
+        './assets/models/Masterplan_Hien_Trang_M01.glb',
+        (gltf) => resolve(gltf.scene),
+        undefined,
+        reject
+      );
+    });
+  }
+  return campusAGlbPromise;
+}
+
+async function loadCampusEDaeFloors() {
+  if (!THREE.ColladaLoader) throw new Error('Thiếu ColladaLoader');
+  if (!campusEDaePromise) {
+    campusEDaePromise = (async () => {
+      const res = await fetch('./assets/models/campus-e-source.dae.gz');
+      if (!res.ok || !res.body) throw new Error('DAE HTTP ' + res.status);
+      let xmlText;
+      if (typeof DecompressionStream !== 'undefined') {
+        const stream = res.body.pipeThrough(new DecompressionStream('gzip'));
+        xmlText = await new Response(stream).text();
+      } else {
+        throw new Error('Trình duyệt không hỗ trợ giải nén DecompressionStream');
+      }
+      const loader = new THREE.ColladaLoader();
+      const collada = loader.parse(xmlText, './assets/models/');
+      collada.scene.updateMatrixWorld(true);
+
+      const floorDefs = [];
+      const unionBounds = new THREE.Box3();
+      for (let f = 0; f <= 7; f++) {
+        const prefix = f === 0 ? 'Campus_E_GF' : `Campus_E_F${f}`;
+        let found = null;
+        collada.scene.traverse((obj) => {
+          if (!found && typeof obj.name === 'string' && obj.name.startsWith(prefix)) {
+            found = obj;
+          }
+        });
+        if (!found) continue;
+        const bounds = new THREE.Box3().setFromObject(found);
+        unionBounds.union(bounds);
+        const positions = [];
+        found.traverse((child) => {
+          if (!child.isMesh || !child.geometry) return;
+          const g = child.geometry.index ? child.geometry.toNonIndexed() : child.geometry.clone();
+          g.applyMatrix4(child.matrixWorld);
+          const posAttr = g.getAttribute('position');
+          if (posAttr) {
+            const arr = posAttr.array;
+            for (let k = 0; k < arr.length; k++) positions.push(arr[k]);
+          }
+          g.dispose();
+        });
+        if (!positions.length) continue;
+        const merged = new THREE.BufferGeometry();
+        merged.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        merged.computeVertexNormals();
+        floorDefs.push({ floor: f, geometry: merged, bounds });
+      }
+      const center = unionBounds.getCenter(new THREE.Vector3());
+      return { floorDefs, horizontalCenter: [center.x, center.z] };
+    })();
+  }
+  return campusEDaePromise;
+}
+
+// ============================================================================
+// 3. DỰNG NHÂN VẬT, XE FLEX, XE ĐẠP ĐIỆN 3D & MŨI TÊN CHỈ ĐƯỜNG
+// ============================================================================
+
+function makeWalkerMesh() {
+  const group = new THREE.Group();
+  const legMat = new THREE.MeshStandardMaterial({ color: 0x1e353d, roughness: 0.8 });
+  const shirtMat = new THREE.MeshStandardMaterial({ color: 0x005e69, roughness: 0.65 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: 0xf26f33, roughness: 0.6 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xdca47c, roughness: 0.75 });
+
+  const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.72, 0.2), legMat);
+  leftLeg.position.set(-0.13, 0.36, 0);
+  const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.72, 0.2), legMat);
+  rightLeg.position.set(0.13, 0.36, 0);
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.65, 0.28), shirtMat);
+  torso.position.set(0, 1.04, 0);
+  const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.44, 0.16), accentMat);
+  backpack.position.set(0, 1.06, -0.2);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 12), skinMat);
+  head.position.set(0, 1.56, 0);
+
+  group.add(leftLeg, rightLeg, torso, backpack, head);
+  group.userData = { leftLeg, rightLeg };
+  return group;
+}
+
+function makeFlexBusMesh() {
+  const group = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x005e69, roughness: 0.45 });
+  const stripeMat = new THREE.MeshStandardMaterial({ color: 0xf26f33, roughness: 0.5 });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0x9fd0dc, roughness: 0.2, transparent: true, opacity: 0.82 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0xf4f7f6, roughness: 0.6 });
+  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x1d2528, roughness: 0.9 });
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.55, 2.15, 7.2), bodyMat);
+  body.position.y = 1.45;
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.28, 7.24), stripeMat);
+  stripe.position.y = 1.05;
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(2.58, 0.92, 5.9), glassMat);
+  glass.position.set(0, 1.85, 0.2);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.22, 6.8), roofMat);
+  roof.position.y = 2.62;
+  group.add(body, stripe, glass, roof);
+
+  for (const wx of [-1.22, 1.22]) {
+    for (const wz of [-2.2, 2.2]) {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.28, 16), wheelMat);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(wx, 0.44, wz);
+      group.add(wheel);
+    }
+  }
+  return group;
+}
+
+function makeEbikeMesh() {
+  const group = new THREE.Group();
+  const tireMat = new THREE.MeshStandardMaterial({ color: 0x1e282a, roughness: 0.85 });
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0xb9c7ca, roughness: 0.4 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x005e69, roughness: 0.45 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: 0xf26f33, roughness: 0.5 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x263235, roughness: 0.7 });
+
+  const wheels = [];
+  for (const wz of [-0.95, 0.95]) {
+    const wGroup = new THREE.Group();
+    wGroup.position.set(0, 0.52, wz);
+    const tire = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.075, 10, 24), tireMat);
+    tire.rotation.y = Math.PI / 2;
+    wGroup.add(tire);
+    for (let s = 0; s < 6; s++) {
+      const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.9, 0.02), rimMat);
+      spoke.rotation.x = (s * Math.PI) / 6;
+      wGroup.add(spoke);
+    }
+    group.add(wGroup);
+    wheels.push(wGroup);
+  }
+
+  const addTube = (p1, p2, r, mat) => {
+    const a = new THREE.Vector3(...p1);
+    const b = new THREE.Vector3(...p2);
+    const d = b.clone().sub(a);
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 10), mat);
+    cyl.position.copy(a).add(b).multiplyScalar(0.5);
+    cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+    group.add(cyl);
+  };
+
+  addTube([0, 0.52, -0.95], [0, 1.12, -0.32], 0.045, frameMat);
+  addTube([0, 0.52, -0.95], [0, 0.55, 0.05], 0.045, frameMat);
+  addTube([0, 0.55, 0.05], [0, 1.18, -0.35], 0.05, frameMat);
+  addTube([0, 0.55, 0.05], [0, 1.24, 0.68], 0.06, frameMat);
+  addTube([0, 1.12, -0.32], [0, 1.22, 0.65], 0.045, frameMat);
+  addTube([0, 0.52, 0.95], [0, 1.56, 0.62], 0.045, frameMat);
+
+  // Pin điện khung xe màu cam UEH
+  const battery = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.62), accentMat);
+  battery.position.set(0, 0.88, 0.34);
+  battery.rotation.x = -0.78;
+  const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.36), darkMat);
+  saddle.position.set(0, 1.26, -0.38);
+  const handlebar = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.92, 10), darkMat);
+  handlebar.rotation.z = Math.PI / 2;
+  handlebar.position.set(0, 1.56, 0.62);
+  const basket = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.26, 0.32), accentMat);
+  basket.position.set(0, 1.32, 0.84);
+  group.add(battery, saddle, handlebar, basket);
+
+  // Người đạp xe minh họa
+  const rider = makeWalkerMesh();
+  rider.scale.setScalar(0.92);
+  rider.position.set(0, 0.55, -0.25);
+  group.add(rider);
+
+  group.userData = { wheels };
+  return group;
+}
+
+function buildRouteVisuals(parent, points3D, radius = 0.22) {
+  const routeGroup = new THREE.Group();
+  const arrows = [];
+  if (points3D.length >= 2) {
+    const lineMat = new THREE.MeshBasicMaterial({ color: 0xf26f33 });
+    const arrowMat = new THREE.MeshBasicMaterial({ color: 0xfff5ec });
+    for (let i = 1; i < points3D.length; i++) {
+      const a = points3D[i - 1];
+      const b = points3D[i];
+      const len = a.distanceTo(b);
+      if (len < 0.05) continue;
+      const curve = new THREE.LineCurve3(a, b);
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(4, Math.ceil(len / 2)), radius, 8, false), lineMat);
+      routeGroup.add(tube);
+      const dir = b.clone().sub(a).normalize();
+      const count = Math.max(1, Math.min(4, Math.floor(len / 6)));
+      for (let k = 0; k < count; k++) {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(radius * 1.85, radius * 4.2, 10), arrowMat);
+        cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+        routeGroup.add(cone);
+        arrows.push({ mesh: cone, a, b, phase: k / count + i * 0.17 });
+      }
+    }
+    const startPin = new THREE.Mesh(
+      new THREE.SphereGeometry(radius * 2.4, 14, 10),
+      new THREE.MeshBasicMaterial({ color: 0x005e69 })
+    );
+    startPin.position.copy(points3D[0]);
+    const endPin = new THREE.Mesh(
+      new THREE.SphereGeometry(radius * 2.8, 16, 12),
+      new THREE.MeshBasicMaterial({ color: 0xf26f33 })
+    );
+    endPin.position.copy(points3D[points3D.length - 1]);
+    const beaconRing = new THREE.Mesh(
+      new THREE.TorusGeometry(radius * 4.2, radius * 0.65, 8, 24),
+      new THREE.MeshBasicMaterial({ color: 0xf26f33 })
+    );
+    beaconRing.rotation.x = Math.PI / 2;
+    beaconRing.position.copy(points3D[points3D.length - 1]);
+    routeGroup.add(startPin, endPin, beaconRing);
+  }
+  parent.add(routeGroup);
+  return { routeGroup, arrows };
+}
+
+// ============================================================================
+// 4. MOUNT CẢNH WEBGL THỰC (CAMPUS A / CAMPUS E / TUYẾN PHỐ)
+// ============================================================================
+
+export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
+  if (!isWebGLAvailable() || !host) return null;
+  const oldCanvas = host.querySelector('canvas');
+  if (!oldCanvas) return null;
+
+  // Thay canvas cũ bằng canvas mới để nhận WebGL context sạch (tránh xung đột nếu trước đó đã gọi getContext('2d'))
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-label', oldCanvas.getAttribute('aria-label') || 'Mô hình 3D');
+  oldCanvas.replaceWith(canvas);
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  } catch {
+    return null;
+  }
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.localClippingEnabled = true;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xeaf1f2);
+  scene.fog = new THREE.Fog(0xeaf1f2, 140, 420);
+
+  const camera = new THREE.PerspectiveCamera(44, 1, 0.2, 1600);
+  const controls = THREE.OrbitControls ? new THREE.OrbitControls(camera, canvas) : null;
+  if (controls) {
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 4;
+    controls.maxDistance = 320;
+  }
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8ea3a6, 0.98));
+  const sun = new THREE.DirectionalLight(0xfff8ee, 0.92);
+  sun.position.set(65, 115, 75);
+  scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xcfe8ec, 0.42);
+  fill.position.set(-55, 45, -60);
+  scene.add(fill);
+
+  const button = host.querySelector('[data-play]');
+  const seek = host.querySelector('[data-seek]');
+  const caption = host.querySelector('output');
+
+  const isCampusA = world.kind === 'walk' && world.campus === 'A';
+  const isCampusE = world.kind === 'walk' && world.campus === 'E';
+  const isRoad = world.kind !== 'walk';
+
+  let camMode = 'follow'; // 'follow' | 'overview'
+  let cutaway = world.kind === 'walk'; // Mặc định bật cắt tầng khi đi trong nhà để thấy rõ phòng & cửa
+  let disposed = false;
+
+  // Thanh điều khiển 3D & trạng thái mô hình
+  let viewBar = host.querySelector('.scene-view-bar');
+  if (!viewBar) {
+    viewBar = document.createElement('div');
+    viewBar.className = 'scene-view-bar';
+    canvas.parentElement.insertBefore(viewBar, canvas);
+  }
+  viewBar.innerHTML = `
+    <button type="button" data-cam="follow" class="is-active">◉ Theo chân</button>
+    <button type="button" data-cam="overview">⊡ Toàn cảnh</button>
+    ${world.kind === 'walk' ? `<button type="button" data-cutaway class="is-active">✂ Cắt tầng</button>` : ''}
+    ${isCampusA ? `<button type="button" data-load-glb>+ Bối cảnh GLB</button>` : ''}
+    <span class="scene-status-chip" data-scene-status>${
+      isCampusA ? 'WebGL · Đang nạp Campus A V3…' : isCampusE ? 'WebGL · Đang nạp DAE Cơ sở E…' : 'WebGL 3D · Xe xung quanh mô phỏng'
+    }</span>`;
+
+  const statusChip = viewBar.querySelector('[data-scene-status]');
+  const setStatus = (txt) => {
+    if (statusChip) statusChip.textContent = txt;
+  };
+
+  // Vật liệu dùng riêng cho instance này (sẽ được dispose khi unmount, không làm hỏng BufferGeometry cache)
+  const ownedGeometries = [];
+  const ownedMaterials = [];
+  const trackGeo = (g) => {
+    ownedGeometries.push(g);
+    return g;
+  };
+  const trackMat = (m) => {
+    ownedMaterials.push(m);
+    return m;
+  };
+
+  // Mặt phẳng cắt ngang cho ngoại thất khi bật Cắt tầng
+  const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 500);
+
+  // Danh sách điểm 3D theo thế giới Three.js thực
+  let routePoints = [];
+  let actor = null;
+  const ambientMovers = [];
+  let updateCutawayVisibility = () => {};
+  let rebuildRouteVisual = () => {};
+  let activeArrows = [];
+  let routeVisualHolder = new THREE.Group();
+  scene.add(routeVisualHolder);
+
+  // --------------------------------------------------------------------------
+  // A. KHỞI TẠO CẢNH CAMPUS A (TỪ campus-a-geometry.json + bối cảnh M01)
+  // --------------------------------------------------------------------------
+  if (isCampusA) {
+    const rawWaypoints = world.nav.waypoints3D.map((pt) => campusAToThreeVec(pt).add(new THREE.Vector3(0, 0.15, 0)));
+    routePoints = rawWaypoints;
+    actor = makeWalkerMesh();
+    scene.add(actor);
+
+    // Mặt nền tạm trong vài trăm ms chờ nạp JSON
+    const ground = new THREE.Mesh(
+      trackGeo(new THREE.PlaneGeometry(360, 360)),
+      trackMat(new THREE.MeshStandardMaterial({ color: 0xdce5e2, roughness: 1 }))
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.62;
+    scene.add(ground);
+
+    // Đánh dấu khối sáng nhẹ tại đúng phòng đích (ví dụ A.201)
+    const r = world.room;
+    if (r?.box) {
+      const [x1, y1, x2, y2] = r.box;
+      const zBase = CAMPUS_A_ELEVATIONS[r.floor] || 8.1;
+      const roomHighlight = new THREE.Mesh(
+        trackGeo(new THREE.BoxGeometry(Math.abs(x2 - x1) - 0.3, 0.22, Math.abs(y2 - y1) - 0.3)),
+        trackMat(new THREE.MeshBasicMaterial({ color: 0xf26f33, transparent: true, opacity: 0.42 }))
+      );
+      roomHighlight.position.copy(campusAToThreeVec([(x1 + x2) / 2, (y1 + y2) / 2, zBase + 0.12]));
+      scene.add(roomHighlight);
+    }
+
+    const rVis = buildRouteVisuals(routeVisualHolder, routePoints, 0.22);
+    activeArrows = rVis.arrows;
+
+    // Xe mô phỏng chạy trên Nguyễn Đình Chiểu (Y_plan ≈ -7.5) & Phạm Ngọc Thạch (X_plan ≈ -6.5)
+    for (let k = 0; k < 4; k++) {
+      const car = new THREE.Group();
+      const cBody = new THREE.Mesh(
+        trackGeo(new THREE.BoxGeometry(3.8, 1.3, 1.8)),
+        trackMat(new THREE.MeshStandardMaterial({ color: k % 2 === 0 ? 0x005e69 : 0xd9753b, roughness: 0.5 }))
+      );
+      cBody.position.y = 0.7;
+      car.add(cBody);
+      scene.add(car);
+      if (k < 2) {
+        const zThree = CAMPUS_A_CENTER[1] - (-7.2 - k * 2.4);
+        ambientMovers.push({ obj: car, axis: 'x', fixed: zThree, min: -65, max: 65, speed: 7 + k * 1.5, dir: -1, y: -0.5 });
+      } else {
+        const xThree = -6.8 - (k - 2) * 2.4 - CAMPUS_A_CENTER[0];
+        ambientMovers.push({ obj: car, axis: 'z', fixed: xThree, min: -45, max: 55, speed: 6.5, dir: k === 2 ? 1 : -1, y: -0.5 });
+      }
+    }
+
+    const floorGroups = new Map();
+    const shellMeshes = [];
+    let contextGroup = new THREE.Group();
+    scene.add(contextGroup);
+
+    updateCutawayVisibility = (walkerY) => {
+      const refFloor =
+        camMode === 'overview' || !cutaway
+          ? 99
+          : walkerY < 3.6
+            ? 0
+            : walkerY < 7.6
+              ? 1
+              : walkerY < 11.8
+                ? 2
+                : 3;
+      for (const [fIdx, grp] of floorGroups.entries()) {
+        grp.visible = fIdx <= refFloor;
+      }
+      if (refFloor >= 99) {
+        clipPlane.constant = 500;
+      } else {
+        const floorZ = CAMPUS_A_ELEVATIONS[refFloor] ?? 8.1;
+        clipPlane.constant = floorZ + 2.55;
+      }
+    };
+
+    loadCampusABundles()
+      .then(({ arch, context }) => {
+        if (disposed) return;
+        for (const [bKey, items] of arch.entries()) {
+          const holder = new THREE.Group();
+          const isFloor = bKey.startsWith('floor-');
+          const isShell = bKey === 'shell';
+          for (const { geo, rgb, opacity } of items) {
+            const mat = trackMat(
+              new THREE.MeshStandardMaterial({
+                color: new THREE.Color(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255),
+                roughness: 0.78,
+                metalness: 0.04,
+                transparent: opacity < 0.99,
+                opacity,
+                side: THREE.DoubleSide,
+                clippingPlanes: isShell ? [clipPlane] : null,
+              })
+            );
+            const mesh = new THREE.Mesh(geo, mat);
+            holder.add(mesh);
+            if (isShell) shellMeshes.push(mesh);
+          }
+          scene.add(holder);
+          if (isFloor) {
+            floorGroups.set(Number(bKey.split('-')[1]), holder);
+          }
+        }
+        for (const [, items] of context.entries()) {
+          for (const { geo, rgb, opacity } of items) {
+            const mat = trackMat(
+              new THREE.MeshStandardMaterial({
+                color: new THREE.Color(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255),
+                roughness: 0.86,
+                transparent: opacity < 0.99,
+                opacity,
+                side: THREE.DoubleSide,
+              })
+            );
+            contextGroup.add(new THREE.Mesh(geo, mat));
+          }
+        }
+        setStatus('Mô hình 3D Campus A V3 & Hồ Con Rùa · Xe mô phỏng');
+      })
+      .catch(() => {
+        if (!disposed) setStatus('WebGL 3D Cơ sở A (lược đồ)');
+      });
+
+    const glbBtn = viewBar.querySelector('[data-load-glb]');
+    if (glbBtn) {
+      glbBtn.onclick = async () => {
+        glbBtn.disabled = true;
+        glbBtn.textContent = 'Đang tải GLB…';
+        try {
+          const glbScene = await loadCampusAGlb();
+          if (disposed) return;
+          const clone = glbScene.clone(true);
+          clone.position.set(-CAMPUS_A_CENTER[0], 0, CAMPUS_A_CENTER[1]);
+          contextGroup.visible = false;
+          scene.add(clone);
+          glbBtn.textContent = '✓ Đã nạp GLB M01';
+          setStatus('Masterplan_Hien_Trang_M01.glb (1:1 m)');
+        } catch {
+          if (!disposed) {
+            glbBtn.disabled = false;
+            glbBtn.textContent = 'Lỗi tải GLB';
+          }
+        }
+      };
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // B. KHỞI TẠO CẢNH CAMPUS E (MẶT BẰNG NGAY LẬP TỨC + LAZY-LOAD campus-e-source.dae.gz)
+  // --------------------------------------------------------------------------
+  else if (isCampusE) {
+    const SCALE_E = 2.57;
+    const FLOOR_STEP_M = 3.6;
+    // DAE gốc có sân/mặt tiền ở phía +X. Mobility đặt đường Nguyễn Văn Thủ
+    // ở +X; giữ chung trục này cho tòa, cổng và đoạn nối vỉa hè. Viewer TCH
+    // quay tòa -PI/2 vì đường của viewer nằm ở +Z, khác bố trí cảnh tại đây.
+    const DAE_YAW = 0;
+    const toEMeters = ([lx, lyHeight, lz]) =>
+      new THREE.Vector3((lx - 5.1) * SCALE_E, (lyHeight / 2.4) * FLOOR_STEP_M + 0.16, (lz - 3.6) * SCALE_E);
+
+    routePoints = world.nav.waypoints3D.map(toEMeters);
+    actor = makeWalkerMesh();
+    scene.add(actor);
+
+    // Khối kiến trúc semantic tức thời (hiển thị ngay trong lúc chờ giải nén DAE 8.4MB)
+    const fallbackBuilding = new THREE.Group();
+    const semanticFloors = new Map();
+    for (let f = 0; f <= Math.max(world.room.floor, 3); f++) {
+      const fg = new THREE.Group();
+      const y = f * FLOOR_STEP_M;
+      const slabW = (f === 0 ? 13.1 : 10.35) * SCALE_E;
+      const slabD = (f === 0 ? 9.0 : 7.4) * SCALE_E;
+      const slabCx = ((f === 0 ? 6.45 : 5.1) - 5.1) * SCALE_E;
+      const slabCz = ((f === 0 ? 4.4 : 3.6) - 3.6) * SCALE_E;
+      const slab = new THREE.Mesh(
+        trackGeo(new THREE.BoxGeometry(slabW, 0.22, slabD)),
+        trackMat(new THREE.MeshStandardMaterial({ color: 0xe6e8e3, roughness: 0.85 }))
+      );
+      slab.position.set(slabCx, y - 0.11, slabCz);
+      fg.add(slab);
+
+      for (const rb of CAMPUS_E_RULES.floorBoxesByFloor(f)) {
+        const [x1, z1, x2, z2] = rb.box;
+        const isTarget = rb.id === world.room.id;
+        const rw = (x2 - x1 - 0.08) * SCALE_E;
+        const rd = (z2 - z1 - 0.08) * SCALE_E;
+        const roomMesh = new THREE.Mesh(
+          trackGeo(new THREE.BoxGeometry(rw, isTarget ? 1.55 : 0.95, rd)),
+          trackMat(
+            new THREE.MeshStandardMaterial({
+              color: isTarget ? 0xf26f33 : 0x9ab8be,
+              roughness: 0.7,
+              transparent: true,
+              opacity: isTarget ? 0.9 : 0.72,
+            })
+          )
+        );
+        roomMesh.position.set(((x1 + x2) / 2 - 5.1) * SCALE_E, y + (isTarget ? 0.78 : 0.48), ((z1 + z2) / 2 - 3.6) * SCALE_E);
+        fg.add(roomMesh);
+      }
+      fallbackBuilding.add(fg);
+      semanticFloors.set(f, fg);
+    }
+    scene.add(fallbackBuilding);
+
+    // Bối cảnh đường Nguyễn Văn Thủ, vỉa hè, cây xanh, khối nhà lân cận và xe chạy mô phỏng
+    const streetX = (16.5 - 5.1) * SCALE_E;
+    const roadMesh = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(9.5, 0.14, 96)),
+      trackMat(new THREE.MeshStandardMaterial({ color: 0x6f7c7e, roughness: 0.95 }))
+    );
+    roadMesh.position.set(streetX, -0.15, 4);
+    const sw1 = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(3.4, 0.22, 96)),
+      trackMat(new THREE.MeshStandardMaterial({ color: 0xd0d6d2, roughness: 0.9 }))
+    );
+    sw1.position.set(streetX - 6.4, -0.06, 4);
+    const sw2 = sw1.clone();
+    sw2.position.set(streetX + 6.4, -0.06, 4);
+    scene.add(roadMesh, sw1, sw2);
+
+    const trunkMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x614430, roughness: 0.9 }));
+    const leafMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x457456, roughness: 0.85 }));
+    for (let tz = -34; tz <= 40; tz += 9) {
+      if (Math.abs(tz - 9.2) < 4) continue;
+      for (const tx of [streetX - 5.6, streetX + 5.8]) {
+        const stem = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.18, 0.24, 2.2, 7)), trunkMat);
+        stem.position.set(tx, 1.1, tz);
+        const crown = new THREE.Mesh(trackGeo(new THREE.IcosahedronGeometry(1.35, 1)), leafMat);
+        crown.position.set(tx, 2.9, tz);
+        scene.add(stem, crown);
+      }
+    }
+    const ctxMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xc5d0d2, roughness: 0.9 }));
+    for (const [bx, bz, bw, bd, bh] of [
+      [-24, 0, 14, 20, 11],
+      [0, -24, 24, 12, 13],
+      [0, 30, 24, 12, 10],
+      [streetX + 16, -14, 14, 18, 15],
+      [streetX + 16, 16, 14, 20, 12],
+    ]) {
+      const b = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(bw, bh, bd)), ctxMat);
+      b.position.set(bx, bh / 2 - 0.15, bz);
+      scene.add(b);
+    }
+    for (let k = 0; k < 4; k++) {
+      const car = new THREE.Group();
+      const cBody = new THREE.Mesh(
+        trackGeo(new THREE.BoxGeometry(1.75, 1.2, 3.6)),
+        trackMat(new THREE.MeshStandardMaterial({ color: k % 2 === 0 ? 0x005e69 : 0xf26f33, roughness: 0.5 }))
+      );
+      cBody.position.y = 0.68;
+      car.add(cBody);
+      scene.add(car);
+      const laneX = k < 2 ? streetX - 2.1 : streetX + 2.1;
+      ambientMovers.push({
+        obj: car,
+        axis: 'z',
+        fixed: laneX,
+        min: -42,
+        max: 48,
+        speed: 7.5 + (k % 2) * 1.6,
+        dir: k < 2 ? 1 : -1,
+        y: 0,
+      });
+    }
+
+    let daeFloorRecords = null;
+    rebuildRouteVisual = () => {
+      while (routeVisualHolder.children.length) routeVisualHolder.remove(routeVisualHolder.children[0]);
+      const rv = buildRouteVisuals(routeVisualHolder, routePoints, 0.19);
+      activeArrows = rv.arrows;
+    };
+    rebuildRouteVisual();
+
+    updateCutawayVisibility = (walkerY) => {
+      const curFloor =
+        camMode === 'overview' || !cutaway ? 99 : Math.max(0, Math.round((walkerY - 0.15) / FLOOR_STEP_M));
+      for (const [f, grp] of semanticFloors.entries()) {
+        grp.visible = !daeFloorRecords && f <= curFloor;
+      }
+      if (daeFloorRecords) {
+        for (const rec of daeFloorRecords.values()) {
+          const show = rec.floor <= curFloor;
+          rec.container.visible = show || camMode === 'overview';
+          rec.material.opacity = rec.floor <= curFloor ? 0.96 : 0.16;
+          rec.material.depthWrite = rec.floor <= curFloor;
+        }
+      }
+    };
+
+    // Lazy-load mô hình DAE thật của Cơ sở E và map tọa độ chuẩn 0..100 theo bounds từng tầng
+    loadCampusEDaeFloors()
+      .then(({ floorDefs, horizontalCenter }) => {
+        if (disposed || !floorDefs.length) return;
+        const daeRoot = new THREE.Group();
+        daeRoot.rotation.y = DAE_YAW;
+        scene.add(daeRoot);
+
+        const records = new Map();
+        for (const def of floorDefs) {
+          const mat = trackMat(
+            new THREE.MeshStandardMaterial({
+              color: def.floor === world.room.floor ? 0xf2ede4 : 0xe2e6e4,
+              roughness: 0.8,
+              metalness: 0.04,
+              transparent: true,
+              opacity: 0.96,
+              side: THREE.DoubleSide,
+            })
+          );
+          const mesh = new THREE.Mesh(def.geometry, mat);
+          mesh.position.set(-horizontalCenter[0], -def.bounds.min.y, -horizontalCenter[1]);
+          const container = new THREE.Group();
+          container.position.y = def.floor * FLOOR_STEP_M;
+          container.add(mesh);
+          daeRoot.add(container);
+          records.set(def.floor, { ...def, container, material: mat, horizontalCenter });
+        }
+
+        // Chuyển đổi từng waypoint từ hệ local Campus E -> normalized [0..100] -> DAE floor bounds (không trộn hệ!)
+        const mapLocalToDaeWorld = ([lx, lyHeight, lz]) => {
+          const fFloat = Math.max(0, lyHeight / 2.4);
+          const fNear = Math.min(7, Math.max(0, Math.round(fFloat)));
+          const rec = records.get(fNear) || records.get(0);
+          if (!rec || lx > 14.5) {
+            // Ngoài cổng Nguyễn Văn Thủ: nối mượt ra vỉa hè ngoài tòa
+            const gateInDae = mapLocalToDaeWorld([14.1, 0, 7.2]);
+            return gateInDae.add(new THREE.Vector3((lx - 14.1) * SCALE_E, 0, (lz - 7.2) * SCALE_E));
+          }
+          const norm = campusELocalToViewerNorm([lx, lz], fNear);
+          const dx = THREE.MathUtils.lerp(rec.bounds.min.x, rec.bounds.max.x, norm.x / 100) - horizontalCenter[0];
+          const dz = THREE.MathUtils.lerp(rec.bounds.max.z, rec.bounds.min.z, norm.y / 100) - horizontalCenter[1];
+          const localVec = new THREE.Vector3(dx, fFloat * FLOOR_STEP_M + 0.35, dz);
+          // Cùng phép quay với mô hình, giữ +X hướng ra Nguyễn Văn Thủ.
+          localVec.applyAxisAngle(new THREE.Vector3(0, 1, 0), DAE_YAW);
+          return localVec;
+        };
+
+        daeFloorRecords = records;
+        fallbackBuilding.visible = false;
+        routePoints = world.nav.waypoints3D.map(mapLocalToDaeWorld);
+        rebuildRouteVisual();
+        setStatus('Mô hình DAE Cơ sở E (Collada) · Xe mô phỏng');
+      })
+      .catch(() => {
+        if (!disposed) setStatus('WebGL 3D Cơ sở E · Xe mô phỏng');
+      });
+  }
+
+  // --------------------------------------------------------------------------
+  // C. KHỞI TẠO CẢNH TUYẾN PHỐ 3D (XE BUÝT FLEX & XE ĐẠP ĐIỆN 3D)
+  // --------------------------------------------------------------------------
+  else if (isRoad) {
+    routePoints = world.points.map((p) => p.clone());
+    actor = world.kind === 'flex' ? makeFlexBusMesh() : makeEbikeMesh();
+    scene.add(actor);
+
+    const ground = new THREE.Mesh(
+      trackGeo(new THREE.PlaneGeometry(2400, 2400)),
+      trackMat(new THREE.MeshStandardMaterial({ color: 0xdfe8e2, roughness: 1 }))
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.15;
+    scene.add(ground);
+
+    // Mặt đường nhựa & vỉa hè dọc toàn bộ hình học tuyến
+    if (routePoints.length >= 2) {
+      const curvePts = routePoints.filter((pt, idx) => idx === 0 || idx === routePoints.length - 1 || pt.distanceTo(routePoints[idx - 1]) > 0.5);
+      const pathCurve = new THREE.CatmullRomCurve3(curvePts, false, 'centripetal', 0.1);
+      const sidewalkTube = new THREE.Mesh(
+        trackGeo(new THREE.TubeGeometry(pathCurve, Math.min(220, curvePts.length * 5), 7.5, 6, false)),
+        trackMat(new THREE.MeshStandardMaterial({ color: 0xcbd4ce, roughness: 0.95 }))
+      );
+      sidewalkTube.scale.y = 0.04;
+      sidewalkTube.position.y = -0.06;
+      const asphaltTube = new THREE.Mesh(
+        trackGeo(new THREE.TubeGeometry(pathCurve, Math.min(220, curvePts.length * 5), 5.2, 6, false)),
+        trackMat(new THREE.MeshStandardMaterial({ color: 0x677477, roughness: 0.92 }))
+      );
+      asphaltTube.scale.y = 0.04;
+      asphaltTube.position.y = -0.02;
+      scene.add(sidewalkTube, asphaltTube);
+    }
+
+    // Dựng cây xanh và khối nhà hai bên đường từ dữ liệu world.boxes
+    const bldgMatA = trackMat(new THREE.MeshStandardMaterial({ color: 0xd0dad8, roughness: 0.85 }));
+    const bldgMatB = trackMat(new THREE.MeshStandardMaterial({ color: 0xc1ced0, roughness: 0.85 }));
+    const treeStemMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x644734, roughness: 0.9 }));
+    const treeCrownMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x487958, roughness: 0.85 }));
+
+    for (const [bx, by, bz, bw, bh, bd, col] of world.boxes || []) {
+      const isTrunk = col === '#6b4c37';
+      const isCrown = col === '#4e7d5c';
+      const geo = trackGeo(
+        isCrown ? new THREE.IcosahedronGeometry(bw * 0.52, 1) : new THREE.BoxGeometry(bw, bh, bd)
+      );
+      const mat = isTrunk ? treeStemMat : isCrown ? treeCrownMat : bh > 12 ? bldgMatA : bldgMatB;
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(bx, by + bh / 2, bz);
+      scene.add(m);
+    }
+
+    const rVis = buildRouteVisuals(
+      routeVisualHolder,
+      routePoints.map((p) => p.clone().add(new THREE.Vector3(0, 0.25, 0))),
+      0.38
+    );
+    activeArrows = rVis.arrows;
+  }
+
+  // --------------------------------------------------------------------------
+  // D. VÒNG LẶP ANIMATION, CAMERA ORBIT / FOLLOW & HỦY TÀI NGUYÊN
+  // --------------------------------------------------------------------------
+
+  function computeDistances(pts) {
+    const d = [0];
+    for (let i = 1; i < pts.length; i++) d.push(d[i - 1] + pts[i].distanceTo(pts[i - 1]));
+    return d;
+  }
+
+  const duration = world.kind === 'walk' ? 14500 : 16500;
+  let progress = 0;
+  let running = false;
+  let last = 0;
+  let frame = 0;
+  let finished = false;
+  let cameraInitialized = false;
+
+  function applyCameraForMode(pos, forwardDir, forceSnap = false) {
+    if (camMode === 'overview') {
+      if (forceSnap || !cameraInitialized) {
+        const span = isRoad ? 210 : isCampusA ? 68 : 42;
+        if (controls) controls.target.copy(pos);
+        camera.position.set(pos.x + span * 0.72, pos.y + span * 0.68, pos.z + span * 0.82);
+        camera.lookAt(pos);
+      }
+    } else {
+      const dist = isRoad ? 28 : isCampusA ? 18 : 14;
+      const height = isRoad ? 16 : isCampusA ? 13 : 10;
+      const desiredTarget = pos.clone().add(new THREE.Vector3(0, 1.2, 0));
+      const backOffset =
+        forwardDir.lengthSq() > 0.001
+          ? forwardDir.clone().normalize().multiplyScalar(-dist * 0.55).add(new THREE.Vector3(dist * 0.62, height, dist * 0.55))
+          : new THREE.Vector3(dist * 0.7, height, dist * 0.8);
+      if (forceSnap || !cameraInitialized) {
+        if (controls) controls.target.copy(desiredTarget);
+        camera.position.copy(desiredTarget).add(backOffset);
+      } else if (running && controls) {
+        const delta = desiredTarget.clone().sub(controls.target);
+        controls.target.add(delta.multiplyScalar(0.14));
+        camera.position.add(delta);
+      }
+    }
+    cameraInitialized = true;
+  }
+
+  function syncActorAndHud(nowMs = performance.now(), snapCam = false) {
+    if (!routePoints.length) return;
+    const dists = computeDistances(routePoints);
+    const total = Math.max(0.01, dists[dists.length - 1]);
+    const targetDist = total * progress;
+    let i = 1;
+    while (i < routePoints.length - 1 && dists[i] < targetDist) i++;
+    const seg = dists[i] - dists[i - 1] || 1;
+    const portion = (targetDist - dists[i - 1]) / seg;
+    const pos = routePoints[i - 1].clone().lerp(routePoints[i], portion);
+    const dir = routePoints[i].clone().sub(routePoints[i - 1]);
+
+    if (actor) {
+      actor.position.copy(pos);
+      if (Math.hypot(dir.x, dir.z) > 0.01) {
+        actor.rotation.y = Math.atan2(dir.x, dir.z);
+      }
+      if (actor.userData.leftLeg) {
+        const sw = running ? Math.sin(targetDist * 3.5) * 0.45 : 0;
+        actor.userData.leftLeg.rotation.x = sw;
+        actor.userData.rightLeg.rotation.x = -sw;
+      }
+      if (actor.userData.wheels) {
+        for (const w of actor.userData.wheels) w.rotation.x = targetDist * 1.4;
+      }
+    }
+
+    if (isRoad && world.coords?.[i - 1] && world.coords?.[i]) {
+      const ca = world.coords[i - 1];
+      const cb = world.coords[i];
+      onPosition?.([ca[1] + (cb[1] - ca[1]) * portion, ca[0] + (cb[0] - ca[0]) * portion]);
+    }
+
+    updateCutawayVisibility(pos.y);
+    applyCameraForMode(pos, dir, snapCam);
+
+    // Cập nhật chú thích bước hiện hành
+    const { indices, labels } = world;
+    let current = 0;
+    for (let k = 1; k < indices.length; k++) {
+      const idx = Math.min(dists.length - 1, indices[k]);
+      if (targetDist + 0.01 >= dists[idx]) current = k;
+    }
+    const next = Math.min(current + 1, labels.length - 1);
+    if (caption) {
+      caption.textContent = current === next ? labels[current] : `${labels[current]} → ${labels[next]}`;
+    }
+    if (seek) seek.value = String(Math.round(progress * 1000));
+
+    // Animation mũi tên dẫn đường & xe minh họa ngoài phố
+    const tSec = nowMs / 1000;
+    for (const ar of activeArrows) {
+      ar.mesh.position.copy(ar.a).lerp(ar.b, (tSec * 0.48 + ar.phase) % 1);
+    }
+    for (const mv of ambientMovers) {
+      const span = mv.max - mv.min;
+      const off = ((tSec * mv.speed) % span + span) % span;
+      const val = mv.dir > 0 ? mv.min + off : mv.max - off;
+      if (mv.axis === 'x') {
+        mv.obj.position.set(val, mv.y, mv.fixed);
+        mv.obj.rotation.y = mv.dir > 0 ? 0 : Math.PI;
+      } else {
+        mv.obj.position.set(mv.fixed, mv.y, val);
+        mv.obj.rotation.y = mv.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+      }
+    }
+  }
+
+  function resize() {
+    if (disposed) return;
+    const width = Math.max(240, canvas.clientWidth || host.clientWidth || 360);
+    const height = Math.max(200, canvas.clientHeight || 265);
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+  }
+
+  function complete() {
+    if (finished) return;
+    finished = true;
+    running = false;
+    if (button) button.textContent = 'Chạy lại';
+    onFinish();
+  }
+
+  function renderLoop(now = performance.now()) {
+    if (disposed || !host.isConnected) return;
+    frame = requestAnimationFrame(renderLoop);
+    if (running) {
+      progress = Math.min(1, progress + (last ? Math.min(now - last, 100) : 0) / duration);
+      last = now;
+      if (progress >= 1) complete();
+    }
+    syncActorAndHud(now, false);
+    controls?.update();
+    renderer.render(scene, camera);
+  }
+
+  viewBar.querySelectorAll('[data-cam]').forEach((btn) => {
+    btn.onclick = (ev) => {
+      ev.preventDefault();
+      camMode = btn.dataset.cam;
+      viewBar.querySelectorAll('[data-cam]').forEach((b) => b.classList.toggle('is-active', b.dataset.cam === camMode));
+      syncActorAndHud(performance.now(), true);
+    };
+  });
+
+  const cutBtn = viewBar.querySelector('[data-cutaway]');
+  if (cutBtn) {
+    cutBtn.onclick = (ev) => {
+      ev.preventDefault();
+      cutaway = !cutaway;
+      cutBtn.classList.toggle('is-active', cutaway);
+      syncActorAndHud(performance.now(), false);
+    };
+  }
+
+  if (button) {
+    button.onclick = () => {
+      if (progress >= 1) {
+        progress = 0;
+        finished = false;
+      }
+      running = !running;
+      last = 0;
+      button.textContent = running ? 'Tạm dừng' : 'Tiếp tục';
+    };
+  }
+  if (seek) {
+    seek.oninput = () => {
+      progress = Number(seek.value) / 1000;
+      syncActorAndHud(performance.now(), false);
+    };
+    seek.onchange = () => {
+      if (progress >= 1) complete();
+    };
+  }
+
+  const ro = new ResizeObserver(resize);
+  ro.observe(canvas);
+  resize();
+  syncActorAndHud(performance.now(), true);
+  frame = requestAnimationFrame(renderLoop);
+
+  return () => {
+    disposed = true;
+    running = false;
+    cancelAnimationFrame(frame);
+    ro.disconnect();
+    controls?.dispose();
+    for (const g of ownedGeometries) g.dispose();
+    for (const m of ownedMaterials) m.dispose();
+    routeVisualHolder.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.geometry?.dispose();
+        if (Array.isArray(obj.material)) obj.material.forEach((mt) => mt.dispose());
+        else obj.material?.dispose();
+      }
+    });
+    renderer.dispose();
+  };
+}
