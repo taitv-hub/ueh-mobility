@@ -105,7 +105,7 @@ export const terms = {
   'Từ ':'From ',
   'để ':'to ',
   'và ':'and ',
-  'DI CHUYỂN GIỮA HAI CƠ SỞ · QUẬN 1 ↔ XUÂN HÒA':'BETWEEN CAMPUSES · DISTRICT 1 ↔ XUÂN HÒA',
+  'CƠ SỞ E ↔ CƠ SỞ A':'CAMPUS E ↔ CAMPUS A',
   'ĐI HỌC GIỮA CƠ SỞ A & E':'TRAVEL BETWEEN CAMPUSES A & E',
   'PHƯƠNG TIỆN KẾT NỐI A ↔ E':'TRAVEL BETWEEN A ↔ E',
   'Hai cách đi học giữa hai cơ sở':'Two ways to travel between campuses',
