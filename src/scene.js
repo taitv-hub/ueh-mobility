@@ -209,6 +209,29 @@ export function roadWorld(mode, sample, first, last) {
 
 export function playScene(host, world, onFinish = () => {}, onPosition) {
   if (!host) return () => {};
+  const details = host.querySelector('details');
+  if (!details) return playSceneNow(host, world, onFinish, onPosition);
+  const startButton = host.querySelector('[data-play]');
+  const startLabel = startButton?.textContent;
+  let release = null;
+  const sync = () => {
+    if (details.open && !release) {
+      if (startButton) startButton.textContent = startLabel;
+      release = playSceneNow(host, world, onFinish, onPosition);
+    } else if (!details.open && release) {
+      release();
+      release = null;
+    }
+  };
+  details.addEventListener('toggle', sync);
+  sync();
+  return () => {
+    details.removeEventListener('toggle', sync);
+    release?.();
+  };
+}
+
+function playSceneNow(host, world, onFinish, onPosition) {
   // Ưu tiên WebGL 3D thực (load mesh Campus A V3 + bối cảnh M01 / Campus E DAE + OrbitControls);
   // tự động fallback sang Canvas 2D phối cảnh nếu thiếu WebGL.
   const webglRelease = mountWebGLScene(host, world, onFinish, onPosition);

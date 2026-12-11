@@ -1,5 +1,9 @@
 // Full copy takes priority over the shared vocabulary for generated labels.
 export const english = {
+  'Đang tải mô hình nhẹ Cơ sở E…': 'Loading the lightweight Campus E model…',
+  'Mô hình nhẹ Cơ sở E · Lối đi màu cam': 'Lightweight Campus E model · Follow the orange route',
+  'Mô hình 3D Cơ sở A · Lối đi màu cam': 'Campus A model · Follow the orange route',
+  'Cơ sở E · Lược đồ 3D': 'Campus E · Schematic 3D model',
   'Ví dụ E302 → phòng học A.201':'For example, E302 → classroom A.201',
   'Xem 2 xe FLEX hoặc Xe đạp điện':'Track two FLEX buses or choose an e-bike',
   'ETA, chỗ trống, giữ 1 chỗ hoặc quét QR':'Arrival estimates, available seats, reservations or QR unlock',
@@ -382,3 +386,34 @@ export const terms = {
   'Nhận ':'Pick up ',
   'Ra ':'Exit to ',
 };
+
+// Map-first trip workspace; added separately from campus model vocabulary.
+Object.assign(english, {
+  'HÀNH TRÌNH CỦA BẠN': 'YOUR TRIP',
+  'Chọn phương tiện': 'Choose transport',
+  'Đổi hành trình': 'Edit trip',
+  'Xong': 'Done',
+  'Đổi hành trình sẽ đặt lại vé hoặc lượt xe hiện tại.': 'Changing your trip will reset your current ticket or bike ride.',
+  'Chuyến đề xuất': 'Suggested ride',
+  'Chuyến đã chọn': 'Selected ride',
+  'Điểm đón': 'Pickup',
+  'Chỗ còn': 'Seats left',
+  'Xem xe khác': 'See other buses',
+  'Chi tiết tuyến và mô phỏng 3D': 'Route details and 3D view',
+  'Đi bộ tới điểm đón': 'Walk to pickup',
+  'Đi bộ tới bãi xe': 'Walk to the e-bike bay',
+  '← Quay về bản đồ xe': '← Back to the route map',
+  'Khớp tuyến': 'Fit route',
+  'Bản đồ phố': 'Street map',
+  'Bản đồ đường phố và lộ trình mô phỏng': 'Street map with simulation',
+  'CHẶNG CUỐI': 'FINAL LEG',
+  'ĐÓN': 'PICKUP',
+  'XUỐNG': 'DROPOFF',
+  'NHẬN XE': 'PICK UP',
+  'TRẢ XE': 'RETURN',
+});
+
+Object.assign(terms, {
+  'Đón · ': 'Pickup · ',
+  'Xuống · ': 'Dropoff · ',
+});

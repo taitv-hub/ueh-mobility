@@ -3,7 +3,6 @@ import {
   stations,
   parking,
   vehicles,
-  source,
   roomById,
   FLEX_SEAT_CAPACITY,
 } from './data.js';
@@ -42,7 +41,10 @@ const state = {
   originMode: 'room',
   room: defaultDestForStart(requestedStart),
   mode: requestedMode,
-  selectedBusId: 'FLEX-01',
+  selectedBusId: null,
+  busManuallySelected: false,
+  setupOpen: false,
+  fleetOpen: false,
   stage: 'plan',
   indoor: false,
   threeD: false,
@@ -55,7 +57,7 @@ const state = {
   notice: '',
   ride: null,
   ticket: null,
-  journeyLeg: 1,
+  journeyLeg: 2,
 };
 
 const app = document.querySelector('#app');
@@ -83,7 +85,11 @@ function resetTrip({ keepTicketOnBack = false } = {}) {
   }
   state.landmark = null;
   state.indoorViewFloor = null;
-  state.journeyLeg = state.originMode === 'room' ? 1 : 2;
+  state.journeyLeg = 2;
+  if (!keepTicketOnBack) {
+    state.selectedBusId = null;
+    state.busManuallySelected = false;
+  }
   state.indoor = false;
 }
 
@@ -116,6 +122,39 @@ function showLeg(leg) {
 const options = (items, value) =>
   items.map(([v, l]) => `<option value="${v}" ${String(v) === String(value) ? 'selected' : ''}>${l}</option>`).join('');
 
+
+function chooseBusFrom(snap) {
+  if (state.activeTicket) {
+    return snap.vehicles.find((bus) => bus.id === state.activeTicket.vehicleId);
+  }
+  const chosen = state.busManuallySelected && snap.vehicles.find((bus) => bus.id === state.selectedBusId);
+  return chosen || snap.vehicles.find((bus) => !bus.isFull) || snap.vehicles[0];
+}
+
+function updateSuggestedBus(snap) {
+  const bus = chooseBusFrom(snap);
+  if (!bus) return;
+  state.selectedBusId = bus.id;
+  for (const card of app.querySelectorAll('[data-bus-card]')) {
+    const selected = card.dataset.busCard === bus.id;
+    card.classList.toggle('is-selected', selected);
+    card.setAttribute('aria-pressed', String(selected));
+  }
+  const write = (selector, text) => {
+    const el = app.querySelector(selector);
+    if (el && el.dataset.current !== text) {
+      el.dataset.current = text;
+      el.textContent = text;
+    }
+  };
+  write('[data-suggestion-bus]', bus.id);
+  write('[data-suggestion-eta]', bus.etaText);
+  const seats = app.querySelector('[data-suggestion-count]');
+  if (seats) seats.textContent = `${bus.freeSeats}/${bus.capacity}`;
+  const button = app.querySelector('[data-action="book"]');
+  if (button) button.disabled = bus.isFull;
+}
+
 // Cập nhật trực tiếp text của Card FLEX & Lượt sắp tới theo đồng hồ chung mà KHÔNG remount DOM / mất focus / xóa input
 function updateFlexCardsInPlace(nowMs = Date.now()) {
   if (state.mode !== 'flex') return;
@@ -129,6 +168,7 @@ function updateFlexCardsInPlace(nowMs = Date.now()) {
     capacity: FLEX_SEAT_CAPACITY,
     nowMs,
   });
+  updateSuggestedBus(snap);
   for (const v of snap.vehicles) {
     const card = app.querySelector(`[data-bus-card="${v.id}"]`);
     if (!card) continue;
@@ -140,7 +180,7 @@ function updateFlexCardsInPlace(nowMs = Date.now()) {
     const posEl = card.querySelector('[data-bus-pos]');
     if (posEl) posEl.textContent = `Vị trí: ${v.currentStreet} · Hướng ${v.directionLabel}`;
     const etaEl = card.querySelector('[data-bus-eta]');
-    if (etaEl) etaEl.innerHTML = `Trạm kế: <b>${v.nextStopName}</b> · <b>${v.etaText}</b>`;
+    if (etaEl) etaEl.textContent = v.etaText;
     const onboardEl = card.querySelector('[data-bus-onboard]');
     if (onboardEl) onboardEl.textContent = `Đang ngồi trên xe: ${v.onboardCount}/${v.capacity}`;
     const freeEl = card.querySelector('[data-bus-free]');
@@ -151,12 +191,7 @@ function updateFlexCardsInPlace(nowMs = Date.now()) {
     }
     card.classList.toggle('is-full', v.isFull);
   }
-  const depWrap = app.querySelector('[data-dep-pills]');
-  if (depWrap) {
-    depWrap.innerHTML = snap.upcomingDepartures
-      .map((d) => `<span><b>${d.vehicleId}</b> · ${d.label} (còn ${d.freeSeats} chỗ)</span>`)
-      .join('');
-  }
+
 }
 
 subscribeFlexFleet(updateFlexCardsInPlace);
@@ -196,9 +231,8 @@ function render() {
     viaV: viaVActive,
     capacity: FLEX_SEAT_CAPACITY,
   });
-  if (!fleetSnap.vehicles.some((v) => v.id === state.selectedBusId)) {
-    state.selectedBusId = fleetSnap.vehicles[0]?.id || 'FLEX-01';
-  }
+  const suggestedBus = state.mode === 'flex' ? chooseBusFrom(fleetSnap) : null;
+  state.selectedBusId = suggestedBus?.id || null;
 
   const destNav = planCampusRoute({
     roomId: r,
@@ -208,37 +242,47 @@ function render() {
   });
   const activeViewFloor = state.indoorViewFloor ?? r.floor;
 
+  const walkingToPickup = hasRoomOrigin && state.journeyLeg === 1;
+  const startLabel = hasRoomOrigin ? sRoom.id : `Trạm ${originCampus}`;
+  const route = `${startLabel} → ${r.id}`;
+  const isFlex = state.mode === 'flex';
+  const endStation = stations[r.campus];
+  const canChange = !state.activeTicket && state.stage === 'plan';
+
   app.innerHTML = `
     <header class="trip-nav">
       <a class="brand" href="./" aria-label="Về trang chủ UEH Mobility">
         <img class="brand-ueh-logo" src="./assets/brand/ueh-logo.png" alt="UEH" width="46" height="28">
-        <span>UEH <b>Mobility</b><small>ĐI HỌC GIỮA CƠ SỞ A &amp; E</small></span>
+        <span>UEH <b>Mobility</b></span>
       </a>
       <div class="trip-nav-links">
         <a class="trip-guide" href="./phone.html">Khung điện thoại</a>
-        <a class="trip-guide" href="./#huong-dan">Hướng dẫn ↗</a>
       </div>
     </header>
     <main class="trip-main">
-      <section class="trip-intro" aria-labelledby="trip-title">
+      <section class="trip-intro trip-compact" aria-labelledby="trip-title">
         <div>
-          <span class="eyebrow">CỬA PHÒNG ĐẾN CỬA PHÒNG · DỰ ÁN MINH HỌA SINH VIÊN</span>
-          <h1 id="trip-title">${hasRoomOrigin ? `${sRoom.id} → ${r.id}` : `Trạm ${originCampus} → ${r.id}`}</h1>
-          <p>Đi liền một mạch từ ${hasRoomOrigin ? `${sRoom.door} (${sRoom.floorLabel} Cơ sở ${sRoom.campus})` : `điểm xuất phát ${originCampus}`} tới <b>${r.door}</b> (${r.purpose} · ${r.floorLabel} Cơ sở ${r.campus}).</p>
+          <span class="eyebrow">HÀNH TRÌNH CỦA BẠN</span>
+          <h1 id="trip-title">${route}</h1>
         </div>
-        <button type="button" class="demo-journey-button" data-action="demoReverse">▷ Xem hành trình tự chạy</button>
+        <span class="sim-badge trip-demo-badge">Dữ liệu mô phỏng</span>
       </section>
-
-      <div class="layout">
-        <section class="left">
-          <div class="card journey">
-            <div class="section-title">
-              <h2>1. Chọn phòng đi &amp; phòng đến</h2>
-            </div>
+      <div class="trip-planbar">
+        <div class="trip-modes" role="group" aria-label="Chọn phương tiện">
+          <button type="button" data-action="mode" data-value="flex" aria-pressed="${isFlex}" ${!canChange ? 'disabled' : ''}>
+            ${busSvg}<span>UEH FLEX</span>
+          </button>
+          <button type="button" data-action="mode" data-value="ebike" aria-pressed="${!isFlex}" ${!canChange || originCampus === 'V' ? 'disabled' : ''}>
+            ${bikeSvg}<span>Xe đạp điện</span>
+          </button>
+        </div>
+        <details class="trip-setup" ${state.setupOpen ? 'open' : ''}>
+          <summary>Đổi hành trình</summary>
+          <div class="trip-setup-panel card journey">
             <div class="toggle" role="group" aria-label="Cách chọn điểm đi">
               <button type="button" data-action="originMode" data-value="room" class="${state.originMode === 'room' ? 'active' : ''}">Từ cửa phòng</button>
               <button type="button" data-action="originMode" data-value="manual" class="${state.originMode === 'manual' ? 'active' : ''}">Từ trạm / cơ sở</button>
-              <button type="button" data-action="swapDirection" title="Đổi chiều nhanh A ↔ E">⇄ Đổi chiều</button>
+              <button type="button" data-action="swapDirection">⇄ Đổi chiều</button>
             </div>
             <label>ĐIỂM XUẤT PHÁT
               <select id="origin">
@@ -248,13 +292,13 @@ function render() {
                     : [
                         ['E', 'Cơ sở E · 54 Nguyễn Văn Thủ / Trạm 06 Phan Kế Bính'],
                         ['A', 'Cơ sở A · 59C Nguyễn Đình Chiểu / Trạm đ/d 138B NĐC'],
-                        ['V', 'Cơ sở V · Trạm 115 Trần Quốc Thảo'],
+                        ...(isFlex ? [['V', 'Cơ sở V · Trạm 115 Trần Quốc Thảo']] : []),
                       ],
                   state.origin
                 )}
               </select>
             </label>
-            <label>PHÒNG ĐẾN <span class="hint">Giữ nguyên xuyên suốt các chặng</span>
+            <label>PHÒNG ĐẾN
               <select id="room">
                 ${options(
                   rooms
@@ -264,110 +308,58 @@ function render() {
                 )}
               </select>
             </label>
-            <p class="micro status-line" role="status">${state.notice || `Nguồn phòng đến: ${r.provenance}.`}</p>
+            ${isFlex && originCampus === 'A' && r.campus === 'E' ? `<label class="check"><input id="via" type="checkbox" ${state.viaV ? 'checked' : ''}> Ghé qua Trạm V (115 Trần Quốc Thảo) trên chiều A → E</label>` : ''}
+            ${!canChange ? '<p class="micro">Đổi hành trình sẽ đặt lại vé hoặc lượt xe hiện tại.</p>' : ''}
+            <button class="secondary" type="button" data-action="closeSetup">Xong</button>
           </div>
+        </details>
+      </div>
+      <p class="trip-notice" role="status" ${state.notice ? '' : 'hidden'}>${state.notice}</p>
 
-          <div class="section-title compare-head">
-            <h2>2. Chọn phương tiện</h2>
-            <span class="hint">Giữ nguyên phòng ${r.id} khi đổi</span>
-          </div>
-          <div class="choices">
-            <button type="button" class="choice ${state.mode === 'flex' ? 'chosen' : ''}" data-action="mode" data-value="flex" aria-pressed="${state.mode === 'flex'}">
-              <span class="choice-icon">${busSvg}</span>
-              <span>
-                <b>Xe buýt điện UEH FLEX</b>
-                <small>2 xe luân chuyển · Xem vị trí, ETA &amp; giữ 1 chỗ</small>
-              </span>
-              <strong>~18 <small>phút</small></strong>
-            </button>
-            <button type="button" class="choice ${state.mode === 'ebike' ? 'chosen' : ''}" data-action="mode" data-value="ebike" aria-pressed="${state.mode === 'ebike'}">
-              <span class="choice-icon peach">${bikeSvg}</span>
-              <span>
-                <b>Xe đạp điện</b>
-                <small>Quét QR tại bãi ${originLot.id} · Trả tại bãi ${lot.id}</small>
-              </span>
-              <strong>~14 <small>phút</small></strong>
-            </button>
-          </div>
-
-          <div class="card flow" tabindex="-1">
-            ${state.mode === 'flex' ? flexView(suitable, plan, station, originCampus, r.campus, fleetSnap) : ebikeView(originLot, lot, originCampus)}
-          </div>
-        </section>
-
-        <section class="right">
-          ${
-            hasRoomOrigin
-              ? journeyPanel(
-                  sRoom,
-                  r,
-                  state.mode,
-                  state.journeyLeg,
-                  mayEnter(),
-                  sRoom.campus === 'E' && sRoom.floor === 3 ? 'stairs' : 'auto'
-                )
-              : ''
-          }
-          <div class="map-card" ${hasRoomOrigin && state.journeyLeg === 1 ? 'hidden' : ''}>
-            <div class="map-top">
-              <div>
-                <span class="eyebrow">${state.indoor ? `CHỈ ĐƯỜNG TRONG TÒA · CƠ SỞ ${r.campus}` : 'BẢN ĐỒ ĐƯỜNG PHỐ & ĐỘI XE'}</span>
-                <h2>${state.indoor ? `Vào cổng tới ${r.door}` : `Tuyến ${originCampus} → ${r.campus}`}</h2>
-              </div>
-              <span class="pill">${state.indoor ? `${r.floorLabel.toUpperCase()} · CƠ SỞ ${r.campus}` : 'NGOÀI TRỜI'}</span>
-            </div>
-            <div class="map-tabs">
-              ${hasRoomOrigin ? `<button type="button" data-action="leg" data-value="1" class="${state.journeyLeg === 1 ? 'selected' : ''}">① Ra điểm đón</button>` : ''}
-              <button type="button" data-action="map" data-value="out" class="${!state.indoor ? 'selected' : ''}">② Tuyến phố</button>
-              <button type="button" ${!mayEnter() ? 'disabled title="Hoàn thành chặng xe để mở chỉ đường vào phòng đích"' : ''} data-action="map" data-value="in" class="${state.indoor ? 'selected' : ''}">③ Vào phòng ${r.id}</button>
-              ${state.indoor ? `<button type="button" data-action="threeD">${state.threeD ? '2D phẳng' : '2.5D nghiêng'}</button>` : ''}
-            </div>
-            ${
-              state.indoor
-                ? `<div class="floor-switch-bar" role="group" aria-label="Xem mặt bằng theo tầng">
+      <div class="trip-workspace">
+        <section class="trip-map-pane">
+          ${walkingToPickup
+            ? `<div class="trip-back-row"><button type="button" class="text-button" data-action="leg" data-value="2">← Quay về bản đồ xe</button></div>
+                ${journeyPanel(sRoom, r, state.mode, 1, mayEnter(), sRoom.campus === 'E' && sRoom.floor === 3 ? 'stairs' : 'auto')}`
+            : `<div class="map-card">
+              ${state.indoor
+                ? `<div class="map-top trip-map-top">
+                    <div><span class="eyebrow">CHẶNG CUỐI</span><h2>Vào phòng ${r.id}</h2></div>
+                    <button class="text-button" type="button" data-action="map" data-value="out">Bản đồ phố</button>
+                  </div>
+                  <div class="floor-switch-bar" role="group" aria-label="Xem mặt bằng theo tầng">
                     <span>Xem mặt bằng:</span>
                     <button type="button" data-action="viewFloor" data-value="0" class="${activeViewFloor === 0 ? 'is-on' : ''}">Tầng trệt (lối vào)</button>
-                    <button type="button" data-action="viewFloor" data-value="${r.floor}" class="${activeViewFloor === r.floor ? 'is-on' : ''}">${r.floorLabel} (${r.id})</button>
+                    ${r.floor !== 0 ? `<button type="button" data-action="viewFloor" data-value="${r.floor}" class="${activeViewFloor === r.floor ? 'is-on' : ''}">${r.floorLabel} (${r.id})</button>` : ''}
+                    <button type="button" data-action="threeD">${state.threeD ? '2D phẳng' : '2.5D nghiêng'}</button>
+                  </div>
+                  <div class="map">${indoorMap(r, state.access, state.threeD, {
+                    nav: destNav, viewFloor: activeViewFloor, direction: 'to_room', transportMode: state.mode,
+                  })}</div>`
+                : `<div class="map">
+                    ${streetMap({ mode: state.mode, stops: isFlex ? [station, endStation] : [originLot, lot] })}
                   </div>`
-                : ''
-            }
-            <div class="map">
-              ${
-                state.indoor
-                  ? indoorMap(r, state.access, state.threeD, {
-                      nav: destNav,
-                      viewFloor: activeViewFloor,
-                      direction: 'to_room',
-                      transportMode: state.mode,
-                    })
-                  : streetMap()
               }
-            </div>
-            <div class="destination">
-              <span class="destination-dot">●</span>
-              <div>
-                <small>PHÒNG ĐÍCH ĐƯỢC GIỮ XUYÊN SUỐT</small>
-                <b>${r.door} · ${r.purpose} · ${r.floorLabel} Cơ sở ${r.campus}</b>
-                <p>${r.provenance}</p>
-              </div>
-              <span>↗</span>
-            </div>
-          </div>
-          ${
-            state.indoor
-              ? indoorDirections(r, lot, destNav)
-              : `<div class="note-card">
-                  <b>◎ Phân biệt rõ địa chỉ cơ sở, bãi xe đạp điện và điểm đón FLEX</b>
-                  <p>Cơ sở E tại <b>54 Nguyễn Văn Thủ</b> (nơi đặt <b>Bãi xe đạp điện E-P1</b>) nối bộ ~115 m sang <b>Trạm FLEX E (06 Phan Kế Bính)</b>. Cơ sở A có cổng chính <b>59C Nguyễn Đình Chiểu</b> (gần <b>Trạm FLEX A đối diện 138B NĐC</b>) và cổng phụ <b>17 Phạm Ngọc Thạch (Bãi xe đạp điện A-P1)</b>.</p>
-                </div>`
-          }
-          <footer>
-            <a href="${source}" target="_blank" rel="noopener">Nguồn trạm UEH FLEX ↗</a>
-            <span>Dữ liệu xe &amp; giao thông là mô phỏng · Không phải cổng vận hành chính thức</span>
-          </footer>
+            </div>`}
         </section>
+        <aside class="trip-action-pane">
+          ${state.indoor
+            ? indoorDirections(r, lot, destNav)
+            : `<div class="card flow" tabindex="-1">
+                ${isFlex ? flexView(suitable, plan, station, r.campus, fleetSnap, suggestedBus) : ebikeView(originLot, lot, originCampus)}
+              </div>`}
+        </aside>
       </div>
+      <footer class="trip-footer">
+        <span>Dữ liệu xe &amp; giao thông là mô phỏng · Không phải cổng vận hành chính thức</span>
+        <button type="button" class="demo-journey-button" data-action="demoReverse">▷ Xem hành trình tự chạy</button>
+      </footer>
     </main>`;
+
+  const setup = app.querySelector('.trip-setup');
+  setup.addEventListener('toggle', () => { if (setup.isConnected) state.setupOpen = setup.open; });
+  const fleet = app.querySelector('.trip-fleet-more');
+  if (fleet) fleet.addEventListener('toggle', () => { if (fleet.isConnected) state.fleetOpen = fleet.open; });
 
   document.querySelector('#origin').onchange = (e) => {
     state.origin = e.target.value;
@@ -406,11 +398,14 @@ function render() {
           state.mode === 'flex'
             ? 'Xe mô phỏng đã tới trạm trả. Hãy giữ chỗ, xác nhận vé lên xe rồi bấm Xác nhận xuống xe để vào tòa.'
             : `Xe đạp điện đã tới cổng ${lot.id}. Hãy chọn đúng bãi ${lot.id} và bấm Xác nhận trả xe để lên phòng ${r.id}.`;
-        const statusEl = document.querySelector('.journey .status-line');
-        if (statusEl) statusEl.textContent = state.notice;
+        const statusEl = document.querySelector('.trip-notice');
+        if (statusEl) {
+          statusEl.hidden = false;
+          statusEl.textContent = state.notice;
+        }
         document.querySelector('.flow')?.scrollIntoView({ block: 'nearest' });
       },
-      { getSelectedBusId: () => state.selectedBusId }
+      { getSelectedBusId: () => state.selectedBusId, onBusClick: id => action('pickBus', id) }
     );
   } else {
     const host3d = document.querySelector('.directions .playback');
@@ -440,68 +435,44 @@ function render() {
   }
 }
 
-function flexView(suitable, plan, station, from, to, fleetSnap) {
+function flexView(suitable, plan, station, to, fleetSnap, suggestedBus) {
   if (!suitable) {
     return `<span class="eyebrow">UEH FLEX</span><h2>Chưa hỗ trợ chặng này</h2><p>Hãy chọn hành trình giữa Cơ sở A, V và E.</p>`;
   }
   const active = rider();
+  const title = !state.ticket
+    ? state.busManuallySelected ? 'Chuyến đã chọn' : 'Chuyến đề xuất'
+    : active?.status === 'held'
+      ? 'Đã giữ 1 chỗ · Chờ lên xe'
+      : active?.status === 'boarded'
+        ? `Đang trên xe ${state.activeTicket?.vehicleId || 'FLEX-01'}`
+        : 'Đã xuống trạm · Sẵn sàng vào tòa';
   return `
     <div class="flow-head-row">
-      <span class="eyebrow">3 · THEO DÕI XE &amp; GIỮ CHỖ FLEX</span>
-      <span class="sim-badge">Dữ liệu mô phỏng</span>
+      <span class="eyebrow">UEH FLEX</span>
     </div>
-    <h2>${
-      !state.ticket
-        ? 'Chọn chuyến FLEX đang chạy'
-        : active?.status === 'held'
-          ? 'Đã giữ 1 chỗ · Chờ lên xe'
-          : active?.status === 'boarded'
-            ? `Đang trên xe ${state.activeTicket?.vehicleId || 'FLEX-01'}`
-            : 'Đã xuống trạm · Sẵn sàng vào tòa'
-    }</h2>
-    <p class="station-pair">
-      Đón: <b>${station.name}</b> — ${station.address}<br>
-      Trả: <b>${stations[to].name}</b> — ${stations[to].address}
-    </p>
-
-    <div class="fleet-cards" role="group" aria-label="2 xe FLEX đang vận hành mô phỏng">
-      ${fleetSnap.vehicles
-        .map(
-          (v) => `
-        <button type="button" data-bus-card="${v.id}" class="fleet-card ${state.selectedBusId === v.id ? 'is-selected' : ''} ${v.isFull ? 'is-full' : ''}" data-action="pickBus" data-value="${v.id}" ${state.ticket ? 'disabled' : ''}>
-          <div class="fleet-card-top">
-            <strong>${v.id} · <small>${v.plate}</small></strong>
-            <span class="fleet-state ${v.status}" data-bus-status>${v.statusLabel}</span>
-          </div>
-          <div class="fleet-card-mid">
-            <span data-bus-pos>Vị trí: ${v.currentStreet} · Hướng ${v.directionLabel}</span>
-            <span data-bus-eta>Trạm kế: <b>${v.nextStopName}</b> · <b>${v.etaText}</b></span>
-          </div>
-          <div class="fleet-card-Seat">
-            <span data-bus-onboard>Đang ngồi trên xe: ${v.onboardCount}/${v.capacity}</span>
-            <b data-bus-free>${v.isFull ? `Hết chỗ (${v.pickupStationShort})` : `Lượt đón ${v.pickupStationShort}: còn ${v.freeSeats}/${v.capacity} chỗ`}</b>
-          </div>
-        </button>`
-        )
-        .join('')}
-    </div>
-
-    ${
-      from === 'A' && to === 'E'
-        ? `<label class="check"><input id="via" type="checkbox" ${state.viaV ? 'checked' : ''} ${state.ticket ? 'disabled' : ''}> Ghé qua Trạm V (115 Trần Quốc Thảo) trên chiều A → E</label>`
-        : ''
-    }
-
-    <div class="departures-strip">
-      <small>CÁC LƯỢT SẮP TỚI (${plan.stops.join(' → ')})</small>
-      <div class="dep-pills" data-dep-pills>
-        ${fleetSnap.upcomingDepartures.map((d) => `<span><b>${d.vehicleId}</b> · ${d.label} (còn ${d.freeSeats} chỗ)</span>`).join('')}
+    <h2>${title}</h2>
+    ${!state.ticket && suggestedBus ? `
+      <div class="trip-recommend">
+        <div class="trip-recommend-top"><strong data-suggestion-bus>${suggestedBus.id}</strong><span data-suggestion-eta>${suggestedBus.etaText}</span></div>
+        <p><span>Điểm đón</span><b>${station.address.split(' (')[0]}</b></p>
+        <p><span>Chỗ còn</span><b data-suggestion-count>${suggestedBus.freeSeats}/${suggestedBus.capacity}</b></p>
       </div>
-    </div>
-
+    ` : ''}
     ${
       !state.ticket
-        ? `<button type="button" class="primary" data-action="book">Giữ 1 chỗ trên ${state.selectedBusId} <span>→</span></button>`
+        ? `<button type="button" class="primary" data-action="book" ${!suggestedBus || suggestedBus.isFull ? 'disabled' : ''}>Giữ 1 chỗ <span>→</span></button>
+           <details class="trip-more trip-fleet-more" ${state.fleetOpen ? 'open' : ''}>
+             <summary>Xem xe khác</summary>
+             <div class="fleet-cards" role="group" aria-label="2 xe FLEX đang vận hành mô phỏng">
+               ${fleetSnap.vehicles.map(v => `
+                 <button type="button" data-bus-card="${v.id}" class="fleet-card ${state.selectedBusId === v.id ? 'is-selected' : ''} ${v.isFull ? 'is-full' : ''}" data-action="pickBus" data-value="${v.id}" aria-pressed="${state.selectedBusId === v.id}">
+                   <div class="fleet-card-top"><strong>${v.id}</strong><span class="fleet-state ${v.status}" data-bus-status>${v.statusLabel}</span></div>
+                   <div class="fleet-card-mid"><span data-bus-eta>${v.etaText}</span></div>
+                   <div class="fleet-card-Seat"><b data-bus-free>${v.isFull ? `Hết chỗ (${v.pickupStationShort})` : `Lượt đón ${v.pickupStationShort}: còn ${v.freeSeats}/${v.capacity} chỗ`}</b></div>
+                 </button>`).join('')}
+             </div>
+           </details>`
         : `<div class="ticket">
             <div class="ticket-art">FLEX<small>${state.activeTicket?.vehicleId || 'FLEX-01'}</small></div>
             <div>
@@ -516,7 +487,8 @@ function flexView(suitable, plan, station, from, to, fleetSnap) {
           </div>
           ${
             active?.status === 'held'
-              ? `<button type="button" class="primary" data-action="sampleTicket">Xác nhận lên xe với vé ${state.ticket} <span>→</span></button>
+              ? `${startRoom() && state.journeyLeg !== 1 ? '<button type="button" class="secondary" data-action="leg" data-value="1">Đi bộ tới điểm đón</button>' : ''}
+                 <button type="button" class="primary" data-action="sampleTicket">Xác nhận lên xe với vé ${state.ticket} <span>→</span></button>
                  <details class="trip-more">
                    <summary>Quét QR hoặc nhập mã vé thủ công (kiểm thử sai mã / quét lặp)</summary>
                    <div class="qr-example">
@@ -589,6 +561,7 @@ function ebikeView(originLot, destLot, originCampus) {
            </details>`
         : state.stage === 'riding'
           ? `<p>Đạp theo lộ trình tới <b>${destLot.vehicle}</b>. Hệ thống chỉ cho phép kết thúc lượt tại đúng bãi quy định của Cơ sở ${r.campus}.</p>
+             ${startRoom() && state.journeyLeg !== 1 ? '<button type="button" class="secondary" data-action="leg" data-value="1">Đi bộ tới bãi xe</button>' : ''}
              <label>CHỌN BÃI TRẢ XE ĐẠP ĐIỆN
                <select id="lot">
                  ${options(
@@ -664,15 +637,22 @@ function action(a, v) {
     render();
     return;
   }
+  if (a === 'closeSetup') {
+    const setup = app.querySelector('.trip-setup');
+    if (setup) {
+      setup.open = false;
+      state.setupOpen = false;
+      setup.querySelector('summary').focus();
+    }
+    return;
+  }
   if (a === 'pickBus') {
     if (!state.ticket) {
       state.selectedBusId = v;
-      app.querySelectorAll('[data-bus-card]').forEach((c) =>
-        c.classList.toggle('is-selected', c.dataset.busCard === v)
-      );
-      const bookBtn = app.querySelector('[data-action="book"]');
-      if (bookBtn) bookBtn.innerHTML = `Giữ 1 chỗ trên ${v} <span>→</span>`;
-      syncSharedTickets();
+      state.busManuallySelected = true;
+      const heading = app.querySelector('.flow h2');
+      if (heading) heading.textContent = 'Chuyến đã chọn';
+      updateFlexCardsInPlace();
     }
     return;
   }
@@ -696,6 +676,8 @@ function action(a, v) {
     resetTrip();
   }
   if (a === 'mode' && state.mode !== v) {
+    if (v === 'ebike' && originCampus === 'V') return;
+    if (state.ticket || state.stage !== 'plan') return;
     resetTrip();
     state.mode = v;
   }
@@ -826,7 +808,9 @@ function action(a, v) {
     return;
   }
   if (['book', 'sampleTicket', 'scanTicket', 'scanRepeat', 'sampleVehicle', 'unlock'].includes(a)) {
-    document.querySelector('.flow')?.focus({ preventScroll: true });
+    const next = document.querySelector('.flow');
+    next?.focus({ preventScroll: true });
+    next?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 }
 

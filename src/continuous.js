@@ -98,7 +98,7 @@ export function openContinuous({ origin, destination, mode, startMode = mode }) 
     const { pickup, drop } = endpoints();
     if (which === 'departure') {
       badge.textContent = `3D · ${origin.id} RA ĐIỂM ĐÓN`;
-      mapView.innerHTML = scenePanel('Minh họa đường từ phòng ra điểm đón', 'Phát');
+      mapView.innerHTML = scenePanel('Minh họa đường từ phòng ra điểm đón', 'Phát', { expanded: true });
       const host = mapView.querySelector('.playback');
       try {
         release = playScene(host, indoorWorld(origin, selected, 'from_room'), () => {});

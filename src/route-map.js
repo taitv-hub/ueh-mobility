@@ -131,7 +131,9 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
   const list = document.querySelector('#road-steps');
   if (!el || !globalThis.L) return () => {};
 
-  const map = L.map(el, { zoomControl: true }).setView([10.7862, 106.6968], 15);
+  const map = L.map(el, { zoomControl: true, scrollWheelZoom: false, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false }).setView([10.7862, 106.6968], 15);
+  map.attributionControl.setPrefix(false);
+  map.attributionControl.addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)');
   renderLocalVectorBasemap(map);
 
   // Thử nạp gạch OSM mờ phía dưới; nếu offline hoặc lỗi tile, lớp vector cục bộ ở trên vẫn đầy đủ tên đường & mốc
@@ -139,7 +141,6 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
   const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     opacity: 0.34,
-    attribution: '© OpenStreetMap contributors',
   }).addTo(map);
   tiles.on('tileerror', () => {
     if (!tileFailed) {
@@ -178,11 +179,11 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
     style: { color: isFlex ? '#146c54' : '#c96533', weight: 6.5, opacity: 0.96 },
   }).addTo(map);
 
-  const fitRoute = () => map.fitBounds(line.getBounds(), { padding: [38, 38], maxZoom: 16 });
+  const fitRoute = () => map.fitBounds(line.getBounds(), { paddingTopLeft: [46, 32], paddingBottomRight: [58, 40], maxZoom: 16, animate: false });
   fitRoute();
 
   // Ghim phân biệt rõ CỔNG TRƯỜNG và TRẠM XE / BÃI XE ĐẠP ĐIỆN
-  const pin = (lonLat, label, bg = '#173f35', permanent = true) =>
+  const pin = (lonLat, label, bg = '#173f35', permanent = true, tipOptions = {}) =>
     L.circleMarker(ll(lonLat), {
       radius: 7,
       color: '#fff',
@@ -190,7 +191,7 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
       fillColor: bg,
       fillOpacity: 1,
     })
-      .bindTooltip(label, { permanent, direction: 'auto', className: 'map-pin-tip' })
+      .bindTooltip(label, { permanent, direction: 'auto', className: 'map-pin-tip', ...tipOptions })
       .addTo(map);
 
   const firstLabel = isFlex
@@ -200,10 +201,12 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
     ? `${stations[endCampus].name} (${endCampus === 'A' ? 'Đ/d 138B NĐC' : '06 Phan Kế Bính'})`
     : `${parking[endCampus].name} (${endCampus === 'A' ? '17 Phạm Ngọc Thạch' : '54 Nguyễn Văn Thủ'})`;
 
-  pin(a, firstLabel, '#005e69', true);
-  pin(b, lastLabel, '#f26f33', true);
+  const compactStart = isFlex ? `Đón · ${startCampus}` : parking[startCampus].id;
+  const compactEnd = isFlex ? `Xuống · ${endCampus}` : parking[endCampus].id;
+  pin(a, compactStart, '#005e69', true, { direction: 'top', offset: [0,-14] });
+  pin(b, compactEnd, '#f26f33', true, { direction: 'bottom', offset: [0,14] });
   if (stops.length === 3 && sample.stops?.[1]) {
-    pin(sample.stops[1], 'Trạm FLEX V · 115 Trần Quốc Thảo', '#2d6d82', true);
+    pin(sample.stops[1], 'Trạm FLEX V · 115 Trần Quốc Thảo', '#2d6d82', false);
   }
 
   // Ghim cổng trường và trạm xe tách biệt rõ tọa độ thật
@@ -216,7 +219,7 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
     pin(stations.A.lonLat, 'Trạm FLEX A · Đ/d 138B Nguyễn Đình Chiểu', '#2d6d82', false);
     pin(campuses.A.gates.NDC.lonLat, 'Cổng chính A · 59C Nguyễn Đình Chiểu', '#3a5a40', false);
   }
-  pin([106.695948, 10.782637], 'Hồ Con Rùa', '#2f7f98', true);
+  pin([106.695948, 10.782637], 'Hồ Con Rùa', '#2f7f98', false);
 
   // Đoạn đi bộ nối thật giữa sảnh/cổng trường và điểm đón/bãi xe (ghi rõ đoạn nối mô phỏng)
   const walkStartCoords =
@@ -265,20 +268,22 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
       let mk = busMarkers.get(v.id);
       const icon = L.divIcon({ className: 'bus-live-wrap', html, iconSize: [96, 26], iconAnchor: [48, 13] });
       if (!mk) {
-        mk = L.marker(ll(v.lonLat), { icon }).bindTooltip(tip).addTo(map);
+        mk = L.marker(ll(v.lonLat), { icon, title: v.id, riseOnHover: true }).bindTooltip(tip).addTo(map);
+        if (typeof extra.onBusClick === 'function') mk.on('click', () => extra.onBusClick(v.id));
         busMarkers.set(v.id, mk);
       } else {
         mk.setLatLng(ll(v.lonLat));
         mk.setIcon(icon);
         mk.setTooltipContent(tip);
       }
+      mk.setZIndexOffset(v.id === pickedId ? 200 : 100);
       if (followBusId === v.id) {
-        map.panTo(ll(v.lonLat), { animate: true });
+        map.panTo(ll(v.lonLat), { animate: false });
       }
     }
   }
-  syncFleetMarkers();
-  const unsubscribeFleet = subscribeFlexFleet(syncFleetMarkers);
+  if (isFlex) syncFleetMarkers();
+  const unsubscribeFleet = isFlex ? subscribeFlexFleet(syncFleetMarkers) : () => {};
 
   // Gắn sự kiện thanh công cụ bản đồ
   document.querySelectorAll('[data-map-cmd]').forEach((btn) => {
@@ -339,17 +344,18 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
     weight: 2,
     fillOpacity: 1,
     fillColor: '#1f2e35',
-  }).addTo(map);
+  });
   const stopScene = playScene(
     document.querySelector('.osm-status + .playback'),
     roadWorld(mode, sample, firstLabel, lastLabel),
     done,
-    (p) => marker.setLatLng(p)
+    (p) => { if (!map.hasLayer(marker)) marker.addTo(map); marker.setLatLng(p); }
   );
 
   return () => {
     unsubscribeFleet();
     stopScene();
+    map.stop();
     map.remove();
   };
 }

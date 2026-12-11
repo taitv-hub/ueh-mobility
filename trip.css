@@ -1,3 +1,89 @@
 body{background:#f8f6ee;color:#15372e}.trip-nav{height:68px;padding-inline:max(24px,calc((100% - 1160px)/2));background:#f8f6ee;border-color:#dce2d5}.trip-nav a{text-decoration:none;color:#15372e}.trip-nav .brand-icon{background:#153d33;color:#cef286}.trip-guide{font-size:13px;font-weight:750;min-height:44px;display:grid;place-items:center}.trip-guide:hover{text-decoration:underline}.trip-main{max-width:1208px;padding:26px 24px 44px}.trip-intro{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:21px}.trip-intro h1{font-size:clamp(37px,5vw,55px);line-height:1.12;letter-spacing:-.058em;margin:2px 0 5px}.trip-intro p{margin:0;color:#536e61;font-size:14px}.trip-intro .demo-journey-button{margin:0;border-radius:999px;background:#dcebcf;color:#204b3b;border-color:#c5d9bc;min-height:44px}.layout{grid-template-columns:minmax(342px,.9fr) minmax(0,1.25fr);gap:20px}.layout .section-title h2{margin:0 0 12px}.journey .toggle{margin-bottom:10px}.card,.map-card,.note-card{border-color:#dce2d5;background:#fffdf8;border-radius:15px}.card{padding:19px}.toggle button,.map-tabs button{min-height:42px}.journey label{margin:11px 0}.choice{background:#fffdf8;min-height:58px;padding:9px 12px}.choice.chosen{background:#eaf2e1;border-color:#688c6e}.choice small,.micro,.hint,.map-card .destination p,.map-card .destination small,.eyebrow{color:#537061}.compare-head{margin:18px 2px 0}.flow{margin-top:16px;scroll-margin-top:10px}.flow .primary,.directions .primary{background:#153d33;min-height:46px}.flow .primary:hover{background:#235443}.trip-more{border-top:1px solid #e1e6dc;margin-top:10px;padding-top:4px}.trip-more summary{padding:7px 0;color:#305b47;min-height:34px;font-size:13px;font-weight:700;cursor:pointer}.trip-more:focus-within summary{color:#143e2e}.cj-shell{background:#fffdf8}.continuous-journey .cj-modes button[aria-pressed=true],.continuous-journey .cj-controls button:first-child{background:#153d33;color:#fff}.cj-open{overflow:hidden}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3e7f5d;outline-offset:3px}
 @media(max-width:800px){.trip-nav{height:61px;padding-inline:17px}.trip-main{padding:19px 15px 35px}.layout{grid-template-columns:minmax(0,1fr);gap:14px}.trip-intro{align-items:flex-start;margin-bottom:15px}.trip-intro .demo-journey-button{align-self:end;max-width:45%;padding:7px 10px;line-height:1.25;font-size:12px}.trip-intro p{font-size:13px}.card{padding:16px}.trip-intro .eyebrow{font-size:9px}}
 @media(max-width:370px){.trip-intro{display:grid}.trip-intro .demo-journey-button{max-width:none;justify-self:start}}
+
+/* Map-first trip workspace: pick a route, read the map, then take the next step. */
+.trip-nav { min-height: 60px; height: auto; padding-block: 6px; }
+.trip-nav .brand { font-size: 17px; }
+.trip-nav .brand-ueh-logo { height: 26px; }
+.trip-nav-links { flex-wrap: nowrap; }
+.trip-main { max-width: 1330px; }
+.trip-compact { margin-bottom: 12px; align-items: end; }
+.trip-compact h1 { font-size: clamp(30px,4vw,48px); margin: 0; }
+.trip-demo-badge { white-space: nowrap; font-size: 11px; letter-spacing: 0; margin: 0 0 4px; }
+.trip-planbar { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+.trip-modes { display: inline-flex; gap: 4px; min-width: 0; border: 1px solid #d6dfd7; border-radius: 12px; background: #eef2ea; padding: 3px; }
+.trip-modes button { border: 1px solid transparent; border-radius: 8px; min-height: 40px; padding: 4px 11px; color: #305444; background: transparent; font-size: 13px; font-weight: 750; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.trip-modes button[aria-pressed=true] { border-color: #adbfaf; color: #0e4739; background: #fff; box-shadow: 0 1px 2px #153d331a; }
+.trip-modes svg { width: 17px; height: 17px; flex: none; }
+.trip-setup { position: relative; z-index: 5; }
+.trip-setup > summary { block-size: 42px; display: flex; align-items: center; gap: 5px; cursor: pointer; list-style: none; padding: 0 10px; white-space: nowrap; border: 1px solid #c3d5c8; border-radius: 10px; background: #fffdf8; color: #254d3c; font-size: 13px; font-weight: 750; }
+.trip-setup > summary::-webkit-details-marker { display: none; }
+.trip-setup > summary::after { content: '▾'; }
+.trip-setup[open] > summary::after { transform: rotate(180deg); }
+.trip-setup-panel { position: absolute; right: 0; top: calc(100% + 6px); width: min(410px, calc(100vw - 30px)); background: #fffdf8; box-shadow: 0 14px 35px #153d3322; z-index: 5; }
+.trip-setup-panel select { max-width: 100%; min-width: 0; }
+.trip-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(294px, 352px); gap: 16px; align-items: start; }
+.trip-map-pane, .trip-action-pane { min-width: 0; }
+.trip-map-pane > .reverse-journey { margin: 0; }
+.trip-action-pane .flow, .trip-action-pane .directions { margin: 0; }
+.trip-action-pane .flow:focus, .trip-action-pane .directions:focus { outline: none; }
+.trip-action-pane .flow .eyebrow { color: #477162; }
+.trip-action-pane .flow h2 { margin: 4px 0 10px; font-size: 22px; }
+.trip-notice { margin: 0 0 12px; padding: 8px 11px; border: 1px solid #bfd6ca; border-radius: 10px; background: #eaf5ee; color: #204e3e; font-weight: 650; font-size: 13px; }
+.trip-recommend { border: 1px solid #dce8df; border-radius: 10px; padding: 10px 11px; background: #f3f8f2; }
+.trip-recommend-top { display: flex; flex-wrap: wrap; gap: 3px 10px; justify-content: space-between; align-items: center; color: #174f3e; }
+.trip-recommend-top strong { font-size: 17px; }
+.trip-recommend-top span { font-size: 12px; font-weight: 750; }
+.trip-recommend p { display: flex; align-items: baseline; justify-content: space-between; gap: 9px; margin: 4px 0 0; }
+.trip-recommend p span { color: #496759; white-space: nowrap; }
+.trip-recommend p b { color: #193e32; text-align: right; line-height: 1.3; }
+.trip-action-pane .flow .primary { text-align: left; padding-inline: 12px; margin-top: 9px; }
+.trip-action-pane .flow .primary span { margin-left: 3px; }
+.trip-map-top { align-items: center; }
+.trip-map-fit { position: absolute; z-index: 2; right: 10px; top: 10px; min-height: 38px; box-shadow: 0 3px 12px #183b3024; }
+.trip-map-frame { position: relative; }
+.trip-map-frame .osm-map { height: min(54vh, 465px); min-height: 335px; }
+.trip-map-frame .leaflet-control-attribution { text-wrap: balance; font-size: 10px; color: #223a33; }
+.trip-map-frame .leaflet-control-attribution a { color: #174c4d; }
+.trip-map-stops { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 9px 13px; background: #fffdf8; border-top: 1px solid #dfe7dd; }
+.trip-map-stops > div { display: flex; align-items: center; gap: 8px; line-height: 1.32; }
+.trip-map-stops small { display: block; font-size: 10px; color: #547163; font-weight: 800; letter-spacing: .08em; }
+.trip-map-stops b { font-size: 12px; color: #254b3d; }
+.trip-stop-dot { border-radius: 50%; flex: 0 0 9px; width: 9px; height: 9px; background: #005e69; }
+.trip-stop-dot.is-end { background: #ca6026; }
+.trip-map-more { border-top: 1px solid #e1e7de; background: #fffdf8; }
+.trip-map-more > summary { padding: 8px 13px; min-height: 39px; font-size: 12px; cursor: pointer; color: #426252; font-weight: 700; }
+.trip-map-more .map-foot-row { padding: 5px 15px 10px; }
+.trip-footer { align-items: center; gap: 9px; }
+.trip-footer .demo-journey-button { margin: 0; }
+.trip-footer span { color: #577165; }
+.trip-back-row .text-button { padding: 0 0 8px; }
+@media (max-width: 800px) {
+  .trip-nav { padding-inline: 14px; }
+  .trip-main { padding: 12px 12px 27px; }
+  .trip-workspace { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .trip-map-frame .osm-map { height: clamp(236px, 34svh, 318px); min-height: 236px; }
+  .trip-compact { margin-bottom: 7px; }
+  .trip-compact .eyebrow { font-size: 10px; }
+  .trip-demo-badge { font-size: 10px; padding: 3px 7px; }
+  .trip-planbar { margin-bottom: 8px; gap: 6px; }
+  .trip-modes button { padding-inline: 7px; min-height: 39px; font-size: 12px; gap: 4px; }
+  .trip-modes svg { width: 15px; height: 15px; }
+  .trip-setup > summary { font-size: 12px; padding-inline: 8px; }
+  .trip-setup-panel { width: min(410px, calc(100vw - 24px)); }
+  .trip-map-stops { gap: 7px; padding: 6px 10px; }
+  .trip-map-more > summary { min-height: 34px; padding-block: 6px; }
+  .trip-action-pane .flow { padding: 12px; }
+  .trip-action-pane .flow h2 { font-size: 21px; margin: 1px 0 6px; }
+  .trip-action-pane .flow .flow-head-row { display: none; }
+  .trip-recommend { padding: 6px 9px; }
+  .trip-recommend p { margin-top: 2px; }
+  .trip-action-pane .flow .primary { margin-top: 7px; min-height: 44px; padding-block: 10px; }
+  .trip-nav .trip-guide { min-height: 38px; font-size: 12px; }
+}
+@media (max-width: 355px) {
+  .trip-nav .brand { font-size: 15px; gap: 5px; }
+  .trip-nav .brand-ueh-logo { height: 20px; }
+  .trip-nav .trip-guide { display: none; }
+}

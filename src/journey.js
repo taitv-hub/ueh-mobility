@@ -74,6 +74,6 @@ export function journeyPanel(origin, destination, mode, leg, allowed, accessPref
   </section>`;
 }
 
-export function scenePanel(label, button) {
-  return `<section class="playback"><details open><summary>${label}</summary><div class="canvas-stage"><canvas aria-label="${label}"></canvas></div></details><div class="playback-controls"><output></output><input type="range" min="0" max="1000" value="0" data-seek aria-label="Tiến độ chạy thử"><button type="button" class="secondary" data-play>${button}</button></div></section>`;
+export function scenePanel(label, button, { expanded = false } = {}) {
+  return `<section class="playback"><details${expanded ? ' open' : ''}><summary>${label}</summary><div class="canvas-stage"><canvas aria-label="${label}"></canvas></div><div class="playback-controls"><output></output><input type="range" min="0" max="1000" value="0" data-seek aria-label="Tiến độ chạy thử"><button type="button" class="secondary" data-play>${button}</button></div></details></section>`;
 }

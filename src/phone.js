@@ -53,7 +53,8 @@ function mountMiniStreetMap(d) {
   const el = app.querySelector('#phone-leaflet-map');
   if (!el || !globalThis.L) return () => {};
   const ll = ([lon, lat]) => [lat, lon];
-  const map = L.map(el, { zoomControl: false, attributionControl: false }).setView([10.7862, 106.6968], 14);
+  const map = L.map(el, { zoomControl: false, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false }).setView([10.7862, 106.6968], 14);
+  map.attributionControl.setPrefix(false).addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)');
 
   // Vẽ lớp vector đường phố cục bộ + Hồ Con Rùa
   for (const park of osmCorridor.parks || []) {
@@ -90,7 +91,7 @@ function mountMiniStreetMap(d) {
     const line = L.geoJSON(sample.geometry, {
       style: { color: d.flex ? '#005e69' : '#f26f33', weight: 5, opacity: 0.95 },
     }).addTo(map);
-    map.fitBounds(line.getBounds(), { padding: [18, 18], maxZoom: 15 });
+    map.fitBounds(line.getBounds(), { padding: [18, 18], maxZoom: 15, animate: false });
     const a = sample.geometry.coordinates[0];
     const b = sample.geometry.coordinates.at(-1);
     L.circleMarker(ll(a), { radius: 5.5, color: '#fff', weight: 2, fillColor: '#005e69', fillOpacity: 1 })
@@ -125,9 +126,11 @@ function mountMiniStreetMap(d) {
   };
   updateBuses();
   const unsub = subscribeFlexFleet(updateBuses);
-  setTimeout(() => map.invalidateSize(), 60);
+  const resizeTimer = setTimeout(() => map.invalidateSize({ animate: false }), 60);
   return () => {
     unsub();
+    clearTimeout(resizeTimer);
+    map.stop();
     map.remove();
   };
 }
@@ -175,7 +178,7 @@ function indoorSurfaceToggleHtml(d, dirMode) {
     ${
       indoorSurfaceMode === '2d'
         ? `<div class="phone-indoor-wrap">${indoorMap(room, accessLabel, false, { nav, viewFloor: room.floor })}</div>`
-        : `<div class="phone-3d-wrap">${scenePanel(`Mô hình 3D Cơ sở ${room.campus}`, 'Đi thử 3D')}</div>`
+        : `<div class="phone-3d-wrap">${scenePanel(`Mô hình 3D Cơ sở ${room.campus}`, 'Đi thử 3D', { expanded: true })}</div>`
     }`;
 }
 

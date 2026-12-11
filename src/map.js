@@ -6,21 +6,31 @@ import {
   planCampusRoute,
 } from './campus-nav.js';
 
-export function streetMap() {
+export function streetMap({ mode = 'flex', stops = [] } = {}) {
+  const flex = mode === 'flex';
+  const first = stops[0]?.name || '';
+  const last = stops[1]?.name || '';
   return `
-    <div class="map-toolbar" role="toolbar" aria-label="Điều khiển bản đồ ngoài trời">
-      <button type="button" class="map-tool-btn" data-map-cmd="fit">⊡ Khớp toàn tuyến</button>
-      <button type="button" class="map-tool-btn" data-map-cmd="follow-1">◉ Theo FLEX-01</button>
-      <button type="button" class="map-tool-btn" data-map-cmd="follow-2">◉ Theo FLEX-02</button>
-      <span class="sim-badge" title="Vị trí xe và màu giao thông là dữ liệu mô phỏng">Dữ liệu mô phỏng</span>
+    <div class="trip-map-frame">
+      <div id="osm-map" class="osm-map" aria-label="Bản đồ đường phố và lộ trình mô phỏng"></div>
+      <button type="button" class="map-tool-btn trip-map-fit" data-map-cmd="fit">Khớp tuyến</button>
     </div>
-    <div id="osm-map" class="osm-map" aria-label="Bản đồ đường phố có lớp vector cục bộ"></div>
-    <div class="osm-status" id="osm-status">Đang tải mạng đường và tuyến hành trình…</div>
-    <ol class="road-steps" id="road-steps"></ol>
-    <div class="map-foot-row">
-      <p class="osm-caption">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL) · Phân biệt cổng trường và điểm đón FLEX.</p>
-      <a id="gmaps-ext-link" class="gmaps-link" href="https://www.google.com/maps/dir/54+Nguy%E1%BB%85n+V%C4%83n+Th%E1%BB%A7,+%C4%90a+Kao,+Qu%E1%BA%ADn+1/59C+Nguy%E1%BB%85n+%C4%90%C3%ACnh+Chi%E1%BB%83u,+Qu%E1%BA%ADn+3/" target="_blank" rel="noopener noreferrer">Mở Google Maps ↗</a>
-    </div>`;
+    <div class="trip-map-stops">
+      <div><span class="trip-stop-dot is-start" aria-hidden="true"></span><div><small>${flex ? 'ĐÓN' : 'NHẬN XE'}</small><b>${first}</b></div></div>
+      <div><span class="trip-stop-dot is-end" aria-hidden="true"></span><div><small>${flex ? 'XUỐNG' : 'TRẢ XE'}</small><b>${last}</b></div></div>
+    </div>
+    <details class="trip-map-more">
+      <summary>Chi tiết tuyến và mô phỏng 3D</summary>
+      ${flex ? `<div class="map-toolbar" role="toolbar" aria-label="Điều khiển bản đồ ngoài trời">
+        <button type="button" class="map-tool-btn" data-map-cmd="follow-1">◉ Theo FLEX-01</button>
+        <button type="button" class="map-tool-btn" data-map-cmd="follow-2">◉ Theo FLEX-02</button>
+      </div>` : ''}
+      <div class="osm-status" id="osm-status">Đang tải mạng đường và tuyến hành trình…</div>
+      <ol class="road-steps" id="road-steps"></ol>
+      <div class="map-foot-row">
+        <a id="gmaps-ext-link" class="gmaps-link" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Mở Google Maps ↗</a>
+      </div>
+    </details>`;
 }
 
 function renderCampusESvg(room, nav, viewFloor, threeD) {
