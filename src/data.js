@@ -1,0 +1,6 @@
+// Dữ liệu trạm có nguồn UEH; tất cả điểm, thời gian và hình học còn lại là mô phỏng.
+export const stations={A:{name:'Trạm A',address:'Đối diện 138B Nguyễn Đình Chiểu',verified:true},V:{name:'Trạm V',address:'115 Trần Quốc Thảo',verified:true},E:{name:'Trạm E',address:'06 Phan Kế Bính',verified:true}};
+export const rooms=[{id:'A.203',campus:'A',building:'A',floor:2,door:'Cửa A.203',provenance:'Mô phỏng'}, {id:'A.405',campus:'A',building:'A',floor:4,door:'Cửa A.405',provenance:'Mô phỏng'}, {id:'E302',campus:'E',building:'E',floor:3,door:'Cửa E302',provenance:'Mã phòng và tầng theo TCH'}, {id:'E501',campus:'E',building:'E',floor:5,door:'Cửa E501',provenance:'Mã phòng và tầng theo TCH'}];
+export const parking={A:{id:'A-P1',vehicle:'Cổng xe bãi A-P1',pedestrian:'Cửa đi bộ A-P1',lobby:'Sảnh A'},E:{id:'E-P1',vehicle:'Cổng xe bãi E-P1',pedestrian:'Cửa đi bộ E-P1',lobby:'Sảnh E'}};
+export const vehicles=[{id:'XM-01',code:'UEH-DEMO-XM-01',location:'Gần trạm E',battery:82},{id:'XM-02',code:'UEH-DEMO-XM-02',location:'Gần trạm A',battery:76}];
+export const source='https://www.ueh.edu.vn/cuoc-song-ueh/tin-tuc/ueh-flex-giai-phap-di-chuyen-linh-hoat-mo-rong-ket-noi-giao-thong-xanh-tai-ueh-79176';
