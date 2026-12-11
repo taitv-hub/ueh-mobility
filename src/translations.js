@@ -147,7 +147,6 @@ export const terms = {
   'Trang chủ':'Home',
   'Cách sử dụng':'How it works',
   'Cách dùng':'How it works',
-  'Nguồn dữ liệu & ghi công':'Sources & credits',
   'Về đầu trang':'Back to top',
   'Địa chỉ hai cơ sở và điểm đón':'Campus addresses and pickup stops',
   'Bản đồ đầy đủ':'Full map',
