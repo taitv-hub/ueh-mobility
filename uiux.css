@@ -1,0 +1,472 @@
+/* UI/UX simplification pass: 3-stage rail, 2-column desktop >1000px, single-CTA focus, stage-gated 3D */
+.journey-help[hidden]{display:none!important}
+.journey-help{position:relative;flex-basis:100%;width:100%;background:#e6f3f5;color:#00464f;border-left:3px solid #005e69;border-radius:10px;padding:14px 44px 14px 14px;margin:12px 0;font-size:14px;line-height:1.55;text-align:left}
+.journey-help p{margin:0;color:inherit;font-size:inherit}
+.journey-help:after{content:'';position:absolute;bottom:-8px;left:24px;border:8px solid transparent;border-top-color:#e6f3f5;border-bottom:0}
+.journey-help button{position:absolute;right:8px;top:8px;border:0;background:transparent;color:inherit;padding:6px;font:inherit;cursor:pointer}
+.help-toggle{border:0;background:none;color:#005e69;font:inherit;font-size:14px;padding:10px;cursor:pointer}
+.playback[data-scene-ready='true'][data-scene-mode='3d'] .scene-loading{display:none}
+.playback[data-scene-mode='2d'] .scene-view-bar,.playback[data-scene-mode='2d'] .playback-controls{display:none}
+.trip-road-scene{padding:12px}
+
+.stage-rail {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stage-rail li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  min-width: 0;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.stage-rail li > div {
+  min-width: 0;
+}
+
+.stage-rail strong,
+.stage-rail small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stage-rail strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.stage-rail small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.stage-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--bg);
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.stage-rail li.is-current {
+  border-color: var(--ueh-blue);
+  background: var(--ueh-blue-soft);
+}
+
+.stage-rail li.is-current .stage-num {
+  background: var(--ueh-blue);
+  color: #ffffff;
+}
+
+.stage-rail li.is-done .stage-num {
+  background: #d7ecee;
+  color: var(--ueh-blue);
+}
+
+.trip-notice {
+  margin: 0 0 14px;
+  padding: 11px 14px;
+  border: 1px solid #b6d4d8;
+  border-radius: 12px;
+  background: var(--ueh-blue-soft);
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 13.5px;
+}
+
+/* Desktop >1000px: Map/Floorplan Left + Selected Trip/Actions/3D Right */
+.trip-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(340px, 396px);
+  gap: 20px;
+  align-items: start;
+}
+
+.trip-workspace.is-room-stage {
+  grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
+}
+
+.trip-map-pane,
+.trip-action-pane {
+  min-width: 0;
+}
+
+.trip-map-pane > .reverse-journey,
+.trip-action-pane .flow,
+.trip-action-pane .directions {
+  margin: 0;
+}
+
+.trip-action-pane .flow:focus,
+.trip-action-pane .directions:focus {
+  outline: none;
+}
+
+.stage-step-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ueh-blue);
+  background: var(--ueh-blue-soft);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.trip-map-frame {
+  position: relative;
+}
+
+.trip-map-frame .osm-map {
+  height: min(50vh, 430px);
+  min-height: 315px;
+}
+
+.trip-map-fit {
+  position: absolute;
+  z-index: 2;
+  right: 12px;
+  top: 12px;
+  min-height: 40px;
+  box-shadow: 0 4px 14px rgba(17, 36, 40, 0.12);
+}
+
+.trip-map-stops {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.trip-map-stops > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  line-height: 1.38;
+  min-width: 0;
+}
+
+.trip-map-stops small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+}
+
+.trip-map-stops b {
+  display: block;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.trip-stop-address,
+.trip-stop-gate {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.trip-stop-gate {
+  margin-top: 2px;
+}
+
+.trip-stop-dot {
+  border-radius: 50%;
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
+  margin-top: 4px;
+  background: var(--ueh-blue);
+}
+
+.trip-stop-dot.is-end {
+  background: var(--ueh-orange);
+}
+
+/* Stage-gated Street 3D: hidden on initial plan/walk so map-first stays uncluttered; automatically visible on ride */
+.trip-main[data-stage='plan'] .map-card .playback,
+.trip-main[data-stage='walk'] .map-card .playback {
+  display: none;
+}
+
+.trip-main[data-stage='ride'] .map-card .playback {
+  display: block;
+}
+
+/* Optional 2D / 3D toggle hook support when bound by controller */
+.scene-mode-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  margin-bottom: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.scene-mode-switch[hidden] {
+  display: none;
+}
+
+.scene-mode-switch button {
+  min-height: 38px;
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 14px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.scene-mode-switch button.is-on,
+.scene-mode-switch button[aria-pressed='true'] {
+  background: var(--ueh-blue);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.trip-main[data-scene-view='3d'] .map-card .playback {
+  display: block;
+}
+
+.trip-main[data-scene-view='2d'] .map-card .playback {
+  display: none;
+}
+
+/* Selected trip & departure guidance card elements */
+.trip-recommend {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 13px 14px;
+  background: var(--surface-subtle);
+}
+
+.trip-recommend-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--ueh-blue);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+
+.trip-recommend-top strong {
+  font-size: 18px;
+}
+
+.trip-recommend-top span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ueh-orange-dark);
+}
+
+.trip-recommend p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 6px 0 0;
+  font-size: 13.5px;
+}
+
+.trip-recommend p span {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.trip-recommend p b {
+  color: var(--ink);
+  text-align: right;
+  line-height: 1.35;
+}
+
+.departure-guidance {
+  margin-top: 12px;
+  padding: 12px 13px;
+  border-radius: 13px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.departure-guidance-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.compact-link {
+  min-height: 36px;
+  padding: 2px 0;
+  font-size: 12.5px;
+}
+
+.compact-steps {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.compact-steps li {
+  padding: 3px 0;
+  line-height: 1.42;
+}
+
+.next-step-hint {
+  margin: 12px 0 2px !important;
+  font-size: 12.5px !important;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.trip-more,
+.trip-map-more {
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+  background: var(--surface);
+}
+
+.trip-map-more {
+  margin-top: 0;
+}
+
+.trip-more > summary,
+.trip-map-more > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  color: var(--ueh-blue);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.trip-map-more > summary {
+  padding-inline: 16px;
+}
+
+.trip-footer {
+  margin-top: 12px;
+}
+
+.demo-journey-link {
+  font-size: 13px;
+}
+
+/* Mobile & Tablet <=1000px: clean single column, touch targets >=44px, no overflow */
+@media (max-width: 1000px) {
+  .trip-nav {
+    padding-inline: 14px;
+  }
+  .trip-main {
+    padding: 14px 14px 32px;
+  }
+  .trip-workspace,
+  .trip-workspace.is-room-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .trip-topbar {
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .trip-route-head h1 {
+    font-size: clamp(22px, 5.6vw, 30px);
+  }
+  .trip-map-frame .osm-map {
+    height: clamp(230px, 34svh, 310px);
+    min-height: 230px;
+  }
+  .map-tool-btn,
+  .floor-switch-bar button,
+  .scene-mode-switch button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  .stage-rail {
+    gap: 6px;
+  }
+  .stage-rail li {
+    padding: 8px 9px;
+    gap: 7px;
+  }
+  .stage-num {
+    width: 24px;
+    height: 24px;
+    font-size: 10.5px;
+  }
+  .stage-rail strong {
+    font-size: 12px;
+  }
+  .stage-rail small {
+    font-size: 11px;
+  }
+  .trip-map-stops {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .trip-topbar {
+    flex-wrap: wrap;
+  }
+  .trip-setup-panel {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    top: 72px;
+    width: auto;
+    max-height: calc(100dvh - 88px);
+    overflow-y: auto;
+  }
+  /* On mobile room stage, when sceneMode is not explicitly switched to 2D, keep both clean or honor data-scene-view */
+  .trip-main[data-scene-view='3d'] .map-card .is-indoor-map,
+  .trip-main[data-scene-view='3d'] .map-card .floor-switch-bar {
+    display: none;
+  }
+  .trip-main[data-scene-view='2d'] .directions .playback {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .trip-nav .trip-guide {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

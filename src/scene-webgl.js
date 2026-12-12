@@ -9,6 +9,7 @@ import {
   campusELocalToViewerNorm,
 } from './campus-nav.js';
 import { roomsForCampus } from './data.js';
+import { createModelToggle } from './model-toggle.js';
 
 let webglSupportedCache = null;
 export function isWebGLAvailable() {
@@ -179,7 +180,7 @@ async function loadCampusAGlb() {
         undefined,
         reject
       );
-    });
+    }).catch(error => { campusAGlbPromise = null; throw error; });
   }
   return campusAGlbPromise;
 }
@@ -431,6 +432,7 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
   const isCampusA = world.kind === 'walk' && world.campus === 'A';
   const isCampusE = world.kind === 'walk' && world.campus === 'E';
   const isRoad = world.kind !== 'walk';
+  let modelReady = isRoad;
 
   let camMode = 'follow'; // 'follow' | 'overview'
   let cutaway = world.kind === 'walk'; // Mặc định bật cắt tầng khi đi trong nhà để thấy rõ phòng & cửa
@@ -447,7 +449,7 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
     <button type="button" data-cam="follow" class="is-active">◉ Theo chân</button>
     <button type="button" data-cam="overview">⊡ Toàn cảnh</button>
     ${world.kind === 'walk' ? `<button type="button" data-cutaway class="is-active">✂ Cắt tầng</button>` : ''}
-    ${isCampusA ? `<button type="button" data-load-glb>+ Bối cảnh GLB</button>` : ''}
+    ${isCampusA ? `<button type="button" data-load-glb aria-pressed="false">Hiện bối cảnh 3D</button>` : ''}
     <span class="scene-status-chip" data-scene-status>${
       isCampusA ? 'WebGL · Đang nạp Campus A V3…' : isCampusE ? 'Đang tải mô hình nhẹ Cơ sở E…' : 'WebGL 3D · Xe xung quanh mô phỏng'
     }</span>`;
@@ -455,6 +457,7 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
   const statusChip = viewBar.querySelector('[data-scene-status]');
   const setStatus = (txt) => {
     if (statusChip) statusChip.textContent = txt;
+    if (/^(Mô hình|Mô hình nhẹ|Cơ sở E|WebGL 3D Cơ sở A)/.test(txt)) modelReady = true;
   };
 
   // Vật liệu dùng riêng cho instance này (sẽ được dispose khi unmount, không làm hỏng BufferGeometry cache)
@@ -623,25 +626,35 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
 
     const glbBtn = viewBar.querySelector('[data-load-glb]');
     if (glbBtn) {
-      glbBtn.onclick = async () => {
-        glbBtn.disabled = true;
-        glbBtn.textContent = 'Đang tải GLB…';
-        try {
+      glbBtn.onclick = createModelToggle({
+        load: async () => {
           const glbScene = await loadCampusAGlb();
-          if (disposed) return;
+          if (disposed) throw new Error('Scene disposed');
           const clone = glbScene.clone(true);
           clone.position.set(-CAMPUS_A_CENTER[0], 0, CAMPUS_A_CENTER[1]);
-          contextGroup.visible = false;
           scene.add(clone);
-          glbBtn.textContent = '✓ Đã nạp GLB M01';
-          setStatus('Masterplan_Hien_Trang_M01.glb (1:1 m)');
-        } catch {
-          if (!disposed) {
-            glbBtn.disabled = false;
-            glbBtn.textContent = 'Lỗi tải GLB';
-          }
-        }
-      };
+          return clone;
+        },
+        onVisibility: (model, visible) => {
+          if (disposed) return;
+          model.visible = visible;
+          contextGroup.visible = !visible;
+          if (!visible) showExtraContext();
+          glbBtn.textContent = visible ? 'Ẩn bối cảnh 3D' : 'Hiện bối cảnh 3D';
+          glbBtn.setAttribute('aria-pressed',String(visible));
+          setStatus(visible ? 'Bối cảnh 3D Cơ sở A' : 'Mô hình 3D Cơ sở A · Lối đi màu cam');
+        },
+        onLoading: loading => {
+          if (disposed) return;
+          glbBtn.disabled = loading;
+          if (loading) glbBtn.textContent = 'Đang tải bối cảnh…';
+        },
+        onError: () => {
+          if (disposed) return;
+          glbBtn.textContent = 'Hiện bối cảnh 3D';
+          setStatus('Không tải được bối cảnh. Bấm để thử lại.');
+        },
+      });
     }
   }
 
@@ -1085,6 +1098,7 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
     syncActorAndHud(now, false);
     controls?.update();
     renderer.render(scene, camera);
+    if (modelReady && host.dataset.sceneReady !== 'true') host.dataset.sceneReady = 'true';
   }
   const visibility = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
     inView = entries[0]?.isIntersecting ?? false;

@@ -209,6 +209,8 @@ export function roadWorld(mode, sample, first, last) {
 
 export function playScene(host, world, onFinish = () => {}, onPosition) {
   if (!host) return () => {};
+  // Visible frames reserve space and show a real-model preview before creating a GPU context.
+  if (!host.querySelector('details')) return lazyScene(host, world, onFinish, onPosition);
   const details = host.querySelector('details');
   if (!details) return playSceneNow(host, world, onFinish, onPosition);
   const startButton = host.querySelector('[data-play]');
@@ -229,6 +231,42 @@ export function playScene(host, world, onFinish = () => {}, onPosition) {
     details.removeEventListener('toggle', sync);
     release?.();
   };
+}
+
+function lazyScene(host, world, onFinish, onPosition) {
+  let release = null;
+  let visible = !('IntersectionObserver' in window);
+  let mode = host.closest('[data-scene-view]')?.dataset.sceneView || '3d';
+  let disposed = false;
+  const preview = host.querySelector('[data-scene-preview], .scene-preview');
+  const sync = () => {
+    if (disposed) return;
+    const enabled = mode === '3d' && visible;
+    if (enabled && !release) {
+      host.dataset.sceneReady = 'false';
+      release = playSceneNow(host, world, onFinish, onPosition);
+    }
+    if (mode === '2d' && release) { release(); release = null; }
+    host.dataset.sceneMode = mode;
+    host.querySelector('.canvas-stage canvas')?.toggleAttribute('hidden', mode === '2d');
+    if (preview) preview.hidden = mode === '3d' && host.dataset.sceneReady === 'true';
+  };
+  const ready = new MutationObserver(() => {
+    if (preview) preview.hidden = mode === '3d' && host.dataset.sceneReady === 'true';
+  });
+  ready.observe(host, {attributes:true, attributeFilter:['data-scene-ready']});
+  const buttons = [...host.querySelectorAll('[data-scene-mode]')];
+  const onMode = event => { mode = event.currentTarget.dataset.sceneMode; sync(); };
+  const onExternalMode = event => { mode = event.detail === '2d' ? '2d' : '3d'; sync(); };
+  buttons.forEach(button => button.addEventListener('click', onMode));
+  host.addEventListener('scene-mode', onExternalMode);
+  const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    visible = entries[0]?.isIntersecting ?? false;
+    sync();
+  }, {rootMargin:'0px', threshold:0.05}) : null;
+  observer?.observe(host);
+  sync();
+  return () => { disposed = true; observer?.disconnect(); ready.disconnect(); release?.(); host.removeEventListener('scene-mode',onExternalMode); buttons.forEach(button => button.removeEventListener('click',onMode)); };
 }
 
 function playSceneNow(host, world, onFinish, onPosition) {
@@ -535,6 +573,7 @@ function playSceneNow(host, world, onFinish, onPosition) {
   const observer = new ResizeObserver(() => draw(performance.now()));
   observer.observe(canvas);
   draw(performance.now());
+  host.dataset.sceneReady = 'true';
 
   return () => {
     running = false;

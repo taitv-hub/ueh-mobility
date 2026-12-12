@@ -6,7 +6,8 @@ import { FLEX_SEAT_CAPACITY, stations } from './data.js';
 import { roadSamples } from './road-samples.js';
 import { routes } from './route-library.js';
 
-const CLOCK_EPOCH_MS = Date.now();
+// A fixed anchor keeps the same simulated vehicle position across tabs/reloads.
+const CLOCK_EPOCH_MS = Date.UTC(2026, 0, 1);
 const LOOP_CYCLE_SEC = 240; // 4 phút / vòng demo để quan sát rõ đón - chạy - trả
 
 const FLEET_DEFS = [

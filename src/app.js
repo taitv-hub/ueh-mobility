@@ -1,3 +1,6 @@
+import { renderTripView } from './trip-view.js';
+import { journeyUI, hasActiveJourney } from './trip-state.js';
+import { mountJourneyHelp } from './help-tour.js';
 import {
   rooms,
   stations,
@@ -48,6 +51,7 @@ const state = {
   stage: 'plan',
   indoor: false,
   threeD: false,
+  sceneMode: '3d',
   indoorViewFloor: null,
   access: 'Thang máy',
   booking: [],
@@ -55,6 +59,7 @@ const state = {
   slot: 'Chuyến tới',
   viaV: false,
   notice: '',
+  arrived: false,
   ride: null,
   ticket: null,
   journeyLeg: 2,
@@ -67,14 +72,14 @@ const originCampusOf = () => (state.originMode === 'room' ? startRoom()?.campus 
 const rider = () => state.booking.find((b) => b.code === state.ticket);
 const mayEnter = () => (state.mode === 'flex' ? rider()?.status === 'alighted' : state.stage === 'returned');
 
-const bikeSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M5.5 17.5 9.5 10h5l2 4.5M9.5 10 8 7h2.5M14.5 10l1.5-3.5h2.5M12 17.5l-2.5-7.5"/><path d="M11 13.5h3"/></svg>`;
-const busSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v3m8-3v3M8 15h.01m8 0h.01M9 6h6"/></svg>`;
+
 
 function syncSharedTickets() {
   setSharedFlexTickets(state.activeTicket ? [state.activeTicket] : []);
 }
 
 function resetTrip({ keepTicketOnBack = false } = {}) {
+  state.arrived = false;
   if (!keepTicketOnBack) {
     state.stage = 'plan';
     state.ride = null;
@@ -119,8 +124,7 @@ function showLeg(leg) {
     ?.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 
-const options = (items, value) =>
-  items.map(([v, l]) => `<option value="${v}" ${String(v) === String(value) ? 'selected' : ''}>${l}</option>`).join('');
+
 
 
 function chooseBusFrom(snap) {
@@ -247,113 +251,12 @@ function render() {
   const route = `${startLabel} → ${r.id}`;
   const isFlex = state.mode === 'flex';
   const endStation = stations[r.campus];
-  const canChange = !state.activeTicket && state.stage === 'plan';
+  const canChange = !hasActiveJourney(state);
+  const walkingNav = sRoom ? planCampusRoute({roomId:sRoom, direction:'from_room', transportMode:state.mode, accessPreference:'auto'}) : null;
+  const ui = journeyUI(state, {rider:rider(), hasRoomOrigin, originCampus, full: !suggestedBus || suggestedBus.isFull});
 
-  app.innerHTML = `
-    <header class="trip-nav">
-      <a class="brand" href="./" aria-label="Về trang chủ UEH Mobility">
-        <img class="brand-ueh-logo" src="./assets/brand/ueh-logo.png" alt="UEH" width="46" height="28">
-        <span>UEH <b>Mobility</b></span>
-      </a>
-      <div class="trip-nav-links">
-        <a class="trip-guide" href="./phone.html">Khung điện thoại</a>
-      </div>
-    </header>
-    <main class="trip-main">
-      <section class="trip-intro trip-compact" aria-labelledby="trip-title">
-        <div>
-          <span class="eyebrow">HÀNH TRÌNH CỦA BẠN</span>
-          <h1 id="trip-title">${route}</h1>
-        </div>
-        <span class="sim-badge trip-demo-badge">Dữ liệu mô phỏng</span>
-      </section>
-      <div class="trip-planbar">
-        <div class="trip-modes" role="group" aria-label="Chọn phương tiện">
-          <button type="button" data-action="mode" data-value="flex" aria-pressed="${isFlex}" ${!canChange ? 'disabled' : ''}>
-            ${busSvg}<span>UEH FLEX</span>
-          </button>
-          <button type="button" data-action="mode" data-value="ebike" aria-pressed="${!isFlex}" ${!canChange || originCampus === 'V' ? 'disabled' : ''}>
-            ${bikeSvg}<span>Xe đạp điện</span>
-          </button>
-        </div>
-        <details class="trip-setup" ${state.setupOpen ? 'open' : ''}>
-          <summary>Đổi hành trình</summary>
-          <div class="trip-setup-panel card journey">
-            <div class="toggle" role="group" aria-label="Cách chọn điểm đi">
-              <button type="button" data-action="originMode" data-value="room" class="${state.originMode === 'room' ? 'active' : ''}">Từ cửa phòng</button>
-              <button type="button" data-action="originMode" data-value="manual" class="${state.originMode === 'manual' ? 'active' : ''}">${isFlex ? 'Từ điểm đón FLEX' : 'Từ bãi xe đạp điện'}</button>
-              <button type="button" data-action="swapDirection">⇄ Đổi chiều</button>
-            </div>
-            <label>ĐIỂM XUẤT PHÁT
-              <select id="origin">
-                ${options(
-                  state.originMode === 'room'
-                    ? rooms.map((x) => [x.id, `${x.id} · ${x.purpose} (${x.floorLabel} Cơ sở ${x.campus})`])
-                    : (isFlex ? ['E', 'A', 'V'] : ['E', 'A']).map((campus) => {
-                        const point = isFlex ? stations[campus] : parking[campus];
-                        return [campus, `${point.name} · ${point.shortAddress}`];
-                      }),
-                  state.origin
-                )}
-              </select>
-            </label>
-            <label>PHÒNG ĐẾN
-              <select id="room">
-                ${options(
-                  rooms
-                    .filter((x) => x.campus !== originCampus)
-                    .map((x) => [x.id, `${x.id} · ${x.purpose} · ${x.floorLabel} Cơ sở ${x.campus}`]),
-                  state.room
-                )}
-              </select>
-            </label>
-            ${isFlex && originCampus === 'A' && r.campus === 'E' ? `<label class="check"><input id="via" type="checkbox" ${state.viaV ? 'checked' : ''}> Ghé qua Trạm V (115 Trần Quốc Thảo) trên chiều A → E</label>` : ''}
-            ${!canChange ? '<p class="micro">Đổi hành trình sẽ đặt lại vé hoặc lượt xe hiện tại.</p>' : ''}
-            <button class="secondary" type="button" data-action="closeSetup">Xong</button>
-          </div>
-        </details>
-      </div>
-      <p class="trip-notice" role="status" ${state.notice ? '' : 'hidden'}>${state.notice}</p>
-
-      <div class="trip-workspace">
-        <section class="trip-map-pane">
-          ${walkingToPickup
-            ? `<div class="trip-back-row"><button type="button" class="text-button" data-action="leg" data-value="2">← Quay về bản đồ xe</button></div>
-                ${journeyPanel(sRoom, r, state.mode, 1, mayEnter(), sRoom.campus === 'E' && sRoom.floor === 3 ? 'stairs' : 'auto')}`
-            : `<div class="map-card">
-              ${state.indoor
-                ? `<div class="map-top trip-map-top">
-                    <div><span class="eyebrow">CHẶNG CUỐI</span><h2>Vào phòng ${r.id}</h2></div>
-                    <button class="text-button" type="button" data-action="map" data-value="out">Bản đồ phố</button>
-                  </div>
-                  <div class="floor-switch-bar" role="group" aria-label="Xem mặt bằng theo tầng">
-                    <span>Xem mặt bằng:</span>
-                    <button type="button" data-action="viewFloor" data-value="0" class="${activeViewFloor === 0 ? 'is-on' : ''}">Tầng trệt (lối vào)</button>
-                    ${r.floor !== 0 ? `<button type="button" data-action="viewFloor" data-value="${r.floor}" class="${activeViewFloor === r.floor ? 'is-on' : ''}">${r.floorLabel} (${r.id})</button>` : ''}
-                    <button type="button" data-action="threeD">${state.threeD ? '2D phẳng' : '2.5D nghiêng'}</button>
-                  </div>
-                  <div class="map">${indoorMap(r, state.access, state.threeD, {
-                    nav: destNav, viewFloor: activeViewFloor, direction: 'to_room', transportMode: state.mode,
-                  })}</div>`
-                : `<div class="map">
-                    ${streetMap({ mode: state.mode, stops: isFlex ? [station, endStation] : [originLot, lot] })}
-                  </div>`
-              }
-            </div>`}
-        </section>
-        <aside class="trip-action-pane">
-          ${state.indoor
-            ? indoorDirections(r, lot, destNav)
-            : `<div class="card flow" tabindex="-1">
-                ${isFlex ? flexView(suitable, plan, station, r.campus, fleetSnap, suggestedBus) : ebikeView(originLot, lot, originCampus)}
-              </div>`}
-        </aside>
-      </div>
-      <footer class="trip-footer">
-        <span>Dữ liệu xe &amp; giao thông là mô phỏng · Không phải cổng vận hành chính thức</span>
-        <button type="button" class="demo-journey-button" data-action="demoReverse">▷ Xem hành trình tự chạy</button>
-      </footer>
-    </main>`;
+  app.innerHTML = renderTripView({state,r,sRoom,originCampus,lot,originLot,station,hasRoomOrigin,plan,suitable,fleetSnap,suggestedBus,destNav,activeViewFloor,walkingToPickup,route,isFlex,endStation,canChange,startRoom,destRoom,rider,mayEnter,walkingNav,...ui});
+  mountJourneyHelp({action:ui.primaryAction.action});
 
   const setup = app.querySelector('.trip-setup');
   setup.addEventListener('toggle', () => { if (setup.isConnected) state.setupOpen = setup.open; });
@@ -361,12 +264,14 @@ function render() {
   if (fleet) fleet.addEventListener('toggle', () => { if (fleet.isConnected) state.fleetOpen = fleet.open; });
 
   document.querySelector('#origin').onchange = (e) => {
+    if (!canChange) { render(); return; }
     state.origin = e.target.value;
     ensureDifferentCampuses();
     resetTrip();
     render();
   };
   document.querySelector('#room').onchange = (e) => {
+    if (!canChange) { render(); return; }
     state.room = e.target.value;
     resetTrip();
     render();
@@ -374,13 +279,22 @@ function render() {
   document.querySelectorAll('[data-action]').forEach((el) => {
     el.onclick = () => action(el.dataset.action, el.dataset.value);
   });
+  app.querySelectorAll('[data-scene-mode]').forEach(button => {
+    button.onclick = () => {
+      state.sceneMode = button.dataset.sceneMode;
+      const main = app.querySelector('.trip-main');
+      if (main) main.dataset.sceneView = state.sceneMode;
+      app.querySelectorAll('[data-scene-mode]').forEach(control => control.setAttribute('aria-pressed',String(control.dataset.sceneMode === state.sceneMode)));
+      app.querySelectorAll('.playback').forEach(host => host.dispatchEvent(new CustomEvent('scene-mode',{detail:state.sceneMode})));
+    };
+  });
 
   if (hasRoomOrigin && state.journeyLeg === 1) {
     const outPref = sRoom.campus === 'E' && sRoom.floor === 3 ? 'Cầu thang' : 'Thang máy';
     releaseScene = playScene(
       document.querySelector('.reverse-journey .playback'),
       indoorWorld(sRoom, state.mode, 'from_room', outPref),
-      () => showLeg(2)
+      () => {} // Preview playback never confirms the user's location or boarding.
     );
   } else if (!state.indoor) {
     const stops = state.mode === 'flex' ? plan.stops : [originCampus, r.campus];
@@ -404,7 +318,7 @@ function render() {
         }
         document.querySelector('.flow')?.scrollIntoView({ block: 'nearest' });
       },
-      { getSelectedBusId: () => state.selectedBusId, onBusClick: id => action('pickBus', id) }
+      { getSelectedBusId: () => state.selectedBusId, onBusClick: id => action('pickBus', id), showScene: ui.isRiding }
     );
   } else {
     const host3d = document.querySelector('.directions .playback');
@@ -420,6 +334,7 @@ function render() {
   const via = document.querySelector('#via');
   if (via) {
     via.onchange = (e) => {
+      if (!canChange) { render(); return; }
       state.viaV = e.target.checked;
       resetTrip();
       render();
@@ -434,177 +349,23 @@ function render() {
   }
 }
 
-function flexView(suitable, plan, station, to, fleetSnap, suggestedBus) {
-  if (!suitable) {
-    return `<span class="eyebrow">UEH FLEX</span><h2>Chưa hỗ trợ chặng này</h2><p>Hãy chọn hành trình giữa Cơ sở A, V và E.</p>`;
-  }
-  const active = rider();
-  const title = !state.ticket
-    ? state.busManuallySelected ? 'Chuyến đã chọn' : 'Chuyến đề xuất'
-    : active?.status === 'held'
-      ? 'Đã giữ 1 chỗ · Chờ lên xe'
-      : active?.status === 'boarded'
-        ? `Đang trên xe ${state.activeTicket?.vehicleId || 'FLEX-01'}`
-        : 'Đã xuống trạm · Sẵn sàng vào tòa';
-  return `
-    <div class="flow-head-row">
-      <span class="eyebrow">UEH FLEX</span>
-    </div>
-    <h2>${title}</h2>
-    ${!state.ticket && suggestedBus ? `
-      <div class="trip-recommend">
-        <div class="trip-recommend-top"><strong data-suggestion-bus>${suggestedBus.id}</strong><span data-suggestion-eta>${suggestedBus.etaText}</span></div>
-        <p><span>Điểm đón</span><b>${station.shortAddress}</b></p>
-        <p><span>Chỗ còn</span><b data-suggestion-count>${suggestedBus.freeSeats}/${suggestedBus.capacity}</b></p>
-      </div>
-    ` : ''}
-    ${
-      !state.ticket
-        ? `<button type="button" class="primary" data-action="book" ${!suggestedBus || suggestedBus.isFull ? 'disabled' : ''}>Giữ 1 chỗ <span>→</span></button>
-           <details class="trip-more trip-fleet-more" ${state.fleetOpen ? 'open' : ''}>
-             <summary>Xem xe khác</summary>
-             <div class="fleet-cards" role="group" aria-label="2 xe FLEX đang vận hành mô phỏng">
-               ${fleetSnap.vehicles.map(v => `
-                 <button type="button" data-bus-card="${v.id}" class="fleet-card ${state.selectedBusId === v.id ? 'is-selected' : ''} ${v.isFull ? 'is-full' : ''}" data-action="pickBus" data-value="${v.id}" aria-pressed="${state.selectedBusId === v.id}">
-                   <div class="fleet-card-top"><strong>${v.id}</strong><span class="fleet-state ${v.status}" data-bus-status>${v.statusLabel}</span></div>
-                   <div class="fleet-card-mid"><span data-bus-eta>${v.etaText}</span></div>
-                   <div class="fleet-card-Seat"><b data-bus-free>${v.isFull ? `Hết chỗ (${v.pickupStationShort})` : `Lượt đón ${v.pickupStationShort}: còn ${v.freeSeats}/${v.capacity} chỗ`}</b></div>
-                 </button>`).join('')}
-             </div>
-           </details>`
-        : `<div class="ticket">
-            <div class="ticket-art">FLEX<small>${state.activeTicket?.vehicleId || 'FLEX-01'}</small></div>
-            <div>
-              <b>${plan.stops.join(' → ')} · ${state.activeTicket?.etaText || 'Chuyến tới'}</b>
-              <p>Xe ${state.activeTicket?.vehicleId || 'FLEX-01'} · Biển số mẫu ${state.activeTicket?.plate || '51B-298.16'}<br>Đón tại ${station.name}</p>
-              <p>Mã vé: <b>${state.ticket}</b> · <b>${
-                { held: 'Đã giữ 1 chỗ · Chưa lên xe', boarded: 'Đã xác nhận lên xe', alighted: 'Đã xuống trạm đích' }[
-                  active?.status
-                ]
-              }</b></p>
-            </div>
-          </div>
-          ${
-            active?.status === 'held'
-              ? `${startRoom() && state.journeyLeg !== 1 ? '<button type="button" class="secondary" data-action="leg" data-value="1">Đi bộ tới điểm đón</button>' : ''}
-                 <button type="button" class="primary" data-action="sampleTicket">Xác nhận lên xe với vé ${state.ticket} <span>→</span></button>
-                 <details class="trip-more">
-                   <summary>Quét QR hoặc nhập mã vé thủ công (kiểm thử sai mã / quét lặp)</summary>
-                   <div class="qr-example">
-                     <div class="qr-code">${makeQR(state.ticket)}</div>
-                     <div><b>QR vé ${state.ticket}</b><p>Dùng để thử camera hoặc nhập tay mã bên dưới.</p></div>
-                   </div>
-                   <button type="button" class="secondary" data-action="cameraTicket">Quét QR vé bằng camera</button>
-                   <div id="scanner"></div>
-                   <label>NHẬP MÃ VÉ<input id="ticketCode" placeholder="Nhập ${state.ticket}"></label>
-                   <button type="button" class="secondary" data-action="scanTicket">Kiểm tra &amp; xác nhận mã vé</button>
-                 </details>`
-              : `<input type="hidden" id="ticketCode" value="${state.ticket}">`
-          }
-          ${
-            active?.status === 'boarded'
-              ? `<button type="button" class="primary" data-action="alight">Xác nhận xuống xe tại ${stations[to].name} <span>→</span></button>
-                 <details class="trip-more">
-                   <summary>Thử quét lại mã vé (kiểm tra chống lặp vé)</summary>
-                   <label>MÃ VÉ ĐÃ DÙNG<input id="ticketCodeRepeat" value="${state.ticket}"></label>
-                   <button type="button" class="secondary" data-action="scanRepeat">Thử quét lại vé</button>
-                 </details>`
-              : ''
-          }
-          ${
-            active?.status === 'alighted'
-              ? `<button type="button" class="primary" data-action="arrive">Xem đường vào ${destRoom().door} <span>→</span></button>`
-              : ''
-          }`
-    }`;
-}
-
-function ebikeView(originLot, destLot, originCampus) {
-  const bike = vehicles.find((v) => v.campus === originCampus) || vehicles[0];
-  const r = destRoom();
-  return `
-    <div class="flow-head-row">
-      <span class="eyebrow">3 · XE ĐẠP ĐIỆN UEH</span>
-      <span class="sim-badge">Dữ liệu mô phỏng</span>
-    </div>
-    <h2>${
-      state.stage === 'plan'
-        ? `Nhận xe đạp điện tại ${originLot.id}`
-        : state.stage === 'riding'
-          ? `Đang đạp xe tới ${destLot.id}`
-          : `Đã trả xe tại ${destLot.id}`
-    }</h2>
-    ${
-      state.stage === 'plan'
-        ? `<p>Xe đạp điện đặt ngay tại bãi cổng trường. Quét mã QR trên khung xe để mở khóa.</p>
-           <div class="vehicle">
-             <span class="vehicle-icon">${bikeSvg}</span>
-             <div>
-               <b>${bike.id} · Pin ${bike.battery}% (~${bike.rangeKm} km)</b>
-               <small>${bike.location} · Mã: ${bike.code}</small>
-             </div>
-             <span>Sẵn sàng</span>
-           </div>
-           <button type="button" class="primary" data-action="sampleVehicle" data-value="${bike.code}">Mở khóa nhanh ${bike.id} (${bike.code}) <span>→</span></button>
-           <details class="trip-more">
-             <summary>Quét QR hoặc nhập mã xe đạp điện</summary>
-             <label>MÃ QR XE ĐẠP ĐIỆN<input id="vehicleCode" placeholder="${bike.code}"></label>
-             <div class="qr-example">
-               <div class="qr-code">${makeQR(bike.code)}</div>
-               <div><b>QR xe ${bike.id}</b><p>Thử nhập mã đúng (${bike.code}) hoặc mã sai để kiểm tra.</p></div>
-             </div>
-             <button type="button" class="secondary" data-action="cameraVehicle">Quét QR xe bằng camera</button>
-             <div id="scanner"></div>
-             <p id="scan-result" class="micro" role="status"></p>
-             <button type="button" class="secondary" data-action="unlock">Xác nhận mã &amp; mở khóa <span>→</span></button>
-           </details>`
-        : state.stage === 'riding'
-          ? `<p>Đạp theo lộ trình tới <b>${destLot.vehicle}</b>. Hệ thống chỉ cho phép kết thúc lượt tại đúng bãi quy định của Cơ sở ${r.campus}.</p>
-             ${startRoom() && state.journeyLeg !== 1 ? '<button type="button" class="secondary" data-action="leg" data-value="1">Đi bộ tới bãi xe</button>' : ''}
-             <label>CHỌN BÃI TRẢ XE ĐẠP ĐIỆN
-               <select id="lot">
-                 ${options(
-                   [
-                     [destLot.id, `${destLot.id} · ${destLot.name} (được phép)`],
-                     ['OTHER', 'Bãi tự phát ngoài cổng (không được phép)'],
-                   ],
-                   destLot.id
-                 )}
-               </select>
-             </label>
-             <button type="button" class="primary" data-action="return">Xác nhận trả xe đạp điện <span>→</span></button>`
-          : `<p>Đã trả xe <b>${state.ride?.vehicle?.id || bike.id}</b> đúng tại <b>${destLot.id}</b>. Đi qua ${destLot.pedestrian} vào ${destLot.lobby} để lên <b>${r.door}</b> (${r.purpose}).</p>
-             <button type="button" class="primary" data-action="arrive">Xem đường lên ${r.door} <span>→</span></button>`
-    }`;
-}
-
-function indoorDirections(r, lot, nav) {
-  const accessOptions = nav.liftAvailable
-    ? [
-        ['Thang máy', 'Thang máy'],
-        ['Cầu thang', 'Cầu thang bộ'],
-      ]
-    : [['Cầu thang', `Cầu thang bộ (${nav.coreLabel})`]];
-
-  return `
-    <div class="card directions" tabindex="-1">
-      <span class="eyebrow">CHẶNG 3 · VÀO TÒA NHÀ ĐẾN TẬN CỬA PHÒNG</span>
-      <h2>${nav.gateLabel} → ${r.door}</h2>
-      <p class="dest-purpose-tag">Chức năng phòng: <b>${r.purpose}</b> · ${r.floorLabel} (+${r.elevation.toFixed(2)} m)</p>
-      ${nav.fallbackReason ? `<p class="core-rule-note">ℹ ${nav.fallbackReason}</p>` : ''}
-      <label>CHỌN LỐI LÊN TẦNG (2D, 3D &amp; hướng dẫn tự cập nhật khớp nhau)
-        <select id="access">${options(accessOptions, state.access)}</select>
-      </label>
-      <ol>${nav.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
-      ${scenePanel(`Mô hình 3D · Vào tòa Cơ sở ${r.campus} tới ${r.door}`, 'Đi thử vào phòng')}
-      <p class="micro">${nav.provenanceNote}</p>
-    </div>`;
-}
-
 function action(a, v) {
   state.notice = '';
   const r = destRoom();
   const originCampus = originCampusOf();
+  if (['originMode', 'swapDirection', 'mode'].includes(a) && hasActiveJourney(state)) {
+    state.notice = 'Hoàn thành hành trình hiện tại trước khi đổi chuyến.';
+    render();
+    return;
+  }
+  if (a === 'newTrip') { resetTrip(); render(); return; }
+  if (a === 'beginWalk') { state.journeyLeg = 1; render(); return; }
+  if (a === 'arriveDoor') {
+    if (!mayEnter()) return;
+    state.arrived = true;
+    render();
+    return;
+  }
 
   if (a === 'demoReverse') {
     const start = startRoom() || roomById('E302');
@@ -689,7 +450,6 @@ function action(a, v) {
     state.indoor = v === 'in';
     state.journeyLeg = state.indoor ? 3 : 2;
   }
-  if (a === 'threeD') state.threeD = !state.threeD;
 
   if (a === 'unlock' || a === 'sampleVehicle') {
     const code = a === 'sampleVehicle' ? v : document.querySelector('#vehicleCode')?.value || '';
@@ -754,7 +514,7 @@ function action(a, v) {
         state.activeTicket = seatRes.ticket;
         state.ticket = seatRes.ticket.code;
         syncSharedTickets();
-        state.journeyLeg = 2;
+        state.journeyLeg = startRoom() ? 1 : 2;
         state.indoor = false;
         state.notice = `Đã giữ 1 chỗ trên ${seatRes.ticket.vehicleId} (Mã vé: ${seatRes.ticket.code}). Số chỗ còn trên bản đồ và thẻ xe đã cập nhật.`;
       } else {

@@ -297,7 +297,8 @@ function screen(d) {
                 'access',
                 'LỐI LÊN TẦNG',
                 [
-                  ['auto', 'Thang máy (ưu tiên)'],
+                    ['auto', 'Tự động chọn lối lên'],
+                    ['lift', 'Thang máy'],
                   ['stairs', 'Cầu thang bộ'],
                 ],
                 state.access
@@ -372,7 +373,8 @@ function render(focus = false) {
     if (host3d) {
       const targetRoom = state.step === 2 ? d.origin : d.dest;
       const dir = state.step === 2 ? 'from_room' : 'to_room';
-      const acc = state.access === 'stairs' ? 'Cầu thang' : 'Thang máy';
+      const nav = dir === 'from_room' ? d.navOut : d.navIn;
+      const acc = nav.usedLift ? 'Thang máy' : 'Cầu thang';
       releasePhone3D = playScene(host3d, indoorWorld(targetRoom, d.mode, dir, acc), () => {});
     }
   }

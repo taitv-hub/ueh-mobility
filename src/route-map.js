@@ -179,7 +179,7 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
     style: { color: isFlex ? '#146c54' : '#c96533', weight: 6.5, opacity: 0.96 },
   }).addTo(map);
 
-  const fitRoute = () => map.fitBounds(line.getBounds(), { paddingTopLeft: [46, 32], paddingBottomRight: [58, 40], maxZoom: 16, animate: false });
+  const fitRoute = () => map.fitBounds(line.getBounds(), { paddingTopLeft: [64, 64], paddingBottomRight: [64, 64], maxZoom: 16, animate: false });
   fitRoute();
 
   // Ghim phân biệt rõ CỔNG TRƯỜNG và TRẠM XE / BÃI XE ĐẠP ĐIỆN
@@ -263,7 +263,8 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
     });
     const pickedId = typeof extra.getSelectedBusId === 'function' ? extra.getSelectedBusId() : extra.selectedBusId;
     for (const v of snap.vehicles) {
-      const html = `<div class="bus-live-chip ${v.id === pickedId ? 'is-picked' : ''}"><b>${v.id}</b><small>còn ${v.freeSeats}/${v.capacity}</small></div>`;
+      const selected = v.id === pickedId;
+      const html = `<div class="bus-live-chip ${selected ? 'is-picked' : 'is-other'}"><b>${v.id}</b>${selected ? `<small>còn ${v.freeSeats}/${v.capacity}</small>` : ''}</div>`;
       const tip = `${v.id} · ${v.statusLabel} (${v.currentStreet}) · Đang ngồi ${v.onboardCount}/${v.capacity} · Lượt đón ${v.pickupStationShort}: còn ${v.freeSeats}/${v.capacity} chỗ (Mô phỏng)`;
       let mk = busMarkers.get(v.id);
       const icon = L.divIcon({ className: 'bus-live-wrap', html, iconSize: [96, 26], iconAnchor: [48, 13] });
@@ -334,10 +335,6 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
     }
   }
 
-  const modelName = isFlex ? 'Xe FLEX' : 'Xe đạp điện';
-  const existingPlayback = document.querySelector('.osm-status + .playback');
-  if (existingPlayback) existingPlayback.remove();
-  status.insertAdjacentHTML('afterend', scenePanel(`${modelName} chạy trên tuyến phố 3D`, `Chạy thử ${modelName}`));
   const marker = L.circleMarker(ll(a), {
     radius: 6,
     color: '#ffbd44',
@@ -345,12 +342,12 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
     fillOpacity: 1,
     fillColor: '#1f2e35',
   });
-  const stopScene = playScene(
-    document.querySelector('.osm-status + .playback'),
+  const stopScene = extra.showScene ? playScene(
+    document.querySelector('.trip-road-scene .playback'),
     roadWorld(mode, sample, firstLabel, lastLabel),
     done,
     (p) => { if (!map.hasLayer(marker)) marker.addTo(map); marker.setLatLng(p); }
-  );
+  ) : () => {};
 
   return () => {
     unsubscribeFleet();

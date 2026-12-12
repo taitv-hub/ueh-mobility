@@ -1,6 +1,7 @@
 // Translate the presentation layer only: route IDs, form values, tickets and the
 // running journey remain in their original state. No network translation service.
 import { english, terms } from './translations.js';
+import { mountJourneyHelp } from './help-tour.js';
 
 const normalize = s => s.replace(/\s+/g, ' ').trim();
 const exact = new Map(Object.entries(english).map(([vi, en]) => [normalize(vi).toLowerCase(), en]));
@@ -8,6 +9,15 @@ const glossary = new Map(Object.entries(terms).map(([vi, en]) => [vi.toLowerCase
 const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const pattern = new RegExp([...glossary.keys()].sort((a,b)=>b.length-a.length).map(escape).join('|'), 'giu');
 const sentenceRules = [
+  [/^Bước kế: Ra (.+) và xác nhận vé lên xe$/,(_,stop)=>`Next: walk to ${translate(stop)} and confirm boarding`],
+  [/^Bước kế: Lên xe tại (.+) đi (.+)$/,(_,address,stop)=>`Next: board at ${address} for ${translate(stop)}`],
+  [/^Bước kế: Mở khóa (.+) tại (.+)$/,(_,bike,bay)=>`Next: unlock ${bike} at ${bay}`],
+  [/^Bước kế: Đạp theo tuyến phố tới (.+)$/,(_,bay)=>`Next: cycle along the route to ${bay}`],
+  [/^Bước kế: Xuống tại (.+) rồi vào (.+)$/,(_,stop,room)=>`Next: alight at ${translate(stop)} and walk to ${room}`],
+  [/^Bước kế: Trả đúng bãi (.+) rồi lên (.+)$/,(_,bay,room)=>`Next: return the bike at ${bay}, then find ${room}`],
+  [/^Bước kế: Xem sơ đồ tầng vào (.+)$/,(_,door)=>`Next: follow the floor plan to ${translate(door)}`],
+  [/^Đích đến: (.+) · (.+) Cơ sở (.+)$/,(_,door,floor,campus)=>`Destination: ${translate(door)} · ${translate(floor)}, Campus ${campus}`],
+  [/^Đón: (.+) · Trả: (.+)$/,(_,from,to)=>`Pickup: ${from} · Drop-off: ${to}`],
   [/^FLEX-(\d+) · (\d+)c$/,(_,bus,seats)=>`FLEX-${bus} · ${seats} seats`],
   [/^Mã (.+) thuộc bãi Cơ sở (.+)\. Tại Cơ sở (.+), hãy dùng xe (.+)\.$/,(_,code,from,to,correct)=>`Code ${code} belongs to Campus ${from}. At Campus ${to}, use bike code ${correct}.`],
   [/^Mã (.+) thuộc bãi Cơ sở (.+), không ở Cơ sở (.+)\.$/,(_,code,from,to)=>`Code ${code} belongs to Campus ${from}, not Campus ${to}.`],
@@ -60,6 +70,7 @@ export function languageFrom(url, saved) {
 }
 
 if (typeof document !== 'undefined') {
+  if (document.querySelector('.hero-actions')) mountJourneyHelp({action:'findTrip'});
   let saved;
   try { saved = localStorage.getItem('ueh-mobility-language'); } catch {}
   let language = languageFrom(location.href, saved);

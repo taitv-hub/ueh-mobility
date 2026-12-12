@@ -6,8 +6,14 @@
   <meta name="theme-color" content="#005e69">
   <meta name="description" content="Đi học giữa Cơ sở A và Cơ sở E của UEH: xem xe buýt điện FLEX, chọn xe đạp điện và tìm đường tới tận cửa phòng học.">
   <title>UEH Mobility | Đi học giữa Cơ sở A và E</title>
-  <link rel="stylesheet" href="./landing.css?v=ueh2">
-<link rel="stylesheet" href="./language.css"><script type="module" src="./src/i18n.js"></script></head>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="./landing.css?v=ueh4">
+  <link rel="stylesheet" href="./language.css">
+  <link rel="stylesheet" href="./uiux.css?v=ueh4">
+  <script type="module" src="./src/i18n.js"></script>
+</head>
 <body>
   <a class="skip" href="#noi-dung">Đến nội dung chính</a>
 
@@ -15,20 +21,14 @@
     <div class="container nav-inner">
       <div class="brand-cluster">
         <a class="wordmark" href="./" aria-label="UEH Mobility, trang chủ">
-          <img src="./assets/brand/ueh-logo.png" alt="UEH University" width="54" height="34">
-          <span class="brand-divider" aria-hidden="true"></span>
-          <span class="brand-sub">Mobility</span>
+          <span data-no-translate>UEH Mobility</span>
         </a>
-        <span class="project-pill">Dự án minh họa sinh viên</span>
+        <span class="project-pill">Bản mô phỏng</span>
       </div>
       <nav aria-label="Điều hướng chính">
+        <button type="button" class="help-toggle" data-help-toggle aria-expanded="false">Hướng dẫn</button>
         <a href="#tuyen-diem-don">Tuyến &amp; điểm đón</a>
         <a href="#huong-dan">Cách dùng</a>
-        <a href="./phone.html">Khung điện thoại</a>
-        <a class="nav-cta" href="./trip.html?mode=flex&amp;from=E302&amp;to=A.201">
-          Tìm chuyến
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
-        </a>
       </nav>
     </div>
   </header>
@@ -41,11 +41,9 @@
           <h1 id="hero-title">Đi học giữa cơ sở A và E.<br><em>Xem xe, chọn chuyến, tìm phòng.</em></h1>
           <p class="lead">Chọn phòng xuất phát và phòng học cần đến một lần. Theo dõi 2 xe buýt điện FLEX luân chuyển hoặc nhận xe đạp điện tại cổng trường, rồi xem sơ đồ tầng và mô hình 3D vào đúng cửa phòng.</p>
           <div class="hero-actions">
-            <a class="button solid" href="./trip.html?mode=flex&amp;from=E302&amp;to=A.201">
-              Tìm chuyến ngay
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
-            </a>
-            <a class="button quiet" href="./trip.html?mode=ebike&amp;from=E302&amp;to=A.201">Xem bản đồ</a>
+            <aside class="journey-help" data-help-bubble hidden role="status"><p data-help-text></p><button type="button" data-help-close>Đóng</button></aside>
+            <a class="button solid" href="./trip.html">Tìm chuyến</a>
+            <a class="plain-link" href="./phone.html">Khung điện thoại</a>
           </div>
           <div class="quick-stops" aria-label="Địa chỉ hai cơ sở và điểm đón">
             <div>
@@ -54,7 +52,8 @@
             </div>
             <div>
               <strong>Cổng Cơ sở E · 54 Nguyễn Văn Thủ, P. Tân Định</strong>
-              <span><b>Điểm đón / trả FLEX:</b> 06 Phan Kế Bính</span><span>Bãi xe đạp điện E-P1: tại cổng trường (mô phỏng)</span>
+              <span><b>Điểm đón / trả FLEX:</b> 06 Phan Kế Bính</span>
+              <span>Bãi xe đạp điện E-P1: tại cổng trường (mô phỏng)</span>
             </div>
           </div>
         </section>
@@ -91,10 +90,6 @@
           </div>
           <h3>Xe buýt điện UEH FLEX</h3>
           <p>Theo dõi vị trí mô phỏng, chiều chạy, trạm kế tiếp, thời gian dự kiến (ETA) và số chỗ còn của FLEX-01, FLEX-02 giữa 06 Phan Kế Bính và đối diện 138B Nguyễn Đình Chiểu (có tùy chọn ghé 115 Trần Quốc Thảo).</p>
-          <a class="ride-link" href="./trip.html?mode=flex&amp;from=E302&amp;to=A.201">
-            Xem xe &amp; giữ chỗ
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
-          </a>
         </article>
 
         <article class="ride ebike">
@@ -106,10 +101,6 @@
           </div>
           <h3>Xe đạp điện</h3>
           <p>Quét mã QR hoặc nhập mã xe EB-01 tại cổng 54 Nguyễn Văn Thủ, đạp theo lộ trình phố tới đúng bãi A-P1 tại cổng 17 Phạm Ngọc Thạch (hoặc chiều ngược lại) rồi đi bộ vào sảnh và lên phòng học.</p>
-          <a class="ride-link" href="./trip.html?mode=ebike&amp;from=E302&amp;to=A.201">
-            Mở lộ trình xe đạp điện
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
-          </a>
         </article>
       </div>
     </section>
@@ -151,24 +142,13 @@
           <p>Xem mặt bằng 2D, mô hình không gian 3D và hướng dẫn rẽ từng bước từ cổng vào qua thang máy hoặc cầu thang bộ tới đúng cửa phòng học như A.201, A.302 hay E302.</p>
         </li>
       </ol>
-
-      <div class="guide-note">
-        <div>
-          <strong>Muốn xem liền mạch toàn bộ chuyến E302 → Phòng học A.201?</strong>
-          <p>Bạn có thể mở bản đồ tương tác trên web, chạy trình diễn tự chuyển chặng hoặc thao tác trong khung điện thoại.</p>
-        </div>
-        <div class="guide-note-actions">
-          <a class="button solid" href="./trip.html?mode=flex&amp;from=E302&amp;to=A.201">Tìm chuyến trên web</a>
-          <a class="button quiet" href="./phone.html">Mở khung điện thoại</a>
-        </div>
-      </div>
     </section>
   </main>
 
   <footer class="footer-wrap">
     <div class="container footer">
       <div class="footer-brand">
-        <strong>UEH Mobility</strong>
+        <strong data-no-translate>UEH Mobility</strong>
         <p>Dự án minh họa độc lập hỗ trợ sinh viên hình dung lộ trình giữa Cơ sở A và E; không phải cổng dịch vụ đặt vé hay điều hành xe chính thức của UEH. Vị trí xe và mật độ giao thông là dữ liệu mô phỏng; dữ liệu bản đồ © OpenStreetMap contributors (ODbL).</p>
       </div>
       <div class="footer-links">

@@ -1,11 +1,85 @@
-.language-switch{display:inline-flex;gap:2px;padding:3px;border:1px solid #b8d0d4;border-radius:999px;background:#fff;flex-shrink:0;align-items:center;vertical-align:middle}
-.language-switch button{appearance:none;border:0;border-radius:999px;padding:7px 10px;min-height:34px;min-width:38px;background:transparent;color:#005e69;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer;letter-spacing:.03em}
-.language-switch button[aria-pressed=true]{background:#005e69;color:white}
-.language-switch button:focus-visible{outline:3px solid #f26f33;outline-offset:2px}
-.trip-nav-links{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.nav-inner nav{align-items:center}
-.site-header .page-width{gap:10px;flex-wrap:wrap}
-.site-header{height:auto;min-height:52px}
-.site-header .page-width{height:auto;min-height:52px}
-.site-header .language-switch{margin-left:auto}
-@media(max-width:600px){.trip-nav{flex-wrap:wrap;gap:10px}.trip-nav-links{gap:10px}.language-switch button{padding:7px 9px}.site-header .page-width{padding-block:7px}.nav-inner{gap:8px}.nav-inner nav{gap:8px}}
+.language-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #c2d7db;
+  border-radius: 999px;
+  background: #ffffff;
+  flex-shrink: 0;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.language-switch button {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 11px;
+  min-height: 36px;
+  min-width: 40px;
+  background: transparent;
+  color: #005e69;
+  font: 600 12px/1.2 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.language-switch button[aria-pressed='true'] {
+  background: #005e69;
+  color: #ffffff;
+}
+
+.language-switch button:focus-visible {
+  outline: 2.5px solid #f26f33;
+  outline-offset: 2px;
+}
+
+.trip-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+
+.nav-inner nav {
+  align-items: center;
+}
+
+.site-header {
+  height: auto;
+  min-height: 58px;
+}
+
+.site-header .page-width {
+  height: auto;
+  min-height: 58px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.site-header .language-switch {
+  margin-left: 4px;
+}
+
+@media (max-width: 640px) {
+  .language-switch button {
+    min-height: 38px;
+    padding: 7px 10px;
+  }
+  .trip-nav {
+    gap: 8px;
+  }
+  .trip-nav-links {
+    gap: 8px;
+  }
+  .site-header .page-width {
+    padding-block: 6px;
+  }
+  .nav-inner {
+    gap: 8px;
+  }
+  .nav-inner nav {
+    gap: 10px;
+  }
+}
