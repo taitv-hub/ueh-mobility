@@ -16,7 +16,7 @@ export const campuses = {
   E: {
     id: 'E',
     name: 'UEH Cơ sở E',
-    address: '54 Nguyễn Văn Thủ, P. Đa Kao, Quận 1',
+    address: '54 Nguyễn Văn Thủ, phường Tân Định, TP. Hồ Chí Minh',
     lonLat: [106.69898, 10.7897],
     gates: {
       NVT: { id: 'E-GATE-NVT', name: 'Cổng 54 Nguyễn Văn Thủ', localXZ: [14.1, 7.2], lonLat: [106.69888, 10.7898] },
@@ -34,6 +34,7 @@ export const stations = {
   A: {
     id: 'A',
     name: 'Trạm FLEX A',
+    shortAddress: 'Đối diện 138B Nguyễn Đình Chiểu',
     address: 'Đối diện 138B Nguyễn Đình Chiểu (cách cổng 59C Cơ sở A ~45 m)',
     campusAddress: '59C Nguyễn Đình Chiểu',
     lonLat: [106.694652, 10.783272],
@@ -42,6 +43,7 @@ export const stations = {
   V: {
     id: 'V',
     name: 'Trạm FLEX V',
+    shortAddress: '115 Trần Quốc Thảo',
     address: '115 Trần Quốc Thảo',
     campusAddress: 'Cơ sở V · Trần Quốc Thảo / Võ Thị Sáu',
     lonLat: [106.68233, 10.78539],
@@ -50,6 +52,7 @@ export const stations = {
   E: {
     id: 'E',
     name: 'Trạm FLEX E',
+    shortAddress: '06 Phan Kế Bính',
     address: '06 Phan Kế Bính (khác cổng trường 54 Nguyễn Văn Thủ, đi bộ ~110 m)',
     campusAddress: '54 Nguyễn Văn Thủ',
     lonLat: [106.699668, 10.789595],
@@ -266,6 +269,7 @@ export const parking = {
   A: {
     id: 'A-P1',
     name: 'Bãi xe đạp điện A-P1',
+    shortAddress: '17 Phạm Ngọc Thạch',
     vehicle: 'Cổng xe bãi A-P1 (17 Phạm Ngọc Thạch)',
     pedestrian: 'Lối đi bộ hiên Phạm Ngọc Thạch',
     lobby: 'Sảnh 1 Cơ sở A',
@@ -274,6 +278,7 @@ export const parking = {
   E: {
     id: 'E-P1',
     name: 'Bãi xe đạp điện E-P1',
+    shortAddress: '54 Nguyễn Văn Thủ',
     vehicle: 'Cổng xe bãi E-P1 (54 Nguyễn Văn Thủ)',
     pedestrian: 'Cổng đi bộ 54 Nguyễn Văn Thủ',
     lobby: 'Sảnh công nghệ tương tác Tầng trệt E',

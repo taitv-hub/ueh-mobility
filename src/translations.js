@@ -1,5 +1,11 @@
 // Full copy takes priority over the shared vocabulary for generated labels.
 export const english = {
+  'Từ điểm đón FLEX': 'From a FLEX stop',
+  'Từ bãi xe đạp điện': 'From an e-bike bay',
+  'Cổng Cơ sở E:': 'Campus E gate:',
+  'Cổng Cơ sở E · 54 Nguyễn Văn Thủ, P. Tân Định': 'Campus E gate · 54 Nguyễn Văn Thủ, Tân Định Ward',
+  'Điểm đón / trả FLEX:': 'FLEX pickup / drop-off:',
+  'Bãi xe đạp điện E-P1: tại cổng trường (mô phỏng)': 'E-bike bay E-P1: at the campus gate (simulated)',
   'Đang tải mô hình nhẹ Cơ sở E…': 'Loading the lightweight Campus E model…',
   'Mô hình nhẹ Cơ sở E · Lối đi màu cam': 'Lightweight Campus E model · Follow the orange route',
   'Mô hình 3D Cơ sở A · Lối đi màu cam': 'Campus A model · Follow the orange route',

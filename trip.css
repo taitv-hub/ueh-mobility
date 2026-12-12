@@ -50,6 +50,8 @@ body{background:#f8f6ee;color:#15372e}.trip-nav{height:68px;padding-inline:max(2
 .trip-map-stops > div { display: flex; align-items: center; gap: 8px; line-height: 1.32; }
 .trip-map-stops small { display: block; font-size: 10px; color: #547163; font-weight: 800; letter-spacing: .08em; }
 .trip-map-stops b { font-size: 12px; color: #254b3d; }
+.trip-stop-address, .trip-stop-gate { display: block; font-size: 11px; color: #425d50; }
+.trip-stop-gate { margin-top: 2px; }
 .trip-stop-dot { border-radius: 50%; flex: 0 0 9px; width: 9px; height: 9px; background: #005e69; }
 .trip-stop-dot.is-end { background: #ca6026; }
 .trip-map-more { border-top: 1px solid #e1e7de; background: #fffdf8; }

@@ -243,7 +243,7 @@ function render() {
   const activeViewFloor = state.indoorViewFloor ?? r.floor;
 
   const walkingToPickup = hasRoomOrigin && state.journeyLeg === 1;
-  const startLabel = hasRoomOrigin ? sRoom.id : `Trạm ${originCampus}`;
+  const startLabel = hasRoomOrigin ? sRoom.id : state.mode === 'flex' ? `Trạm FLEX ${originCampus}` : originLot.id;
   const route = `${startLabel} → ${r.id}`;
   const isFlex = state.mode === 'flex';
   const endStation = stations[r.campus];
@@ -281,7 +281,7 @@ function render() {
           <div class="trip-setup-panel card journey">
             <div class="toggle" role="group" aria-label="Cách chọn điểm đi">
               <button type="button" data-action="originMode" data-value="room" class="${state.originMode === 'room' ? 'active' : ''}">Từ cửa phòng</button>
-              <button type="button" data-action="originMode" data-value="manual" class="${state.originMode === 'manual' ? 'active' : ''}">Từ trạm / cơ sở</button>
+              <button type="button" data-action="originMode" data-value="manual" class="${state.originMode === 'manual' ? 'active' : ''}">${isFlex ? 'Từ điểm đón FLEX' : 'Từ bãi xe đạp điện'}</button>
               <button type="button" data-action="swapDirection">⇄ Đổi chiều</button>
             </div>
             <label>ĐIỂM XUẤT PHÁT
@@ -289,11 +289,10 @@ function render() {
                 ${options(
                   state.originMode === 'room'
                     ? rooms.map((x) => [x.id, `${x.id} · ${x.purpose} (${x.floorLabel} Cơ sở ${x.campus})`])
-                    : [
-                        ['E', 'Cơ sở E · 54 Nguyễn Văn Thủ / Trạm 06 Phan Kế Bính'],
-                        ['A', 'Cơ sở A · 59C Nguyễn Đình Chiểu / Trạm đ/d 138B NĐC'],
-                        ...(isFlex ? [['V', 'Cơ sở V · Trạm 115 Trần Quốc Thảo']] : []),
-                      ],
+                    : (isFlex ? ['E', 'A', 'V'] : ['E', 'A']).map((campus) => {
+                        const point = isFlex ? stations[campus] : parking[campus];
+                        return [campus, `${point.name} · ${point.shortAddress}`];
+                      }),
                   state.origin
                 )}
               </select>
@@ -455,7 +454,7 @@ function flexView(suitable, plan, station, to, fleetSnap, suggestedBus) {
     ${!state.ticket && suggestedBus ? `
       <div class="trip-recommend">
         <div class="trip-recommend-top"><strong data-suggestion-bus>${suggestedBus.id}</strong><span data-suggestion-eta>${suggestedBus.etaText}</span></div>
-        <p><span>Điểm đón</span><b>${station.address.split(' (')[0]}</b></p>
+        <p><span>Điểm đón</span><b>${station.shortAddress}</b></p>
         <p><span>Chỗ còn</span><b data-suggestion-count>${suggestedBus.freeSeats}/${suggestedBus.capacity}</b></p>
       </div>
     ` : ''}

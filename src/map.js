@@ -8,16 +8,19 @@ import {
 
 export function streetMap({ mode = 'flex', stops = [] } = {}) {
   const flex = mode === 'flex';
-  const first = stops[0]?.name || '';
-  const last = stops[1]?.name || '';
+  const [first, last] = stops;
+  const campusGate = (point) => flex && point?.id === 'E'
+    ? `<span class="trip-stop-gate"><span>Cổng Cơ sở E:</span> ${point.campusAddress}</span>`
+    : '';
+  const pointLabel = (point) => `<b>${point?.name || ''}</b><span class="trip-stop-address">${point?.shortAddress || ''}</span>${campusGate(point)}`;
   return `
     <div class="trip-map-frame">
       <div id="osm-map" class="osm-map" aria-label="Bản đồ đường phố và lộ trình mô phỏng"></div>
       <button type="button" class="map-tool-btn trip-map-fit" data-map-cmd="fit">Khớp tuyến</button>
     </div>
     <div class="trip-map-stops">
-      <div><span class="trip-stop-dot is-start" aria-hidden="true"></span><div><small>${flex ? 'ĐÓN' : 'NHẬN XE'}</small><b>${first}</b></div></div>
-      <div><span class="trip-stop-dot is-end" aria-hidden="true"></span><div><small>${flex ? 'XUỐNG' : 'TRẢ XE'}</small><b>${last}</b></div></div>
+      <div><span class="trip-stop-dot is-start" aria-hidden="true"></span><div><small>${flex ? 'ĐÓN' : 'NHẬN XE'}</small>${pointLabel(first)}</div></div>
+      <div><span class="trip-stop-dot is-end" aria-hidden="true"></span><div><small>${flex ? 'XUỐNG' : 'TRẢ XE'}</small>${pointLabel(last)}</div></div>
     </div>
     <details class="trip-map-more">
       <summary>Chi tiết tuyến và mô phỏng 3D</summary>
