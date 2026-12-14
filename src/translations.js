@@ -1,5 +1,8 @@
 // Full copy takes priority over the shared vocabulary for generated labels.
 export const english = {
+  'Xe của bạn trên tuyến':'Your shuttle on the route',
+  'Tới trạm':'At the stop',
+  'Cam: đã đi · Xanh: còn lại. Vị trí xe được mô phỏng.':'Orange: covered · Teal: remaining. Shuttle location is simulated.',
   'Bấm Tìm chuyến để xem xe và điểm đón.': 'Select Find a trip to see vehicles and pickup points.',
   'Bấm Giữ chỗ để chọn chuyến này.': 'Select Reserve a seat to choose this trip.',
   'Bấm Xác nhận lên xe khi bạn đã tới điểm đón và lên đúng xe.': 'Select Confirm boarding once you are at the pickup point and on the right bus.',

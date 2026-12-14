@@ -148,6 +148,8 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
   const a = coords[0];
   const b = coords[coords.length - 1];
   const isFlex = mode === 'flex';
+  const riding = ['boarded','riding'].includes(extra.trip?.status);
+  const activeRide = isFlex && riding;
   const startCampus = stops[0];
   const endCampus = stops[stops.length - 1];
 
@@ -157,9 +159,16 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
     }).addTo(map);
   }
 
+  if (activeRide) {
+    L.polyline(coords.map(ll), {color:'#fff', weight:11, interactive:false}).addTo(map);
+  }
   const line = L.geoJSON(sample.geometry, {
-    style: { color: isFlex ? '#146c54' : '#c96533', weight: 6.5, opacity: 0.96 },
+    style: { color: activeRide ? '#156d7a' : isFlex ? '#146c54' : '#c96533',
+      weight: activeRide ? 7 : 6.5, opacity: 0.96, className: activeRide ? 'ride-base-line' : '' },
   }).addTo(map);
+  const travelled = activeRide ? L.polyline([],{
+    color:'#bd4a18', weight:7, interactive:false, className:'ride-travelled-line'
+  }).addTo(map) : null;
 
   const fitRoute = () => map.fitBounds(line.getBounds(), { paddingTopLeft: [62, 54], paddingBottomRight: [62, 54], maxZoom: 17, animate: false });
   fitRoute();
@@ -185,17 +194,17 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
     pin(sample.stops[1], 'Trạm FLEX V · 115 Trần Quốc Thảo', '#2d6d82', false);
   }
 
-  // Ghim cổng trường và trạm xe tách biệt rõ tọa độ thật
-  if (isFlex) {
+  // On board, show the assigned stops and shuttle, not the walking connector pins.
+  if (isFlex && !activeRide) {
     pin(campuses.E.gates.NVT.lonLat, 'Cổng E · 54 Nguyễn Văn Thủ', '#3a5a40', false);
     pin(campuses.A.gates.NDC.lonLat, 'Cổng A · 59C Nguyễn Đình Chiểu', '#3a5a40', false);
     pin(campuses.A.gates.PNT.lonLat, 'Cổng phụ 17 Phạm Ngọc Thạch · Bãi A-P1', '#6b5344', false);
-  } else {
+  } else if (!isFlex) {
     pin(stations.E.lonLat, 'Trạm FLEX E · 06 Phan Kế Bính', '#2d6d82', false);
     pin(stations.A.lonLat, 'Trạm FLEX A · Đ/d 138B Nguyễn Đình Chiểu', '#2d6d82', false);
     pin(campuses.A.gates.NDC.lonLat, 'Cổng chính A · 59C Nguyễn Đình Chiểu', '#3a5a40', false);
   }
-  pin([106.695948, 10.782637], 'Hồ Con Rùa', '#2f7f98', false);
+  if (!activeRide) pin([106.695948, 10.782637], 'Hồ Con Rùa', '#2f7f98', false);
 
   // Đoạn đi bộ nối thật giữa sảnh/cổng trường và điểm đón/bãi xe (ghi rõ đoạn nối mô phỏng)
   const walkStartCoords =
@@ -219,7 +228,7 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
           : [b, campuses.E.lonLat]
         : [];
 
-  for (const seg of [walkStartCoords, walkEndCoords]) {
+  for (const seg of activeRide ? [] : [walkStartCoords, walkEndCoords]) {
     if (seg.length >= 2) {
       L.polyline(seg.map(ll), { dashArray: '4 7', color: '#c95119', weight: 4 })
         .bindTooltip('Đoạn đi bộ nối tòa nhà ↔ cổng / điểm đón (mô phỏng chưa khảo sát thực địa)')
@@ -237,7 +246,7 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
     cancelAnimationFrame(frame);
     frame=requestAnimationFrame(()=>{
       const rect=el.getBoundingClientRect();
-      const reserved=[...el.parentElement.querySelectorAll('.map-pin-tip,.bus-live-chip,.leaflet-control,.map-buttons')]
+      const reserved=[...el.parentElement.querySelectorAll('.map-pin-tip,.bus-live-chip,.ride-bus-symbol,.leaflet-control,.map-buttons')]
         .map(x=>x.getBoundingClientRect());
       for (const label of el.querySelectorAll('.street-name-chip span')) {
         const r=label.getBoundingClientRect();
@@ -251,46 +260,80 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
 
   // The sample scan fast-forwards to boarding. Keep this vehicle on the
   // selected route instead of showing it on the opposite leg of the live loop.
-  const riding=['boarded','riding'].includes(extra.trip?.status);
   const path=coords.map(ll);
   const lengths=[0];
   path.slice(1).forEach((point,i)=>lengths.push(lengths[i]+map.distance(path[i],point)));
-  function ridePosition(now) {
-    const d=Math.max(0,Math.min(1,(now-extra.trip.boarded)/45000))*lengths.at(-1);
+  function rideProgress(now) {
+    const duration = 45000;
+    const elapsed = Number.isFinite(extra.trip?.boarded) ? now - extra.trip.boarded : 0;
+    const progress = Math.max(0,Math.min(1,elapsed/duration));
+    const d = progress * lengths.at(-1);
     let i=1;
     while(i<path.length-1&&lengths[i]<d)i++;
     const f=(d-lengths[i-1])/(lengths[i]-lengths[i-1]||1);
-    return path[i].map((x,j)=>path[i-1][j]+f*(x-path[i-1][j]));
+    const pos=path[i].map((x,j)=>path[i-1][j]+f*(x-path[i-1][j]));
+    return {pos,index:i,progress,remaining:lengths.at(-1)-d};
+  }
+  const busIcon = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="3" width="15" height="15" rx="3"/><path d="M5 11h14M8 18v3m8-3v3M8 15h.1m7.9 0h.1"/></svg>';
+  let lastDistance = null;
+  function paintRide(now) {
+    const state=rideProgress(now);
+    const vehicle=markers.get(extra.trip.vehicleId);
+    vehicle?.setLatLng(state.pos);
+    if (travelled) travelled.setLatLngs([...path.slice(0,state.index),state.pos]);
+    if (status && activeRide) {
+      const label = state.progress >= 1 ? 'Tới trạm' : '~'+(state.remaining/1000).toFixed(2)+' km';
+      if (label!==lastDistance) {
+        status.textContent=label;
+        lastDistance=label;
+      }
+    }
+    if (follow) map.panTo(state.pos,{animate:false});
+    return state;
   }
 
   function syncFleet(now=Date.now()) {
-    const rows=isFlex ? (extra.getFleet?.(now) || getFlexFleetSnapshot({
+    const rows=activeRide ? [{id:extra.trip.vehicleId}] : isFlex ? (extra.getFleet?.(now) || getFlexFleetSnapshot({
       originCampus:startCampus,destCampus:endCampus,viaV:stops.includes('V'),nowMs:now
     }).vehicles) : riding ? [{id:extra.trip.vehicleId}] : [];
-    const focusId=isFlex?selected():extra.trip?.vehicleId;
+    const focusId=riding ? extra.trip.vehicleId : selected();
     const positions=[];
     for (const v of [...rows].sort((a,b)=>Number(b.id===focusId)-Number(a.id===focusId))) {
       const chosen=v.id===focusId;
-      const pos=(chosen&&riding)?ridePosition(now):ll(v.lonLat);
+      const pos=(chosen&&riding)?rideProgress(now).pos:ll(v.lonLat);
       const pt=map.latLngToContainerPoint(pos);
       const close=positions.some(q=>Math.abs(pt.x-q.x)<80&&Math.abs(pt.y-q.y)<28);
       const hidden=!chosen&&(close || pt.x<31 || pt.x>el.clientWidth-31 || pt.y<14 || pt.y>el.clientHeight-14);
       positions.push(pt);
       let marker=markers.get(v.id);
       if(!marker) {
-        const icon=L.divIcon({className:'bus-live-wrap',html:'<b class="bus-live-chip '+(chosen?'is-picked':'is-other')+'">'+v.id+'</b>',iconSize:[68,26],iconAnchor:[34,13]});
+        const icon=activeRide
+          ? L.divIcon({className:'bus-live-wrap',html:'<span class="ride-bus-symbol">'+busIcon+'</span>',iconSize:[36,36],iconAnchor:[18,18]})
+          : L.divIcon({className:'bus-live-wrap',html:'<b class="bus-live-chip '+(chosen?'is-picked':'is-other')+'">'+v.id+'</b>',iconSize:[68,26],iconAnchor:[34,13]});
         marker=L.marker(pos,{icon,title:v.id,keyboard:isFlex&&!extra.trip,interactive:isFlex&&!extra.trip}).addTo(map);
         if (isFlex&&!extra.trip) marker.on('click',()=>extra.onBusClick?.(v.id));
         markers.set(v.id,marker);
       }
       marker.setLatLng(pos).setZIndexOffset(chosen?220:110);
       const node=marker.getElement();
-      if (node) {node.hidden=hidden;node.setAttribute('aria-label',v.id);}
-      if (follow&&chosen) map.panTo(pos,{animate:false});
+      if (node) {node.hidden=hidden;node.setAttribute('aria-label',v.id);if(activeRide)node.dataset.activeRide='true';}
+      if (follow&&chosen&&!riding) map.panTo(pos,{animate:false});
     }
+    if (riding) paintRide(now);
     deconflict();
   }
   syncFleet();
+  let rideFrame = 0, lastRideFrame = 0;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function advanceRide(frameTime) {
+    if (frameTime - lastRideFrame >= 33) {
+      lastRideFrame = frameTime;
+      const {progress} = paintRide(Date.now());
+      if (progress >= 1) return;
+    }
+    rideFrame = requestAnimationFrame(advanceRide);
+  }
+  if (activeRide && !reducedMotion.matches) rideFrame = requestAnimationFrame(advanceRide);
   const unsubscribe=(isFlex||riding)?subscribeFlexFleet(syncFleet):()=>{};
   const fit=el.parentElement.querySelector('[data-map-cmd="fit"]');
   const track=el.parentElement.querySelector('[data-map-cmd="follow"]');
@@ -306,9 +349,9 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
   map.on('moveend zoomend',deconflict);
   const observer=new ResizeObserver(()=>{map.invalidateSize();if(!follow)fitRoute();deconflict();});
   observer.observe(el);
-  if (status) status.textContent='~'+(sample.distance/1000).toFixed(2)+' km';
+  if (status && !activeRide) status.textContent='~'+(sample.distance/1000).toFixed(2)+' km';
   return ()=>{
     unsubscribe();observer.disconnect();
-    map.stop();map.remove();cancelAnimationFrame(frame);
+    map.stop();map.remove();cancelAnimationFrame(frame);cancelAnimationFrame(rideFrame);
   };
 }

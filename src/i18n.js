@@ -1,6 +1,6 @@
 // Translate the presentation layer only: route IDs, form values, tickets and the
 // running journey remain in their original state. No network translation service.
-import { english, terms } from './translations.js';
+import { english, terms } from './translations.js?v=20261214d';
 import { mountJourneyHelp } from './help-tour.js';
 
 const normalize = s => s.replace(/\s+/g, ' ').trim();

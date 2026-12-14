@@ -14,7 +14,7 @@ export function streetMap({ mode = 'flex', stops = [], riding = false } = {}) {
     : flex && point?.id==='A' ? '<span class="trip-stop-gate"><span>Cổng Cơ sở A:</span> 59C Nguyễn Đình Chiểu</span>':'';
   const pointLabel = (point) => `<b>${point?.name || ''}</b><span class="trip-stop-address">${point?.shortAddress || ''}</span>${campusGate(point)}`;
   return `
-    <div class="trip-map-frame">
+    <div class="trip-map-frame${riding&&flex?' is-riding':''}">
       <div id="osm-map" class="osm-map" aria-label="Bản đồ đường phố và lộ trình mô phỏng"><span class="fallback-map">${first?.id} ⟶ ${last?.id}</span></div>
       <div class="map-buttons">
         <button type="button" data-map-cmd="fit" title="Khớp tuyến"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg><span>Khớp tuyến</span></button>

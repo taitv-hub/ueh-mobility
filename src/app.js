@@ -1,10 +1,10 @@
 import { showSeatChoice } from './seat-cabin.js';
-import { renderTripView, eta } from './trip-view.js';
+import { renderTripView, eta } from './trip-view.js?v=20261214d';
 import { mountJourneyHelp } from './help-tour.js';
 import { roomById, vehicles, parking } from './data.js';
 import { startScanner, stopScanner } from './qr.js';
 import { roadFor } from './journey.js';
-import { mountRoute } from './route-map.js';
+import { mountRoute } from './route-map.js?v=20261214d';
 import { planCampusRoute } from './campus-nav.js';
 import {
   STORE_KEY, route, fromCampus, toCampus, fleet, seatLayout, stopsFor, inventory, ticketQR,

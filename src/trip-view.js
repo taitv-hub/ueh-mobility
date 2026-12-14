@@ -1,6 +1,6 @@
 import { seatGrid } from './seat-cabin.js';
 import { rooms, stations, vehicles, parking, roomById } from './data.js';
-import { streetMap, indoorMap } from './map.js';
+import { streetMap, indoorMap } from './map.js?v=20261214d';
 import { scenePanel } from './journey.js';
 import { makeQR } from './qr.js';
 import { busses, DEMO_RIDER, fromCampus, toCampus, inventory, ticketQR } from './mobility.js';
@@ -137,11 +137,13 @@ function indoors({trip,walk,nav,room,scene,floor,access}) {
   </section>`;
 }
 
-function street({plan,flex,stage}) {
+function street({plan,flex,stage,trip}) {
   const points = flex ? stations : parking;
+  const riding = stage==='ride' && flex;
   return `<div class="map-card">
+     ${riding ? `<div class="ride-map-title"><span class="ride-dot" aria-hidden="true"></span><strong>Xe của bạn trên tuyến</strong><b data-no-translate>${trip.vehicleId}</b></div>` : ''}
      ${streetMap({mode:plan.mode,riding:stage==='ride',stops:[points[fromCampus(plan)],points[toCampus(plan)]]})}
-     <p class="map-note">${flex?'Nét đứt là đoạn đi bộ. Vị trí cổng và trạm chỉ mang tính minh họa.':'Vùng nét cam là hành lang minh họa giữa hai bãi. Không phải chỉ dẫn đạp xe thực tế.'}</p>
+     <p class="map-note">${riding?'Cam: đã đi · Xanh: còn lại. Vị trí xe được mô phỏng.':flex?'Nét đứt là đoạn đi bộ. Vị trí cổng và trạm chỉ mang tính minh họa.':'Vùng nét cam là hành lang minh họa giữa hai bãi. Không phải chỉ dẫn đạp xe thực tế.'}</p>
   </div>`;
 }
 

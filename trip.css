@@ -408,3 +408,19 @@ footer { padding:18px 0; font-size:12px }
   .trip-stop-address,.trip-stop-gate { font-size: 11px; }
   .flow { padding-inline: 2px; }
 }
+
+/* The boarded trip shows just the rider's shuttle and the two route endpoints. */
+.ride-map-title {
+  display:flex; align-items:center; gap:8px; padding:10px 13px; background:#fff;
+  color:var(--ink); font-size:12px; border-bottom:1px solid var(--border);
+}
+.trip-map-frame.is-riding .street-name-chip { display:none; }
+.ride-map-title b { margin-inline-start:auto; font-size:11px; color:var(--ueh-blue); }
+.ride-dot { width:8px; height:8px; border-radius:50%; background:#bd4a18; flex:none; }
+.ride-bus-symbol {
+  display:grid; place-items:center; width:36px; height:36px; border:2px solid #fff;
+  border-radius:50%; background:#ba4716; color:#fff; box-shadow:0 2px 6px #172c33a0;
+}
+@media(max-width:860px) {
+  .trip-map-frame.is-riding .osm-map { height:clamp(235px,37svh,370px); }
+}

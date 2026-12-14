@@ -17,6 +17,7 @@ Mở **Tìm chuyến** hoặc **Khung điện thoại**. Chọn phương tiện 
 
 * **FLEX:** chọn xe và ghế trống trên sơ đồ mẫu. Ghế A/D sát cửa sổ; B/C cạnh lối đi. Giữ ghế, quét vé mẫu hoặc nhập mã, xác nhận xuống xe để xem đường vào phòng.
 * **Xe đạp điện:** chọn xe còn pin, đi bộ ra bãi, dùng mã mẫu hoặc nhập mã, sau đó trả đúng bãi đích. Lượt thuê chỉ kết thúc khi trả thành công.
+* **Trên xe FLEX:** bản đồ tự hiện khi xác nhận vé. Biểu tượng xe cam chạy theo tuyến mô phỏng; đoạn đã đi màu cam, đoạn còn lại màu xanh. `Theo xe` có thể bật/tắt. Vị trí xe và quãng đường còn lại không phải GPS thật.
 * **Trong nhà:** chọn 3D để xem mô hình cơ sở. Kéo để xoay, chụm hai ngón hoặc dùng nút phóng/thu, bấm **Toàn cảnh** để thấy toàn khối. Nếu không tải được, app trở về 2D mà không mất vé hoặc phòng đến.
 
 ## Nguồn và độ tin cậy
