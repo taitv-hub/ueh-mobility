@@ -1,6 +1,6 @@
 // Translate the presentation layer only: route IDs, form values, tickets and the
 // running journey remain in their original state. No network translation service.
-import { english, terms } from './translations.js?v=20261214d';
+import { english, terms } from './translations.js?v=campuslink01';
 import { mountJourneyHelp } from './help-tour.js';
 
 const normalize = s => s.replace(/\s+/g, ' ').trim();
@@ -154,7 +154,7 @@ if (typeof document !== 'undefined') {
     const link = event.target.closest('a[href]');
     if (!link || link.getAttribute('href').startsWith('#')) return;
     const url = new URL(link.href,location.href);
-    if (url.origin === location.origin && (url.pathname.endsWith('/') || /\/(index|start|trip|phone)\.html$/.test(url.pathname))) {
+    if (url.origin === location.origin && (url.pathname.endsWith('/') || /\/(index|start|trip|phone|intro)\.html$/.test(url.pathname))) {
       url.searchParams.set('lang',language);
       link.href = url.href;
     }

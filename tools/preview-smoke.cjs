@@ -6,7 +6,7 @@ const key = 'ueh-mobility:demo:v1';
 const now = Date.UTC(2026,0,1,0,1);
 const results=[];
 async function run(browser) {
-  const page=await browser.newPage({viewport:{width:360,height:760}});
+  const page=await browser.newPage({viewport:{width:360,height:760},reducedMotion:'reduce'});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('https://**',r=>r.abort()); // Even the embedded map works offline.

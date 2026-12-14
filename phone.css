@@ -1039,3 +1039,12 @@ iframe#phone-app { display:block; border:0; width:100%; background:white }
 .explain li[aria-current='step'] { border: 0; border-top: 1px solid #b3c9be; background: #eff4ef; }
 .explain-icon { border-radius: 7px; }
 .device { box-shadow: 0 12px 32px #17382f25; }
+
+.phone-intro-link { font-size:14px; margin:0; }
+.phone-intro-link a { color:var(--ueh-blue,#005e69); text-decoration:underline; text-underline-offset:3px; display:inline-flex; align-items:center; min-height:36px; }
+.phone-mobile-tools { display:none; }
+@media(max-width:680px) {
+  .phone-mobile-tools { display:flex; justify-content:flex-end; align-items:center; height:41px; padding-inline:14px; background:#fff; border-bottom:1px solid #dfe9e6; }
+  .phone-mobile-tools a { color:#005e69; font-size:13px; font-weight:650; text-underline-offset:3px; display:inline-flex; align-items:center; min-height:38px; }
+  .showcase>.device,.showcase .glass { height:calc(100dvh - 41px); }
+}

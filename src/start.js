@@ -14,7 +14,7 @@ const vi={
   originPlaceholder:'Chọn điểm xuất phát', destPlaceholder:'Chọn phòng đến', chooseOrigin:'Chọn điểm đi trước',
   nodeFlex:'Trạm FLEX', nodeBike:'Bãi xe điện', noOrigin:'Chọn điểm đi để xem các phòng đến phù hợp.',
   classroom:'Phòng học', room:'Phòng', active:'Tiếp tục chuyến đang đi trước khi chọn chuyến mới.',
-  disclaimer:'Dữ liệu minh họa. Không đặt hoặc mở khóa xe thật.', docTitle:'Bắt đầu chuyến | UEH Mobility',
+  disclaimer:'Dữ liệu minh họa. Không đặt hoặc mở khóa xe thật.', docTitle:'Bắt đầu chuyến | CampusLink',
   help:'Hướng dẫn', closeTip:'Đóng', modeTip:'Chọn FLEX để đi xe buýt hoặc Xe đạp điện để tự đi. Sau đó bạn sẽ chọn điểm đi và phòng đến.',
   routeTip:'Chọn phòng hoặc trạm xuất phát. Bạn sẽ thấy danh sách phòng ở cơ sở còn lại. Bấm Xem chuyến để mở bản đồ.'
 };
@@ -30,7 +30,7 @@ const en={
   originPlaceholder:'Choose a starting point', destPlaceholder:'Choose a room', chooseOrigin:'Choose a starting point first',
   nodeFlex:'FLEX stop', nodeBike:'E-bike bay', noOrigin:'Choose a starting point to see rooms at the other campus.',
   classroom:'Classroom', room:'Room', active:'Continue your active trip before starting a new one.',
-  disclaimer:'Demo only. No real booking or bike unlocking.', docTitle:'Start a trip | UEH Mobility',
+  disclaimer:'Demo only. No real booking or bike unlocking.', docTitle:'Start a trip | CampusLink',
   help:'Help', closeTip:'Close', modeTip:'Pick FLEX for a shuttle or E-bike to ride yourself. Next, choose where to start and which room to visit.',
   routeTip:'Choose a room or stop to start from. The list shows rooms on the other campus. Select See trips to open the map.'
 };

@@ -1,0 +1,112 @@
+/* Editorial atlas; isolated from intro entry, brand and other story beats. */
+#mobility-intro .ride-network.ride-network-editorial {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(280px,1.12fr);
+  grid-template-areas:'heading plates' 'index plates' 'credit plates';
+  grid-template-rows:repeat(3,min-content);
+  align-content:center; align-items:start; justify-content:center;
+  gap:clamp(11px,2.4vh,28px) clamp(25px,5.8vw,90px);
+  padding:clamp(48px,9vh,100px) max(5vw,calc((100vw - 1210px)/2));
+  color:#173432; background:#f6f8f3;
+}
+#mobility-intro .network-heading { grid-area:heading; min-width:0 }
+#mobility-intro .network-kicker {
+  display:flex; align-items:center; gap:.6em; margin:0 0 9px;
+  color:#315d56; font-size:clamp(9px,.88vw,14px); font-weight:600;
+  letter-spacing:.15em;
+}
+#mobility-intro .network-kicker i { width:18px; height:1px; background:#a36a4b }
+#mobility-intro .network-heading h2 {
+  max-width:12ch; margin:0; color:#123e39; font-size:clamp(34px,4.5vw,70px);
+  line-height:1.04; font-weight:600; letter-spacing:-.055em; text-wrap:balance;
+}
+#mobility-intro .ride-atlas.network-plates {
+  grid-area:plates; display:grid; gap:clamp(3px,.8vh,7px);
+  align-self:center; justify-self:center; width:min(100%,63vh);
+  margin:0; transform-origin:50% 50%;
+}
+#mobility-intro .network-plates svg {
+  width:100%; height:auto; max-height:none; overflow:hidden; display:block;
+  background:#edf0e9; box-shadow:0 0 0 1px #d1d9d1; border-radius:2px;
+  font-family:system-ui,-apple-system,sans-serif; shape-rendering:geometricPrecision;
+}
+#mobility-intro .atlas-water { fill:#bdd1d4; fill-rule:evenodd }
+#mobility-intro .atlas-green { fill:#d9e5d1; fill-rule:evenodd }
+#mobility-intro :is(.atlas-canals,.atlas-minor,.atlas-major,.atlas-route,.atlas-route-back) {
+  fill:none; stroke-linecap:round; stroke-linejoin:round;
+}
+#mobility-intro .atlas-canals { stroke:#b8ccd0; stroke-width:.75 }
+#mobility-intro .atlas-minor { stroke:#fafbf7; stroke-width:.58 }
+#mobility-intro .atlas-major { stroke:#c3d0c7; stroke-width:.75 }
+#mobility-intro .atlas-centre .atlas-major { stroke:#b8c7bd; stroke-width:.89 }
+#mobility-intro .atlas-water-label {
+  fill:#42656e; font-size:8px; font-style:italic; letter-spacing:.045em;
+  paint-order:stroke; stroke:#dbe8e8; stroke-width:2px;
+}
+#mobility-intro .atlas-inset-guide { fill:#f6faf3; fill-opacity:.28; stroke:#51736b; stroke-dasharray:3 2 }
+#mobility-intro .atlas-leader { fill:none; stroke:#51716a; stroke-width:.86 }
+#mobility-intro .atlas-inset-text { fill:#43665d; font-size:9px; font-weight:700 }
+#mobility-intro .atlas-point { fill:#244c43; stroke:#f9fbf7; stroke-width:.88 }
+#mobility-intro .atlas-tag { fill:#fafbf7; stroke:#9db0a6; stroke-width:.74 }
+#mobility-intro .atlas-label { fill:#20463e; font-size:10px; font-weight:700 }
+#mobility-intro .atlas-site.is-dorm .atlas-point { fill:#627d76 }
+#mobility-intro .atlas-site.is-area .atlas-point { fill:#f4f6ee; stroke:#54796d; stroke-width:1.2 }
+#mobility-intro .atlas-site.is-area .atlas-leader { stroke-dasharray:2 1 }
+#mobility-intro .atlas-site.is-topic :is(.atlas-point,.atlas-tag) { fill:#00565d; stroke:#f8fdfb; stroke-width:1 }
+#mobility-intro .atlas-site.is-topic .atlas-label { fill:#fff; font-size:12px }
+#mobility-intro .atlas-route-back { stroke:#fff7ee; stroke-width:4 }
+#mobility-intro .atlas-route { stroke:#a84b22; stroke-width:2 }
+#mobility-intro .atlas-route-key path { stroke:#a84b22; stroke-width:1.7 }
+#mobility-intro .atlas-route-key text { fill:#843c21; font-size:10px; font-weight:700 }
+#mobility-intro .atlas-panel-title rect { fill:#f7f9f4 }
+#mobility-intro .atlas-panel-title text { fill:#365a50; font:600 9.25px system-ui,sans-serif }
+#mobility-intro .atlas-panel-title text tspan:first-child { fill:#984b2b }
+#mobility-intro .atlas-scale path { fill:none; stroke:#45695f; stroke-width:.85 }
+#mobility-intro :is(.atlas-scale text,.atlas-compass) { fill:#3b6055; font-size:8.6px; font-weight:650 }
+#mobility-intro .ride-directory.network-index {
+  grid-area:index; align-self:auto; margin:0; padding:0; min-width:0; white-space:normal;
+}
+#mobility-intro .network-city-index { border-top:1px solid #ccd9d0; padding-top:10px }
+#mobility-intro .network-city-index h3 {
+  color:#204a43; margin:0 0 4px; font-size:clamp(12px,1.4vw,21px); font-weight:650;
+}
+#mobility-intro .network-index p {
+  margin:3px 0 0; color:#485d56; font-size:clamp(10px,1.04vw,16px); line-height:1.35; letter-spacing:-.01em;
+}
+#mobility-intro .network-index b { font-weight:650 }
+#mobility-intro .network-regions {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:10px;
+  margin-top:clamp(10px,2.5vh,25px); padding-top:9px; border-top:1px solid #ccd9d0;
+}
+#mobility-intro .network-regions>div { min-width:0 }
+#mobility-intro .network-regions small {
+  display:block; margin-bottom:3px; font-size:clamp(8px,.65vw,11px);
+  letter-spacing:.1em; color:#53685e; font-weight:600;
+}
+#mobility-intro .network-regions strong {
+  display:block; color:#23564d; font-size:clamp(10px,1.17vw,18px); line-height:1.18; font-weight:650;
+}
+#mobility-intro .network-attribution {
+  grid-area:credit; display:block; margin:0; color:#52685e;
+  font:500 clamp(8px,.68vw,10px)/1.35 system-ui,sans-serif;
+}
+@media(max-aspect-ratio:21/20) {
+  #mobility-intro .ride-network.ride-network-editorial {
+    grid-template-columns:minmax(0,1fr); grid-template-areas:'heading' 'plates' 'index' 'credit';
+    grid-template-rows:repeat(4,min-content);
+    padding:54px max(14px,5vw) 13px; row-gap:clamp(6px,1.45vh,13px);
+  }
+  #mobility-intro .ride-atlas.network-plates { width:min(100%,53vh) }
+  #mobility-intro .network-heading h2 { max-width:none; font-size:clamp(22px,6.9vw,45px); text-wrap:normal }
+  #mobility-intro .network-kicker { margin-bottom:5px }
+  #mobility-intro .network-city-index { padding-top:4px; border-top:0 }
+  #mobility-intro .network-city-index h3 { margin-bottom:2px; font-size:clamp(11px,3.65vw,19px) }
+  #mobility-intro .network-index p { margin-top:2px; font-size:clamp(10px,2.85vw,16px) }
+  #mobility-intro .network-regions { margin-top:6px; padding-top:6px }
+  #mobility-intro .network-regions strong { font-size:clamp(10px,3vw,16px) }
+}
+@media(max-height:585px) and (max-aspect-ratio:21/20) {
+  #mobility-intro .ride-network.ride-network-editorial { padding-top:50px; padding-bottom:9px }
+  #mobility-intro .ride-atlas.network-plates { width:min(100%,49vh) }
+  #mobility-intro .network-regions { padding-top:4px }
+}
+#mobility-intro .network-area-note { color:#52685e; font-weight:500 }

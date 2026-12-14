@@ -178,7 +178,7 @@ export function renderTripView(ctx) {
        <p class="muted">${stage==='room'?ctx.nav.steps[0]:'Hành trình đã hoàn tất.'}</p>`;
 
   return `<header class="trip-nav">
-    <a class="brand" href="./" target="_top"><span data-no-translate>UEH Mobility</span></a>
+    <a class="brand" href="./" target="_top"><span data-no-translate>CampusLink</span></a>
     <div class="trip-nav-links"><button type="button" data-help-toggle aria-expanded="false">Hướng dẫn</button></div>
   </header>
   <main class="trip-main" data-stage="${stage}" data-scene-view="${scene}">

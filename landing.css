@@ -765,3 +765,22 @@ nav a:hover {
   .lead { line-height: 1.55; }
   .photo-caption { font-size: 11.5px; }
 }
+
+.intro-replay-link { display:inline-flex; align-items:center; gap:5px; min-height:40px; }
+.campus-network { padding-block:clamp(32px,6vw,82px) clamp(12px,2vw,30px); }
+.network-intro { display:grid; grid-template-columns:1.16fr 1fr; align-items:end; gap:18px; }
+.network-intro h2 { margin:9px 0 0; font-size:clamp(25px,4vw,42px); letter-spacing:-.045em; line-height:1.1; }
+.network-intro>p { color:var(--mute); line-height:1.65; margin:0; max-width:470px; }
+.network-directory { margin-top:16px; border-top:1px solid var(--line,#dbe4e0); border-bottom:1px solid var(--line,#dbe4e0); }
+.network-directory summary { padding-block:14px; color:var(--ueh-blue); cursor:pointer; font-size:14px; font-weight:600; }
+.network-directory-grid { padding-bottom:17px; display:grid; grid-template-columns:1.3fr 1fr; gap:clamp(16px,5vw,42px); }
+.network-directory-grid h3 { font-size:14px; font-weight:650; margin:8px 0 6px; }
+.network-directory-grid ul { list-style:none; margin:0 0 14px; padding:0; font-size:13px; }
+.network-directory-grid li { display:grid; grid-template-columns:minmax(95px,auto) 1fr; column-gap:9px; padding:4px 0; line-height:1.48; }
+.network-directory-grid li span { color:var(--mute); }
+@media(max-width:640px) {
+  .network-intro, .network-directory-grid { grid-template-columns:1fr; gap:10px; }
+  .network-intro>p { font-size:13px; }
+  .network-directory-grid li { grid-template-columns:minmax(95px,auto) 1fr; }
+}
+.intro-replay-link::after { content:none; }

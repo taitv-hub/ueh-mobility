@@ -5,7 +5,7 @@ const root = process.env.MOBILITY_ORIGIN ?? 'http://127.0.0.1:4173';
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
   try {
     for (const w of [320,390,1280]) {
-      const ctx=await browser.newContext({viewport:{width:w,height:844},hasTouch:w<600,isMobile:w<600});
+      const ctx=await browser.newContext({viewport:{width:w,height:844},hasTouch:w<600,isMobile:w<600,reducedMotion:'reduce'});
       const page=await ctx.newPage();
       const errors=[];page.on('pageerror',e=>errors.push(e.message));
       await page.goto(root+'/?lang=vi');

@@ -1,14 +1,14 @@
-/* Stand-alone first-visit splash. Never changes any landing-page geometry. */
+/* Scoped story styles. No changes to the landing page or its wayfinding controls. */
 html:has(#mobility-intro[open]) { overflow:hidden }
 #mobility-intro {
   --edge:clamp(18px,4.2vw,76px);
   position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none;
   overflow:hidden; padding:0; margin:0; border:0;
-  color:#112b33; background:#f8fbfc;
+  color:#112b33; background:#fff;
   font:500 16px/1.3 var(--font-sans,system-ui,sans-serif);
 }
 #mobility-intro::backdrop { background:transparent }
-#mobility-intro :where(.ride-map,.ride-wash,.ride-end,.ride-lockup,.ride-paper) {
+#mobility-intro :where(.ride-opening,.ride-network,.ride-campus,.ride-map,.ride-wash,.ride-lockup,.ride-paper) {
   position:absolute; inset:0; width:100%; height:100%; pointer-events:none
 }
 #mobility-intro .ride-map { background:#ecefeb; isolation:isolate }
@@ -20,7 +20,7 @@ html:has(#mobility-intro[open]) { overflow:hidden }
 }
 #mobility-intro .ride-heading {
   position:absolute; left:calc(var(--edge)*1.38); top:50%; translate:0 -50%;
-  color:#102b32; font-size:clamp(30px,4vw,82px); font-weight:600; line-height:1.12;
+  color:#102b32; font-size:clamp(26px,3.8vw,76px); font-weight:600; line-height:1.12;
   letter-spacing:-.055em; white-space:nowrap;
 }
 #mobility-intro .ride-kicker {
@@ -39,21 +39,9 @@ html:has(#mobility-intro[open]) { overflow:hidden }
   paint-order:stroke; stroke:#ffffffda; stroke-width:3px; stroke-linejoin:round;
 }
 #mobility-intro .is-landmark { fill:#2d7159; stroke:#eaf7ea; font-weight:600 }
-#mobility-intro .ride-end { background:white; clip-path:circle(0px) }
-#mobility-intro .ride-lockup {
-  display:flex; justify-content:center; align-items:center; flex-direction:column;
-  opacity:0; gap:clamp(10px,1.8vh,22px);
-}
-#mobility-intro .ride-lockup img {
-  width:min(48vw,31vh,310px); height:auto; display:block; object-fit:contain;
-}
-#mobility-intro .ride-lockup span {
-  color:#102f36; font-size:clamp(25px,3.4vw,50px);
-  font-weight:500; line-height:1.1; letter-spacing:-.045em;
-}
 #mobility-intro .ride-header {
   position:absolute; top:max(15px,env(safe-area-inset-top)); left:var(--edge); right:var(--edge);
-  display:flex; align-items:center; justify-content:space-between;
+  display:flex; align-items:center; justify-content:flex-end;
 }
 #mobility-intro .ride-demo {
   font-size:clamp(11px,1vw,14px); color:#486067; font-weight:600;
@@ -84,6 +72,96 @@ html:has(#mobility-intro[open]) { overflow:hidden }
   #mobility-intro .ride-header { top:6px }
   #mobility-intro .ride-credit { bottom:6px; font-size:10px }
 }
-@media (prefers-reduced-motion:reduce) {
-  #mobility-intro { display:none!important }
+#mobility-intro :is(.ride-opening,.ride-network,.ride-campus,.ride-map,.ride-lockup) { opacity:0 }
+#mobility-intro :is(.ride-opening,.ride-lockup) {
+  display:flex; justify-content:center; align-items:center; flex-direction:column; text-align:center;
 }
+#mobility-intro .ride-opening {
+  background:radial-gradient(ellipse at center,#f4faf8 0,#fff 70%);
+}
+#mobility-intro :is(.ride-opening,.ride-lockup) h1 {
+  margin:0; font:600 clamp(34px,min(13.2vw,15vh),112px)/1.2 var(--font-sans,system-ui,sans-serif);
+  white-space:nowrap; color:#004c55; letter-spacing:-.065em;
+}
+#mobility-intro :is(.ride-opening,.ride-lockup) p {
+  margin:clamp(8px,1.5vh,20px) 0 0; color:#415b61;
+  font:500 clamp(15px,min(4.6vw,4.3vh),28px)/1.35 var(--font-sans,system-ui,sans-serif);
+  letter-spacing:-.03em;
+}
+#mobility-intro .ride-monogram { width:clamp(65px,min(22vw,19vh),135px); margin-bottom:clamp(12px,2.7vh,38px) }
+#mobility-intro .ride-lockup img {
+  width:min(26vw,19vh,176px); height:auto; margin-top:clamp(18px,5vh,60px); object-fit:contain
+}
+#mobility-intro .ride-campus {
+  background:radial-gradient(ellipse at 70% 70%,#e7f2ec,#fafcfb 67%,#fff);
+}
+#mobility-intro .ride-section {
+  position:absolute; width:51%; right:4%; top:12%; height:76%;
+  filter:drop-shadow(0 14px 12px #153d4417);
+}
+#mobility-intro .ride-detail {
+  margin-top:1em; color:#415b61; font-weight:500; line-height:1.45;
+  font-size:clamp(14px,1.6vw,28px); letter-spacing:-.03em; white-space:normal; max-width:32vw;
+}
+#mobility-intro .ride-choices {
+  margin-top:1.4em; display:flex; align-items:center; gap:1.1em;
+  font-size:clamp(13px,1.35vw,26px); letter-spacing:-.035em;
+}
+#mobility-intro .ride-choices span { color:#005e69; display:flex; align-items:center; gap:.5em }
+#mobility-intro .ride-choices span:first-child { color:#ba4819 }
+#mobility-intro .ride-choices svg {
+  width:2.1em; fill:none; stroke:currentColor; stroke-width:2.5;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+#mobility-intro .ride-choices em { font-style:normal; font-size:.92em; font-weight:500; color:#50686e }
+#mobility-intro .ride-network {
+  display:flex; flex-direction:row-reverse; justify-content:space-between;
+  align-items:center; padding:6% 5%; background:#f8fbfa;
+}
+#mobility-intro .ride-atlas {
+  width:51%; transform-origin:65% 42%; flex-shrink:0;
+}
+#mobility-intro .ride-atlas svg { width:100%; max-height:74vh; display:block }
+#mobility-intro .ride-directory { margin-left:1%; position:relative; white-space:nowrap }
+#mobility-intro .ride-directory p {
+  color:#38535a; font-size:clamp(13px,1.55vw,27px); margin:.8em 0 0; line-height:1.45; letter-spacing:-.025em;
+}
+#mobility-intro .ride-directory .ride-hcm {
+  margin:0; font-size:clamp(25px,3.35vw,65px); line-height:1.25; letter-spacing:-.055em;
+  color:#005e69; font-weight:600;
+}
+#mobility-intro .ride-directory .ride-pilot { color:#b4481e; margin-top:1.4em; font-weight:600 }
+@media (max-aspect-ratio:21/20) {
+  #mobility-intro .ride-section { width:94%; right:3%; top:11%; height:59% }
+  #mobility-intro .ride-detail { max-width:86vw; font-size:clamp(14px,min(4.45vw,2.5vh),24px) }
+  #mobility-intro .ride-choices { gap:.8em; font-size:clamp(12px,min(3.75vw,2.6vh),21px) }
+  #mobility-intro .ride-network {
+    flex-direction:column; padding:0; gap:3vh; justify-content:center;
+  }
+  #mobility-intro .ride-atlas { width:min(94%,56vh) }
+  #mobility-intro .ride-atlas svg { max-height:45vh }
+  #mobility-intro .ride-directory { margin:0; align-self:stretch; padding-left:7vw }
+  #mobility-intro .ride-directory p { font-size:clamp(12px,min(3.6vw,2.05vh),22px); margin-top:.5em }
+  #mobility-intro .ride-directory .ride-pilot { margin-top:.75em }
+  #mobility-intro .ride-directory .ride-hcm { font-size:min(7.7vw,4.45vh) }
+}
+@media (max-height:550px) {
+  #mobility-intro .ride-directory p { font-size:12px; margin-top:.35em }
+  #mobility-intro .ride-directory .ride-pilot { margin-top:.55em }
+  #mobility-intro .ride-directory .ride-kicker { margin-bottom:.45em }
+  #mobility-intro .ride-detail { margin-top:.55em }
+  #mobility-intro .ride-choices { margin-top:.7em; gap:.5em; font-size:12px }
+}
+
+#mobility-intro .ride-directory .ride-other {
+  margin-top:.8em; padding-top:.7em; border-top:1px solid #c6dcda; width:fit-content;
+}
+@media (max-height:660px) and (max-aspect-ratio:21/20) {
+  #mobility-intro .ride-network { gap:1.8vh; padding-top:4vh }
+  #mobility-intro .ride-atlas svg { max-height:37vh }
+}
+#mobility-intro .ride-directory i {
+  display:inline-block; width:.53em; height:.53em; border-radius:100%; margin-right:.52em;
+  background:#68898e; vertical-align:.08em;
+}
+#mobility-intro :is(.ride-other,.ride-other + p) i { background:#005e69 }

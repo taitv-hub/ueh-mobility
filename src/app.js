@@ -1,5 +1,5 @@
 import { showSeatChoice } from './seat-cabin.js';
-import { renderTripView, eta } from './trip-view.js?v=20261214d';
+import { renderTripView, eta } from './trip-view.js?v=campuslink01';
 import { mountJourneyHelp } from './help-tour.js';
 import { roomById, vehicles, parking } from './data.js';
 import { startScanner, stopScanner } from './qr.js';
