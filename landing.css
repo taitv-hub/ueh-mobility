@@ -594,3 +594,174 @@ nav a:hover {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Let the headline break by meaning, never between the two campus names. */
+.hero-copy,.hero h1,.photo-panel,nav { min-width:0 }
+.hero h1 { text-wrap:balance }
+.hero h1 .pair { white-space:nowrap }
+.hero h1 em { display:block; margin-top:8px; font-size:.76em }
+.hero-actions .plain-link { font-size:14px }
+.hero-actions .journey-help { padding-right:68px }
+@media(max-width:840px) {
+  .project-pill { display:none }
+  .nav-inner nav { gap:5px }
+  .nav-inner nav .help-toggle { white-space:nowrap; font-size:13px; padding:8px 4px }
+  .hero { grid-template-columns:minmax(0,1fr) }
+}
+@media(max-width:480px) {
+  .wordmark { font-size:16px }
+  .nav-inner nav { gap:4px }
+  nav .language-switch button { min-width:31px; min-height:34px; padding:5px }
+  .hero { padding-block:26px 32px; gap:24px }
+  .hero h1 { margin-block:12px; font-size:clamp(28px,8vw,37px) }
+  .hero-actions { margin-top:20px; gap:16px }
+  .hero-actions .button { width:auto }
+  .hero-actions .plain-link { font-size:13px }
+  .quick-stops { margin-top:18px }
+}
+@media(max-width:340px) {
+  .nav .wordmark { font-size:14px }
+}
+
+/* Quiet editorial rhythm: keep navigation, the campus image and one clear action. */
+:root {
+  --ink: #152828;
+  --mute: #4f6462;
+  --line: #e0e7e4;
+  --surface-alt: #f6f8f5;
+  --ueh-blue: #07565c;
+  --ueh-blue-dark: #064448;
+  --ueh-blue-soft: #ecf4f0;
+  --ueh-orange-dark: #9a431d;
+}
+.nav {
+  background: #fff;
+  backdrop-filter: none;
+}
+.nav-inner { min-height: 61px; }
+.project-pill {
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  padding: 0;
+  font-size: 11px;
+}
+.brand-cluster .project-pill::before {
+  display: inline-block;
+  content: '·';
+  padding-right: 8px;
+}
+.hero-band { background: var(--surface-alt); }
+.hero {
+  grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr);
+  gap: clamp(32px,4.4vw,66px);
+  padding-block: clamp(45px,5.5vw,76px);
+}
+.hero h1 {
+  margin-block: 11px 16px;
+  font-size: clamp(34px,3.65vw,46px);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.hero h1 em {
+  margin-top: 7px;
+  font-size: .72em;
+  letter-spacing: -.038em;
+}
+.lead { max-width: 44ch; font-size: clamp(14px,1.23vw,16px); }
+.tag { font-size: 10.5px; letter-spacing: .11em; }
+.tag span { width: 5px; height: 5px; }
+.hero-actions { margin-top: 22px; gap: clamp(10px,1.7vw,23px); }
+.hero-actions .button { border-radius: 11px; padding-inline: 24px; }
+.hero-actions .plain-link { color: var(--mute); }
+.hero-actions .plain-link:hover { color: var(--ueh-blue); }
+.quick-stops { padding-top: 13px; margin-top: 21px; gap: 11px; }
+.quick-stops div { gap: 2px; }
+.quick-stops strong { font-size: 13px; }
+.quick-stops span { font-size: 12.5px; }
+.photo-panel {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.campus-photo {
+  aspect-ratio: 1.24;
+  object-position: 50% 49%;
+  border-radius: 16px;
+}
+.photo-caption {
+  padding: 10px 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  font-size: 12px;
+}
+.photo-caption strong { font-weight: 500; }
+.start,.guide { padding-block: clamp(36px,5vw,66px); }
+.section-lead { margin-bottom: 22px; }
+.section-lead h2 { margin-top: 7px; text-wrap: balance; }
+.section-lead > p:not(.tag) { font-size: 15px; }
+.ride-grid,.steps { gap: clamp(14px,3vw,35px); }
+.ride,.steps li {
+  gap: 8px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 17px 0 0;
+  background: transparent;
+}
+.ride-icon,.step-icon {
+  background: transparent;
+  width: 26px;
+  height: 26px;
+}
+.ride.ebike .ride-icon,
+.steps li:nth-child(2) .step-number {
+  background: transparent;
+  color: var(--ueh-blue);
+}
+.ride-chip,.step-number {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  font-size: 11.5px;
+}
+.ride h3,.steps h3 { text-wrap: balance; }
+.ride p,.steps p { line-height: 1.65; }
+.footer-wrap { background: var(--surface-alt); }
+@media(max-width:1020px) {
+  .hero { gap: 30px; }
+  .hero h1 { font-size: clamp(32px,4.1vw,42px); }
+}
+@media(max-width:840px) {
+  .nav-inner { min-height: 55px; }
+  .hero {
+    grid-template-columns: minmax(0,1fr);
+    padding-block: 25px 28px;
+    gap: 0;
+  }
+  /* Photo is visual context; station logistics can follow it on small screens. */
+  .hero-copy { display: contents; }
+  .hero-copy > .tag { grid-row: 1; }
+  .hero-copy > h1 { grid-row: 2; }
+  .hero-copy > .lead { grid-row: 3; }
+  .hero-copy > .hero-actions { grid-row: 4; }
+  .photo-panel { grid-row: 5; margin-top: 19px; }
+  .hero-copy > .quick-stops { grid-row: 6; }
+  .campus-photo { aspect-ratio: 1.65; object-position: 50% 44%; border-radius: 12px; }
+  .hero h1 { margin-block: 10px 11px; font-size: clamp(27px,7.9vw,43px); }
+  .hero h1 em { margin-top: 5px; }
+  .hero-actions { margin-top: 16px; }
+  .hero-actions .plain-link { padding-inline: 1px; }
+  .quick-stops { margin-top: 14px; }
+}
+@media(max-width:480px) {
+  .hero-actions .button { padding-inline: 18px; }
+  .hero-actions .plain-link { font-size: 12px; }
+  .lead { line-height: 1.55; }
+  .photo-caption { font-size: 11.5px; }
+}

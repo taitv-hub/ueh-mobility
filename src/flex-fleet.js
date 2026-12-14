@@ -226,17 +226,17 @@ export function getFlexFleetSnapshot({
     const freeSeats = Math.max(0, capacity - occupied);
 
     // 3. ETA tới trạm đón của người dùng
-    const pickupTargetPhase = originCampus === 'E' ? 0 : 120;
+    const pickupTargetPhase = originCampus === 'E' ? 0 : originCampus === 'V' ? 179 : 120;
     const dwellEndPhase = pickupTargetPhase + 22;
     let waitSec = 0;
-    if (t >= pickupTargetPhase && t <= dwellEndPhase) {
+    if (t >= pickupTargetPhase && t < dwellEndPhase) {
       waitSec = 0;
     } else if (t < pickupTargetPhase) {
       waitSec = pickupTargetPhase - t;
     } else {
       waitSec = LOOP_CYCLE_SEC - t + pickupTargetPhase;
     }
-    const etaMin = waitSec === 0 ? 0 : Math.max(1, Math.round(waitSec / 16));
+    const etaMin = waitSec === 0 ? 0 : Math.max(1, Math.ceil(waitSec / 60));
     const pickupStationShort = stations[originCampus]?.name || `Trạm ${originCampus}`;
 
     return {
@@ -252,6 +252,8 @@ export function getFlexFleetSnapshot({
       progress,
       lonLat,
       bearingDeg,
+      // Use the same simulated clock as the pickup ETA and the hold countdown.
+      pickupClosesAt: Math.round(nowMs + 1000 * (dwellEndPhase - t + (t >= dwellEndPhase ? LOOP_CYCLE_SEC : 0))),
       etaMin,
       etaText: etaMin === 0 ? `Đang đón tại ${pickupStationShort}` : `~${etaMin} phút tới ${pickupStationShort}`,
       capacity,

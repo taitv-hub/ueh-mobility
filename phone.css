@@ -1019,3 +1019,23 @@ ol {
     transition-duration: 0.01ms !important;
   }
 }
+
+iframe#phone-app { display:block; border:0; width:100%; background:white }
+@media(max-width:680px) {
+  .site-header,.status-bar,.home-bar,.phone-caption { display:none }
+  .stage,.showcase,.device,.glass {
+    display:block; width:100%; max-width:none; height:100dvh; min-height:0; max-height:none;
+    margin:0; padding:0; border:0; border-radius:0; box-shadow:none
+  }
+  iframe#phone-app { height:100% }
+}
+
+/* Maintain the real phone demo as the visual anchor. */
+.site-header { background: #fff; backdrop-filter: none; }
+.site-sim-badge { border: 0; background: transparent; padding: 0; }
+.stage { gap: clamp(24px,5vw,72px); }
+.intro h1 { font-size: clamp(30px,3.05vw,43px); line-height: 1.12; letter-spacing: -.045em; text-wrap: balance; }
+.explain li { border: 0; border-top: 1px solid #dde7e1; border-radius: 0; background: transparent; }
+.explain li[aria-current='step'] { border: 0; border-top: 1px solid #b3c9be; background: #eff4ef; }
+.explain-icon { border-radius: 7px; }
+.device { box-shadow: 0 12px 32px #17382f25; }

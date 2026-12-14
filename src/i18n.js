@@ -9,6 +9,7 @@ const glossary = new Map(Object.entries(terms).map(([vi, en]) => [vi.toLowerCase
 const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const pattern = new RegExp([...glossary.keys()].sort((a,b)=>b.length-a.length).map(escape).join('|'), 'giu');
 const sentenceRules = [
+  [/^Bấm Tìm chuyến để bắt đầu chọn phương tiện\.$/,()=> 'Select Find trips to choose how to travel.'],
   [/^Bước kế: Ra (.+) và xác nhận vé lên xe$/,(_,stop)=>`Next: walk to ${translate(stop)} and confirm boarding`],
   [/^Bước kế: Lên xe tại (.+) đi (.+)$/,(_,address,stop)=>`Next: board at ${address} for ${translate(stop)}`],
   [/^Bước kế: Mở khóa (.+) tại (.+)$/,(_,bike,bay)=>`Next: unlock ${bike} at ${bay}`],
@@ -153,7 +154,7 @@ if (typeof document !== 'undefined') {
     const link = event.target.closest('a[href]');
     if (!link || link.getAttribute('href').startsWith('#')) return;
     const url = new URL(link.href,location.href);
-    if (url.origin === location.origin && (url.pathname.endsWith('/') || /\/(index|trip|phone)\.html$/.test(url.pathname))) {
+    if (url.origin === location.origin && (url.pathname.endsWith('/') || /\/(index|start|trip|phone)\.html$/.test(url.pathname))) {
       url.searchParams.set('lang',language);
       link.href = url.href;
     }

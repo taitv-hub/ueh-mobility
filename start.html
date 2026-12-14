@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#005e69">
+ <title>Bắt đầu chuyến | UEH Mobility</title>
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+ <link rel="stylesheet" href="./start.css?v=20261214c">
+ <link rel="stylesheet" href="./language.css?v=20261214c">
+ <script type="module" src="./src/i18n.js?v=20261214c"></script>
+ <script type="module" src="./src/start.js?v=20261214c"></script>
+</head>
+<body>
+ <header class="on-nav"><div class="on-width"><a class="on-logo" href="./" data-no-translate>UEH Mobility</a><div class="trip-nav-links"><button id="wizard-help" type="button" data-no-translate data-text="help" aria-controls="wizard-tip" aria-expanded="false">Hướng dẫn</button></div></div></header>
+ <main class="on-width on-main" data-no-translate>
+  <a id="resume-journey" class="on-resume" hidden><span><b data-text="resume">Tiếp tục chuyến đang đi</b><small id="resume-route"></small></span><span aria-hidden="true">›</span></a>
+  <aside id="wizard-tip" class="on-tip" hidden aria-live="polite"><span id="wizard-tip-copy"></span><button type="button" id="close-tip" data-text="closeTip">Đóng</button></aside>
+  <section id="intro" aria-labelledby="intro-title">
+   <div class="on-hero">
+    <div class="on-brandline"><span></span><b data-text="demoArea">Bản mô phỏng · Cơ sở A và E</b></div>
+    <h1 id="intro-title" tabindex="-1" data-text="introTitle">Đi giữa hai cơ sở</h1>
+    <p data-text="introCopy">Chọn xe phù hợp, tìm chuyến và xem đường tới đúng phòng học.</p>
+    <div class="on-mini-route" aria-hidden="true"><span>A</span><i></i><svg viewBox="0 0 24 24"><path d="m8 10 4-4 4 4M12 6v11" /></svg><i></i><span>E</span></div>
+   </div>
+   <div class="on-stage">
+    <p class="on-step" data-text="step1">Bước 1 / 2</p>
+    <h2 data-text="modeTitle">Bạn muốn đi bằng gì?</h2>
+    <div class="on-modes">
+     <button type="button" class="on-mode on-flex" data-mode="flex">
+      <span class="on-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 17V7c0-2 1.5-3 3-3h8c1.5 0 3 1 3 3v10M5 12h14M8 4v8m8-8v8M5 17h14M7 17v3m10-3v3"/><path d="M8 15h.01m8 0h.01"/></svg></span>
+      <span><strong data-text="flex">Xe buýt UEH FLEX</strong><small data-text="flexCopy">Xem giờ đón, chọn ghế và quét vé.</small></span><span class="on-chevron" aria-hidden="true">›</span>
+     </button>
+     <button type="button" class="on-mode on-bike" data-mode="ebike">
+      <span class="on-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="17" r="3.4"/><circle cx="19" cy="17" r="3.4"/><path d="m5 17 4.1-6H15l-3.3 6H5m7-4-3.2-6H7m12 10-4.4-10H12"/></svg></span>
+      <span><strong data-text="ebike">Xe đạp điện</strong><small data-text="bikeCopy">Nhận xe tại bãi và tự đi tới cơ sở kia.</small></span><span class="on-chevron" aria-hidden="true">›</span>
+     </button>
+    </div>
+   </div>
+  </section>
+  <section id="route-setup" aria-labelledby="route-title" hidden>
+   <button type="button" class="on-back" id="change-mode"><span aria-hidden="true">‹</span><span data-text="changeMode">Đổi phương tiện</span></button>
+   <div class="on-route-head"><p class="on-step" data-text="step2">Bước 2 / 2</p><span id="mode-badge"></span></div>
+   <h1 id="route-title" tabindex="-1" data-text="routeTitle">Chọn hành trình</h1>
+   <p class="on-route-copy" data-text="routeCopy">Chọn điểm đi và phòng đến ở cơ sở còn lại.</p>
+   <form id="route-form" class="on-form">
+    <div class="on-field"><span class="on-dot" aria-hidden="true"></span><label for="start-origin"><b data-text="origin">Điểm đi</b><select id="start-origin" name="from" required></select></label></div>
+    <div class="on-field"><span class="on-dot on-dot-end" aria-hidden="true"></span><label for="start-dest"><b data-text="destination">Phòng đến</b><select id="start-dest" name="to" required></select></label></div>
+    <p id="route-hint" class="on-hint" aria-live="polite"></p>
+    <button type="submit" class="on-submit" data-text="viewTrips" disabled>Xem chuyến</button>
+   </form>
+  </section>
+  <p class="on-foot" data-text="disclaimer">Dữ liệu minh họa. Không đặt hoặc mở khóa xe thật.</p>
+ </main>
+</body>
+</html>

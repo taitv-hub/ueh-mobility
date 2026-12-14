@@ -15,3 +15,5 @@
   - Dữ liệu đường phố, công viên, mặt nước và hình học tuyến © **OpenStreetMap contributors**, giấy phép **ODbL 1.0** (https://www.openstreetmap.org/copyright).
 - **Thư viện mã nguồn mở**:
   - Leaflet, Three.js (r128), jsQR, qrcode-generator — giấy phép lưu tại thư mục `vendor/`.
+
+- Logo UEH University trong đoạn mở đầu: [UEH](https://www.ueh.edu.vn/images/ueh-logo.jpg) · [Hệ thống nhận diện UEH](https://www.ueh.edu.vn/he-thong-nhan-dien-ueh/), ảnh gốc lưu cục bộ cho bản mô phỏng độc lập.

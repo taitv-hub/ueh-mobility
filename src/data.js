@@ -38,7 +38,7 @@ export const stations = {
     address: 'Đối diện 138B Nguyễn Đình Chiểu (cách cổng 59C Cơ sở A ~45 m)',
     campusAddress: '59C Nguyễn Đình Chiểu',
     lonLat: [106.694652, 10.783272],
-    verified: true,
+    addressVerified: true, pinVerified: false,
   },
   V: {
     id: 'V',
@@ -47,7 +47,7 @@ export const stations = {
     address: '115 Trần Quốc Thảo',
     campusAddress: 'Cơ sở V · Trần Quốc Thảo / Võ Thị Sáu',
     lonLat: [106.68233, 10.78539],
-    verified: true,
+    addressVerified: true, pinVerified: false,
   },
   E: {
     id: 'E',
@@ -56,7 +56,7 @@ export const stations = {
     address: '06 Phan Kế Bính (khác cổng trường 54 Nguyễn Văn Thủ, đi bộ ~110 m)',
     campusAddress: '54 Nguyễn Văn Thủ',
     lonLat: [106.699668, 10.789595],
-    verified: true,
+    addressVerified: true, pinVerified: false,
   },
 };
 
@@ -313,6 +313,12 @@ export const vehicles = [
     rangeKm: 21,
   },
 ];
+
+// Two additional demo choices and one bike charging at each bay.
+for (const [id, campus, battery, rangeKm] of [['EB-03','E',67,18],['EB-04','A',68,19],['EB-05','E',12,3],['EB-06','A',8,1]]) {
+  vehicles.push({id,campus,battery,rangeKm,kind:'ebike',code:'UEH-'+id,label:'Xe đạp điện '+id,
+    bayId:parking[campus].id,location:parking[campus].name});
+}
 
 export const FLEX_SEAT_CAPACITY = 12;
 

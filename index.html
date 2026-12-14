@@ -4,15 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#005e69">
-  <meta name="description" content="Đi học giữa Cơ sở A và Cơ sở E của UEH: xem xe buýt điện FLEX, chọn xe đạp điện và tìm đường tới tận cửa phòng học.">
+  <meta name="description" content="Đi học giữa Cơ sở A và Cơ sở E của UEH: xem xe buýt FLEX, chọn xe đạp điện và tìm đường tới tận cửa phòng học.">
   <title>UEH Mobility | Đi học giữa Cơ sở A và E</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="./landing.css?v=ueh4">
-  <link rel="stylesheet" href="./language.css">
+  <link rel="stylesheet" href="./landing.css?v=20261214c">
+  <link rel="stylesheet" href="./language.css?v=20261214c">
   <link rel="stylesheet" href="./uiux.css?v=ueh4">
-  <script type="module" src="./src/i18n.js"></script>
+  <link rel="stylesheet" href="./intro.css?v=20261214c">
+  <script type="module" src="./src/i18n.js?v=20261214c"></script>
+  <script type="module" src="./src/intro.js?v=20261214c"></script>
 </head>
 <body>
   <a class="skip" href="#noi-dung">Đến nội dung chính</a>
@@ -38,11 +40,11 @@
       <div class="container hero">
         <section class="hero-copy" aria-labelledby="hero-title">
           <p class="tag"><span></span> CƠ SỞ E ↔ CƠ SỞ A</p>
-          <h1 id="hero-title">Đi học giữa cơ sở A và E.<br><em>Xem xe, chọn chuyến, tìm phòng.</em></h1>
-          <p class="lead">Chọn phòng xuất phát và phòng học cần đến một lần. Theo dõi 2 xe buýt điện FLEX luân chuyển hoặc nhận xe đạp điện tại cổng trường, rồi xem sơ đồ tầng và mô hình 3D vào đúng cửa phòng.</p>
+          <h1 id="hero-title">Từ phòng đến phòng.<em>Giữa <span class="pair">Campus A ↔ E</span></em></h1>
+          <p class="lead">Chọn phòng đi và phòng đến. Giữ ghế trên FLEX hoặc nhận xe đạp điện, rồi theo sơ đồ tới cửa phòng.</p>
           <div class="hero-actions">
             <aside class="journey-help" data-help-bubble hidden role="status"><p data-help-text></p><button type="button" data-help-close>Đóng</button></aside>
-            <a class="button solid" href="./trip.html">Tìm chuyến</a>
+            <a class="button solid" href="./start.html">Tìm chuyến</a>
             <a class="plain-link" href="./phone.html">Khung điện thoại</a>
           </div>
           <div class="quick-stops" aria-label="Địa chỉ hai cơ sở và điểm đón">
@@ -68,7 +70,6 @@
           >
           <figcaption class="photo-caption">
             <strong>Cơ sở A · 59C Nguyễn Đình Chiểu, P. Xuân Hòa</strong>
-            <span>Ảnh thực tế mặt tiền &amp; cổng chính (nguồn tư liệu đối chiếu dự án)</span>
           </figcaption>
         </figure>
       </div>
@@ -86,10 +87,10 @@
             <span class="ride-icon" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v3m8-3v3M8 15h.01m8 0h.01M9 6h6"/></svg>
             </span>
-            <span class="ride-chip">2 xe luân chuyển · 12 chỗ/xe</span>
+            <span class="ride-chip">Mô phỏng · 2 xe, 12 chỗ/xe</span>
           </div>
-          <h3>Xe buýt điện UEH FLEX</h3>
-          <p>Theo dõi vị trí mô phỏng, chiều chạy, trạm kế tiếp, thời gian dự kiến (ETA) và số chỗ còn của FLEX-01, FLEX-02 giữa 06 Phan Kế Bính và đối diện 138B Nguyễn Đình Chiểu (có tùy chọn ghé 115 Trần Quốc Thảo).</p>
+          <h3>Xe buýt UEH FLEX</h3>
+          <p>So sánh thời gian đón và số ghế trống theo chiều đi. Chọn ghế rồi quét vé mẫu trên đúng xe.</p>
         </article>
 
         <article class="ride ebike">
@@ -100,7 +101,7 @@
             <span class="ride-chip accent">Bãi E-P1 ↔ Bãi A-P1</span>
           </div>
           <h3>Xe đạp điện</h3>
-          <p>Quét mã QR hoặc nhập mã xe EB-01 tại cổng 54 Nguyễn Văn Thủ, đạp theo lộ trình phố tới đúng bãi A-P1 tại cổng 17 Phạm Ngọc Thạch (hoặc chiều ngược lại) rồi đi bộ vào sảnh và lên phòng học.</p>
+          <p>Xem pin và chỗ trả trước khi đi. Quét mã xe hoặc nhập tay, sau đó xác nhận trả đúng bãi để tiếp tục vào phòng.</p>
         </article>
       </div>
     </section>

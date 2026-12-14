@@ -6,34 +6,27 @@ import {
   planCampusRoute,
 } from './campus-nav.js';
 
-export function streetMap({ mode = 'flex', stops = [] } = {}) {
+export function streetMap({ mode = 'flex', stops = [], riding = false } = {}) {
   const flex = mode === 'flex';
   const [first, last] = stops;
   const campusGate = (point) => flex && point?.id === 'E'
     ? `<span class="trip-stop-gate"><span>Cổng Cơ sở E:</span> ${point.campusAddress}</span>`
-    : '';
+    : flex && point?.id==='A' ? '<span class="trip-stop-gate"><span>Cổng Cơ sở A:</span> 59C Nguyễn Đình Chiểu</span>':'';
   const pointLabel = (point) => `<b>${point?.name || ''}</b><span class="trip-stop-address">${point?.shortAddress || ''}</span>${campusGate(point)}`;
   return `
     <div class="trip-map-frame">
-      <div id="osm-map" class="osm-map" aria-label="Bản đồ đường phố và lộ trình mô phỏng"></div>
-      <button type="button" class="map-tool-btn trip-map-fit" data-map-cmd="fit">Khớp tuyến</button>
+      <div id="osm-map" class="osm-map" aria-label="Bản đồ đường phố và lộ trình mô phỏng"><span class="fallback-map">${first?.id} ⟶ ${last?.id}</span></div>
+      <div class="map-buttons">
+        <button type="button" data-map-cmd="fit" title="Khớp tuyến"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg><span>Khớp tuyến</span></button>
+        ${flex||riding?'<button type="button" data-map-cmd="follow" aria-pressed="false" title="Theo xe"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 11 16-7-7 16-2-7z"/></svg><span>Theo xe</span></button>':''}
+      </div>
+      <span id="osm-status"></span>
     </div>
     <div class="trip-map-stops">
       <div><span class="trip-stop-dot is-start" aria-hidden="true"></span><div><small>${flex ? 'ĐÓN' : 'NHẬN XE'}</small>${pointLabel(first)}</div></div>
       <div><span class="trip-stop-dot is-end" aria-hidden="true"></span><div><small>${flex ? 'XUỐNG' : 'TRẢ XE'}</small>${pointLabel(last)}</div></div>
     </div>
-    ${flex ? `<div class="map-toolbar" role="toolbar" aria-label="Điều khiển bản đồ ngoài trời">
-      <button type="button" class="map-tool-btn" data-map-cmd="follow-1">Theo FLEX-01</button>
-      <button type="button" class="map-tool-btn" data-map-cmd="follow-2">Theo FLEX-02</button>
-    </div>` : ''}
-    <div class="osm-status" id="osm-status">Bản đồ đường phố có lớp vector cục bộ</div>
-    <details class="trip-map-more">
-      <summary>Hướng dẫn</summary>
-      <ol class="road-steps" id="road-steps"></ol>
-      <div class="map-foot-row">
-        <a id="gmaps-ext-link" class="gmaps-link" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Mở Google Maps ↗</a>
-      </div>
-    </details>`;
+    `;
 }
 
 function renderCampusESvg(room, nav, viewFloor, threeD) {
@@ -88,7 +81,7 @@ function renderCampusESvg(room, nav, viewFloor, threeD) {
          <circle cx="${tx(path[path.length - 1][0])}" cy="${tz(path[path.length - 1][1])}" r="6.5" fill="#f26f33" stroke="#ffffff" stroke-width="2"/>`
       : '';
 
-  return `<svg viewBox="0 0 650 315" role="img" aria-label="Sơ đồ Cơ sở E tầng ${floor} từ ${nav.coreLabel} tới ${room.door}">
+  return `<svg viewBox="${floor===0?'0 0 650 315':'15 12 468 273'}" role="img" aria-label="Sơ đồ Cơ sở E tầng ${floor} từ ${nav.coreLabel} tới ${room.door}">
     <defs>
       <marker id="nav-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
         <path d="M 0 1 L 9 5 L 0 9 z" fill="#005e69"/>
@@ -211,5 +204,5 @@ export function indoorMap(room, access = 'Thang máy', threeD = false, opts = {}
   const floorTitle = floor === 0 ? 'TẦNG TRỆT' : `TẦNG ${floor}`;
   return `<div class="map-label">SƠ ĐỒ ${room.campus === 'A' ? 'CƠ SỞ A' : 'CƠ SỞ E'} · ${floorTitle} · ${nav.coreLabel.toUpperCase()} ${threeD ? '· PHỐI CẢNH' : ''}</div>
     <div class="indoor-svg-frame">${svg}</div>
-    <p class="map-note">Đích: <b>${room.door}</b> (${room.purpose || room.provenance}) · Lối lên: ${access} (${nav.coreLabel}).</p>`;
+`;
 }

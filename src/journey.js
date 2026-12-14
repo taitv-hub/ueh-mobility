@@ -87,5 +87,5 @@ export function scenePanel(label, button, { preview = '' } = {}) {
   const previewImg = inferred
     ? `<img class="scene-preview" src="./assets/previews/${inferred}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`
     : '';
-  return `<section class="playback" data-scene-preview="${inferred}"><div class="playback-head"><span class="playback-title">${label}</span></div><div class="canvas-stage">${previewImg}<span class="scene-loading" aria-hidden="true">Mô hình 3D</span><canvas aria-label="${label}"></canvas></div><div class="playback-controls"><output></output><input type="range" min="0" max="1000" value="0" data-seek aria-label="Tiến độ chạy thử"><button type="button" class="secondary" data-play>${button}</button></div></section>`;
+  return `<section class="playback" data-scene-preview="${inferred}"><div class="playback-head"><span class="playback-title">${label}</span></div><div class="canvas-stage">${previewImg}<span class="scene-loading" role="status">Đang tải mô hình 3D…</span><canvas aria-label="${label}"></canvas></div><div class="playback-controls"><output></output><input type="range" min="0" max="1000" value="0" data-seek aria-label="Tiến độ chạy thử"><button type="button" class="secondary" data-play>${button}</button></div></section>`;
 }

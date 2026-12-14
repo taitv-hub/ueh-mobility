@@ -83,3 +83,28 @@
     gap: 10px;
   }
 }
+
+/* One quiet two-option switch, consistent across the web and phone preview. */
+.language-switch {
+  border: none;
+  background: #eef3f0;
+  padding: 2px;
+  gap: 1px;
+  border-radius: 10px;
+}
+.language-switch button {
+  min-height: 36px;
+  min-width: 37px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  color: #405c5b;
+}
+.language-switch button[aria-pressed='true'] {
+  background: #fff;
+  color: #07565c;
+  box-shadow: 0 0 0 1px #dfe8e2;
+}
+.language-switch button:hover { color: #07565c; }
+@media(max-width:390px) {
+  .language-switch button { min-width: 31px; padding-inline: 5px; }
+}

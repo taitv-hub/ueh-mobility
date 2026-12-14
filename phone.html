@@ -3,25 +3,22 @@
 <meta name="theme-color" content="#005e69"><meta name="description" content="Giao diện di động UEH Mobility đi học giữa Cơ sở A và Cơ sở E.">
 <title>Giao diện di động | UEH Mobility</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="./vendor/leaflet.css">
-<link rel="stylesheet" href="./phone.css?v=ueh4">
-<script defer src="./vendor/leaflet.js"></script>
-<script defer src="./vendor/qrcode.js"></script>
-<script defer src="./vendor/three.min.js"></script>
-<script defer src="./vendor/OrbitControls.js"></script>
-<script defer src="./vendor/GLTFLoader.js"></script>
-<script type="module" src="./src/phone.js?v=ueh3"></script><link rel="stylesheet" href="./language.css"><script type="module" src="./src/i18n.js"></script></head>
+<link rel="stylesheet" href="./phone.css?v=20261214c">
+<link rel="stylesheet" href="./language.css?v=20261214c">
+<script type="module" src="./src/i18n.js?v=20261214c"></script>
+<script type="module" src="./src/phone-preview.js?v=20261214c"></script>
+</head>
 <body>
-<header class="site-header"><div class="page-width"><div class="site-brand-wrap"><a class="site-logo" href="./"><span data-no-translate>UEH Mobility</span></a><span class="site-sim-badge">Bản mô phỏng</span></div><div class="site-header-links"><a class="site-back" href="./trip.html">Bản đồ đầy đủ</a><a class="site-back" href="./">Trang chủ</a></div></div></header>
+<header class="site-header"><div class="page-width"><div class="site-brand-wrap"><a class="site-logo" href="./"><span data-no-translate>UEH Mobility</span></a><span class="site-sim-badge">Bản mô phỏng</span></div><div class="site-header-links"><a class="site-back" href="./start.html" data-phone-copy="open" data-no-translate>Mở app</a><a class="site-back" href="./">Trang chủ</a></div></div></header>
 <main class="stage page-width">
  <section class="intro" aria-labelledby="page-title">
-  <p class="eyebrow"><b></b> KHUNG ĐIỆN THOẠI CỐ ĐỊNH 375 × 740</p>
+  <p class="eyebrow"><b></b> KHUNG ĐIỆN THOẠI</p>
   <h1 id="page-title">Xem xe, chọn chuyến,<br><em>tìm đúng phòng học.</em></h1>
   <p class="intro-copy">Theo dõi 2 xe FLEX hoặc chọn xe đạp điện giữa Cơ sở A và E, giữ nguyên phòng đích, xem bản đồ phố cùng mô hình 3D vào tận cửa phòng.</p>
   <ol class="explain" aria-label="Các bước trên điện thoại">
-   <li data-explain="0"><span class="explain-icon">01</span><div><strong>Chọn phòng xuất phát &amp; phòng đến</strong><small>Ví dụ E302 → phòng học A.201</small></div></li>
-   <li data-explain="1"><span class="explain-icon">02</span><div><strong>Xem 2 xe FLEX hoặc Xe đạp điện</strong><small>ETA, chỗ trống, giữ 1 chỗ hoặc quét QR</small></div></li>
-   <li data-explain="2"><span class="explain-icon">03</span><div><strong>Di chuyển giữa hai cơ sở</strong><small>Xác nhận vé lên/xuống hoặc trả đúng bãi</small></div></li>
+   <li data-explain="0"><span class="explain-icon">01</span><div data-no-translate><strong data-phone-copy="one">Chọn phương tiện trước</strong><small data-phone-copy="oneNote">Xe buýt UEH FLEX hoặc xe đạp điện</small></div></li>
+   <li data-explain="1"><span class="explain-icon">02</span><div data-no-translate><strong data-phone-copy="two">Chọn điểm đi và phòng đến</strong><small data-phone-copy="twoNote">Ví dụ E302 → phòng học A.201</small></div></li>
+   <li data-explain="2"><span class="explain-icon">03</span><div data-no-translate><strong data-phone-copy="three">Xem chuyến và di chuyển</strong><small data-phone-copy="threeNote">Giữ ghế và quét vé, hoặc nhận và trả xe đúng bãi</small></div></li>
    <li data-explain="3"><span class="explain-icon">04</span><div><strong>Vào cổng, chọn thang, tới cửa phòng</strong><small>Chuyển đổi Mặt bằng 2D và Mô hình 3D</small></div></li>
   </ol>
   <p class="site-note">Dự án minh họa sinh viên · Vị trí xe và thời gian đến trạm là dữ liệu mô phỏng.</p>
@@ -30,10 +27,10 @@
   <div class="device">
    <div class="glass">
     <div class="status-bar" aria-hidden="true"><strong>9:41</strong><span class="notch"></span><span class="signals">5G · 92%</span></div>
-    <div id="phone-app"><p class="loading">Đang tải giao diện…</p><noscript>Cần bật JavaScript để thao tác ứng dụng.</noscript></div>
+    <iframe id="phone-app" title="UEH Mobility"></iframe>
     <div class="home-bar" aria-hidden="true"></div>
    </div>
   </div>
-  <p class="phone-caption"><span></span> Có nút Quay lại ở mọi bước · Khung máy cố định không nhảy kích thước</p>
+  <p class="phone-caption"><span></span> Dùng chung hành trình với bản đồ đầy đủ.</p>
  </section>
 </main></body></html>
