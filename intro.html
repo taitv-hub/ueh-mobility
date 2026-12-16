@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="./intro-replay.css?v=campuslink01">
 <link rel="stylesheet" href="./language.css?v=campuslink01">
 <script type="module" src="./src/i18n.js?v=campuslink01"></script>
-<script type="module" src="./src/intro-video.js?v=campuslink01"></script>
+<script type="module" src="./src/intro-video.js?v=20261216a"></script>
 </head>
 <body>
 <header class="site-header"><div class="page-width">
@@ -19,9 +19,10 @@
 <main class="intro-screen">
 <div class="screen-heading"><h1>Giới thiệu CampusLink</h1>
 <p>Đề xuất mở rộng trong hệ thống UEH. A ↔ E là tuyến thử trên web.</p></div>
-<video id="intro-video" controls playsinline preload="metadata" width="390" height="844" aria-label="Xem phim giới thiệu dự án"></video>
+<video id="intro-video" controls muted playsinline preload="metadata" width="390" height="844" aria-label="Xem phim giới thiệu dự án"></video>
 <noscript><a href="./assets/intro/intro-vi.mp4">Xem phim giới thiệu dự án</a></noscript>
-<p class="screen-hint">Video không tự phát. Bấm phát để xem.</p>
+<p class="screen-hint" hidden></p>
+<a class="launch" id="intro-skip" href="./">Bỏ qua intro</a>
 <a class="launch" href="./start.html">Mở bản thử A ↔ E</a>
 </main>
 </body>
