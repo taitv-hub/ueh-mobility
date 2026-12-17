@@ -6,7 +6,6 @@
 import {
   CAMPUS_A_ELEVATIONS,
   CAMPUS_E_RULES,
-  campusELocalToViewerNorm,
 } from './campus-nav.js';
 import { roomsForCampus } from './data.js';
 import { createModelToggle } from './model-toggle.js';
@@ -468,7 +467,10 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
     ${inspect ? '<p id="model-gesture-help" class="scene-gesture">Kéo để xoay. Chụm hai ngón để thu phóng; kéo hai ngón để dịch góc nhìn.</p>' : ''}`;
 
   const statusChip = viewBar.querySelector('[data-scene-status]');
-  const setStatus = txt => { if (statusChip) statusChip.textContent = txt; };
+  let lastStatus;
+  const setStatus = txt => {
+    if (statusChip && lastStatus !== txt) { statusChip.textContent = txt; lastStatus = txt; }
+  };
   const modelLoaded = txt => {
     setStatus(txt);
     modelReady = true;
@@ -563,8 +565,30 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
     const architectureGroup = new THREE.Group();
     const contextGroup = new THREE.Group();
     scene.add(architectureGroup,contextGroup);
+    let detailedModel = null;
+    let aMeshAvailable = false;
+    const routeSchematic = new THREE.Group();
+    for (const [x, y, z, w, h, d, color] of world.boxes) {
+      // Keep the surfaces and footprint blocks, not solid markers in door/core openings.
+      if (['#165f4a','#3d6e5d','#7b74bc','#73958c'].includes(color)) continue;
+      const mesh = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(w*3.2,h*3.2,d*3.2)),
+        trackMat(new THREE.MeshStandardMaterial({color, roughness:.9})));
+      mesh.position.set(x*3.2,y*3.2+h*1.6,z*3.2);
+      routeSchematic.add(mesh);
+    }
+    scene.add(routeSchematic);
 
     updateCutawayVisibility = (walkerY) => {
+      const showModel = camMode === 'overview' && (aMeshAvailable || detailedModel);
+      const detailed = Boolean(showModel && detailedModel);
+      architectureGroup.visible = Boolean(showModel && !detailed);
+      contextGroup.visible = Boolean(showModel && !detailed);
+      if (detailedModel) detailedModel.visible = detailed;
+      ground.visible = !detailed;
+      routeSchematic.visible = !showModel;
+      routeVisualHolder.visible = camMode !== 'overview';
+      actor.visible = routeVisualHolder.visible;
+      if (aMeshAvailable) setStatus(showModel ? 'Mô hình 3D Cơ sở A' : 'Sơ đồ dẫn đường 3D · Cơ sở A');
       const refFloor =
         camMode === 'overview' || !cutaway
           ? 99
@@ -575,6 +599,9 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
               : walkerY < 11.8
                 ? 2
                 : 3;
+      for (const mesh of routeSchematic.children) {
+        mesh.visible = !cutaway || camMode === 'overview' || mesh.position.y - mesh.geometry.parameters.height / 2 < (CAMPUS_A_ELEVATIONS[refFloor] ?? 99) + 0.4;
+      }
       for (const [fIdx, grp] of floorGroups.entries()) {
         grp.visible = fIdx <= refFloor;
       }
@@ -616,9 +643,10 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
             floorGroups.set(Number(bKey.split('-')[1]), holder);
           }
         }
+        aMeshAvailable = true;
         overviewBounds = buildingBounds;
         if (camMode === 'overview') syncActorAndHud(performance.now(), true);
-        modelLoaded('Mô hình 3D Cơ sở A · Lối đi màu cam');
+        modelLoaded(camMode === 'overview' ? 'Mô hình 3D Cơ sở A' : 'Sơ đồ dẫn đường 3D · Cơ sở A');
       })
       .catch(() => {
         if (!disposed) modelFailed('WebGL 3D Cơ sở A (lược đồ)');
@@ -660,17 +688,15 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
         },
         onVisibility: (model, visible) => {
           if (disposed) return;
-          model.visible = visible;
-          // The detailed masterplan contains the same campus; never draw both
-          // sets of coplanar façades, roof and street mesh at the same time.
-          architectureGroup.visible = !visible;
-          ground.visible = !visible;
-          contextGroup.visible = !visible;
-          if (inspect && visible) viewBar.querySelector('[data-cam="overview"]')?.click();
-          if (!visible && !compact) showExtraContext();
+          detailedModel = visible ? model : null;
+          model.visible = false;
+          if (visible) viewBar.querySelector('[data-cam="overview"]')?.click();
+          else {
+            syncActorAndHud(performance.now(), true);
+            if (!compact) showExtraContext();
+          }
           glbBtn.textContent = visible ? 'Ẩn bối cảnh 3D' : 'Hiện bối cảnh 3D';
           glbBtn.setAttribute('aria-pressed',String(visible));
-          setStatus(visible ? 'Bối cảnh 3D Cơ sở A' : 'Mô hình 3D Cơ sở A · Lối đi màu cam');
         },
         onLoading: loading => {
           if (disposed) return;
@@ -741,6 +767,13 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
       }
       fallbackBuilding.add(fg);
       semanticFloors.set(f, fg);
+    }
+    for (const z of [6.65, 7.75]) {
+      const gatepost = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(.27,2.5,.27)),
+        trackMat(new THREE.MeshStandardMaterial({color:0x005e69,roughness:.8})));
+      gatepost.position.copy(toEMeters([14.1,0,z]));
+      gatepost.position.y = 1.25;
+      fallbackBuilding.add(gatepost);
     }
     scene.add(fallbackBuilding);
 
@@ -815,19 +848,18 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
     rebuildRouteVisual();
 
     updateCutawayVisibility = (walkerY) => {
-      const curFloor =
-        camMode === 'overview' || !cutaway ? 99 : Math.max(0, Math.round((walkerY - 0.15) / FLOOR_STEP_M));
-      for (const [f, grp] of semanticFloors.entries()) {
-        grp.visible = !modelFloorRecords && f <= curFloor;
-      }
+      const overview = camMode === 'overview';
+      const showModel = Boolean(modelFloorRecords) && overview;
+      const curFloor = overview || !cutaway ? 99 : Math.max(0, Math.round((walkerY - 0.15) / FLOOR_STEP_M));
+      fallbackBuilding.visible = !showModel;
+      routeVisualHolder.visible = !overview;
+      actor.visible = !overview;
+      for (const [f, grp] of semanticFloors.entries()) grp.visible = !showModel && f <= curFloor;
       if (modelFloorRecords) {
-        for (const rec of modelFloorRecords.values()) {
-          rec.container.visible = rec.floor <= curFloor;
-        }
-        jointBacking.visible = curFloor === 99;
-        // Cut through walls just above waist height on the active floor.
-        // The other levels keep their authored silhouettes in overview.
-        clipPlane.constant = curFloor === 99 ? 500 : curFloor * FLOOR_STEP_M + 1.48;
+        for (const rec of modelFloorRecords.values()) rec.container.visible = showModel;
+        jointBacking.visible = showModel;
+        clipPlane.constant = 500;
+        setStatus(showModel ? 'Mô hình nhẹ Cơ sở E' : 'Sơ đồ dẫn đường 3D · Cơ sở E');
       }
     };
 
@@ -870,34 +902,14 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
           records.set(def.floor, { ...def, container });
         }
 
-        // Chuyển đổi từng waypoint từ hệ local Campus E -> normalized [0..100] -> DAE floor bounds (không trộn hệ!)
-        const mapLocalToDaeWorld = ([lx, lyHeight, lz]) => {
-          const fFloat = Math.max(0, lyHeight / 2.4);
-          const fNear = Math.min(7, Math.max(0, Math.round(fFloat)));
-          const rec = records.get(fNear) || records.get(0);
-          if (!rec || lx > 14.5) {
-            // Ngoài cổng Nguyễn Văn Thủ: nối mượt ra vỉa hè ngoài tòa
-            const gateInDae = mapLocalToDaeWorld([14.1, 0, 7.2]);
-            return gateInDae.add(new THREE.Vector3((lx - 14.1) * SCALE_E, 0, (lz - 7.2) * SCALE_E));
-          }
-          const norm = campusELocalToViewerNorm([lx, lz], fNear);
-          const dx = THREE.MathUtils.lerp(rec.bounds.min.x, rec.bounds.max.x, norm.x / 100) - horizontalCenter[0];
-          const dz = THREE.MathUtils.lerp(rec.bounds.max.z, rec.bounds.min.z, norm.y / 100) - horizontalCenter[1];
-          const localVec = new THREE.Vector3(dx, fFloat * FLOOR_STEP_M + 0.35, dz);
-          // Cùng phép quay với mô hình, giữ +X hướng ra Nguyễn Văn Thủ.
-          localVec.applyAxisAngle(new THREE.Vector3(0, 1, 0), DAE_YAW);
-          return localVec;
-        };
-
+        // The survey mesh has no registered door/core anchors. Keep its
+        // overview separate from the route in the shared plan coordinates.
         jointBacking = buildCampusEJointBacking(THREE, horizontalCenter, clipPlane, trackGeo, trackMat);
         daeRoot.add(jointBacking);
         modelFloorRecords = records;
-        fallbackBuilding.visible = false;
-        routePoints = world.nav.waypoints3D.map(mapLocalToDaeWorld);
-        rebuildRouteVisual();
         overviewBounds = new THREE.Box3().setFromObject(daeRoot);
         syncActorAndHud(performance.now(), true);
-        modelLoaded('Mô hình nhẹ Cơ sở E · Lối đi màu cam');
+        modelLoaded(camMode === 'overview' ? 'Mô hình nhẹ Cơ sở E' : 'Sơ đồ dẫn đường 3D · Cơ sở E');
       })
       .catch(() => {
         if (!disposed) modelFailed('Cơ sở E · Lược đồ 3D');

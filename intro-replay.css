@@ -14,3 +14,8 @@ p { margin:0; color:#4a6468; font-size:14px; }
 video { display:block; width:auto; height:min(65svh,695px); max-width:100%; aspect-ratio:390/844; object-fit:contain; background:#fff; border-radius:15px; }
 .screen-hint { font-size:12px; }
 .launch { font-weight:650; color:#fff; background:#005e69; border-radius:9px; padding:8px 14px; text-decoration:none; }
+
+.embedded-intro .site-header,.embedded-intro .screen-heading,.embedded-intro [data-intro-launch]{display:none}
+.embedded-intro .intro-screen{min-height:100dvh;display:grid;align-content:center;gap:9px;padding:10px}
+.embedded-intro video{width:min(100%,390px);height:min(75dvh,620px);object-fit:contain;margin-inline:auto}
+.embedded-intro #intro-skip{min-height:44px;display:inline-grid;place-items:center}

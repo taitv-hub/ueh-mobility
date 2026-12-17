@@ -90,7 +90,7 @@ export const CAMPUS_E_RULES = {
     ebike: {
       id: 'E_BIKE_BAY',
       label: 'Bãi xe đạp điện E-P1 (cổng 54 Nguyễn Văn Thủ)',
-      localPath: [[14.1, 7.2], [15.0, 6.6]],
+      localPath: [[14.1, 7.2], [15.0, 7.2], [15.0, 6.6]],
       lonLatPath: [
         [106.69893, 10.78975],
         [106.69888, 10.7898],
@@ -181,6 +181,7 @@ function eApproach(p) {
 function eFloorPath(from, to, floor) {
   if (floor === 0) {
     const gfHub = (pt) => {
+      if (near(pt[0], 3.15) && near(pt[1], 5.1)) return [pt, [3.15, 4.55], [5.72, 4.55]];
       if (pt[0] > 10) return [pt, [9.1, 7.2], [9.1, 4.55], [6.55, 4.55], [5.72, 4.55]];
       if (near(pt[0], 6.55) && pt[1] < 4.55) return [pt, [6.55, 4.55], [5.72, 4.55]];
       if (near(pt[0], 1.5)) return [pt, [1.5, 2.38], [5.72, 2.38], [5.72, 4.55]];
@@ -246,7 +247,9 @@ export const CAMPUS_A_CORES = {
     kind: 'stairs',
     point: [28.5, 38.2],
     accessByFloor: { 0: [24.8, 37.8], 1: [24.8, 37.8], 2: [24.8, 37.8], 3: [24.8, 37.8] },
-    floors: [0, 1, 2, 3],
+    // The provided level-2 plan places this anchor inside A.203.
+    // Do not route through that room until the stair landing is surveyed.
+    floors: [0, 1, 3],
     planLabels: { 0: 'CT1', 1: 'CT1', 2: 'CT1', 3: 'CT1' },
     label: 'Cầu thang CT1 (phía Bắc)',
   },

@@ -9,24 +9,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="./landing.css?v=campuslink01">
+  <link rel="stylesheet" href="./landing.css?v=mobile02">
   <link rel="stylesheet" href="./language.css?v=20261214c">
   <link rel="stylesheet" href="./uiux.css?v=ueh4">
   <link rel="stylesheet" href="./intro.css?v=campuslink01">
   <link rel="stylesheet" href="./intro-network.css?v=campuslink01">
-  <script type="module" src="./src/i18n.js?v=campuslink01"></script>
+  <script type="module" src="./src/i18n.js?v=mobile02"></script>
   <script type="module" src="./src/intro-entry.js?v=20261216a"></script>
 </head>
-<body data-intro-auto="true">
+<body>
   <a class="skip" href="#noi-dung">Đến nội dung chính</a>
 
   <header class="nav">
     <div class="container nav-inner">
       <div class="brand-cluster">
-        <a class="wordmark" href="./" aria-label="CampusLink, trang chủ">
-          <span data-no-translate>CampusLink</span>
+        <a class="wordmark" href="./" aria-label="Campus Link, trang chủ">
+          <span data-no-translate>Campus Link</span>
         </a>
-        <span class="project-pill">Bản mô phỏng</span>
+
       </div>
       <nav aria-label="Điều hướng chính">
         <button type="button" class="help-toggle" data-help-toggle aria-expanded="false">Hướng dẫn</button>
@@ -41,11 +41,10 @@
       <div class="container hero">
         <section class="hero-copy" aria-labelledby="hero-title">
           <p class="tag"><span></span> ĐỀ XUẤT KẾT NỐI HỆ THỐNG UEH</p>
-          <h1 id="hero-title">Từ cửa phòng này<em>đến cửa phòng kia.</em></h1>
-          <p class="lead">Thử hành trình A ↔ E: đi bộ ra trạm FLEX hoặc bãi xe đạp điện, rồi theo sơ đồ tới tận cửa phòng đích.</p>
+          <h1 id="hero-title" data-no-translate>Campus Link</h1>
+
           <div class="hero-actions">
             <aside class="journey-help" data-help-bubble hidden role="status"><p data-help-text></p><button type="button" data-help-close>Đóng</button></aside>
-            <a class="button solid" href="./start.html">Tìm chuyến</a>
             <a class="plain-link intro-replay-link" href="./intro.html" data-play-intro><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 3.5 10 6.5L6 16.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Xem intro</span></a>
           </div>
           <div class="quick-stops" aria-label="Địa chỉ hai cơ sở và điểm đón">
@@ -56,33 +55,18 @@
             <div>
               <strong>Cổng Cơ sở E · 54 Nguyễn Văn Thủ, P. Tân Định</strong>
               <span><b>Điểm đón / trả FLEX:</b> 06 Phan Kế Bính</span>
-              <span>Bãi xe đạp điện E-P1: tại cổng trường (mô phỏng)</span>
+              <span>Bãi xe đạp điện E-P1: tại cổng trường</span>
             </div>
           </div>
         </section>
 
-        <figure class="photo-panel">
-          <img
-            class="campus-photo"
-            src="./assets/images/campus-a-59c-ndc.jpg"
-            alt="Mặt tiền và cổng chính Cơ sở A Đại học Kinh tế TP. Hồ Chí Minh tại 59C Nguyễn Đình Chiểu"
-            width="1280"
-            height="960"
-          >
-          <figcaption class="photo-caption">
-            <strong>Cơ sở A · 59C Nguyễn Đình Chiểu, P. Xuân Hòa</strong>
-          </figcaption>
-        </figure>
+        <div class="hero-device"><a class="phone-entry" href="./phone.html?intro=1" aria-label="Mở giao diện điện thoại"><span class="phone-entry-screen"><strong data-no-translate>Campus Link</strong><svg viewBox="0 0 240 140" aria-hidden="true" fill="none"><rect width="240" height="140" fill="#e8f2ef"/><path d="M-10 50 245 8M-10 100 245 55M-10 150 245 105M35-10 66 145M111-10 142 145M188-10 219 145" stroke="white" stroke-width="8"/><path d="M45 41 122 28 140 120 209 109" stroke="#005e69" stroke-width="5" stroke-linejoin="round"/><circle cx="45" cy="41" r="7" fill="white" stroke="#005e69" stroke-width="3"/><circle cx="209" cy="109" r="7" fill="#005e69" stroke="white" stroke-width="3"/></svg><span>UEH FLEX · Xe đạp điện</span><b class="phone-entry-cta">Mở giao diện điện thoại</b></span></a></div>
       </div>
     </div>
 
     <section class="container campus-network" aria-labelledby="network-title">
-      <div class="network-intro">
-        <div><p class="tag"><span></span> PHẠM VI ĐỀ XUẤT</p>
-          <h2 id="network-title">Một ý tưởng cho nhiều cơ sở.</h2></div>
-        <p>A và E là tuyến thử trên web. Các cơ sở khác nằm trong tầm nhìn mở rộng, không phải các tuyến đã mở đặt xe.</p>
-      </div>
-      <details class="network-directory">
+      <h2 id="network-title">Hệ thống cơ sở UEH</h2>
+      <details class="network-directory" open>
         <summary>Xem danh sách cơ sở UEH</summary>
         <div class="network-directory-grid">
           <section><h3>TP. Hồ Chí Minh</h3>
@@ -123,10 +107,10 @@
             <span class="ride-icon" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v3m8-3v3M8 15h.01m8 0h.01M9 6h6"/></svg>
             </span>
-            <span class="ride-chip">Mô phỏng · 2 xe, 12 chỗ/xe</span>
+            <span class="ride-chip">Tuyến A ↔ E</span>
           </div>
           <h3>Xe buýt UEH FLEX</h3>
-          <p>So sánh thời gian đón và số ghế trống theo chiều đi. Chọn ghế rồi quét vé mẫu trên đúng xe.</p>
+          <p>So sánh thời gian đón và số ghế trống theo chiều đi. Chọn ghế rồi quét vé trên đúng xe.</p>
         </article>
 
         <article class="ride ebike">
@@ -185,9 +169,9 @@
   <footer class="footer-wrap">
     <div class="container footer">
       <div class="footer-brand">
-        <strong data-no-translate>CampusLink</strong>
+        <strong data-no-translate>Campus Link</strong>
         <p><a href="./phone.html">Khung điện thoại</a></p>
-        <p>Dự án độc lập thử nghiệm lộ trình giữa Cơ sở A và E. Không dùng để đặt vé hoặc điều hành xe thật. Vị trí xe và mật độ giao thông là dữ liệu mô phỏng; dữ liệu bản đồ © OpenStreetMap contributors (ODbL).</p>
+        <p>Dữ liệu bản đồ © OpenStreetMap contributors (ODbL).</p>
       </div>
       <div class="footer-links">
         <a href="#noi-dung">Về đầu trang ↑</a>

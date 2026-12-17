@@ -1,6 +1,6 @@
 // Translate the presentation layer only: route IDs, form values, tickets and the
 // running journey remain in their original state. No network translation service.
-import { english, terms } from './translations.js?v=campuslink01';
+import { english, terms } from './translations.js?v=mobile02';
 import { mountJourneyHelp } from './help-tour.js';
 
 const normalize = s => s.replace(/\s+/g, ' ').trim();
@@ -9,6 +9,7 @@ const glossary = new Map(Object.entries(terms).map(([vi, en]) => [vi.toLowerCase
 const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const pattern = new RegExp([...glossary.keys()].sort((a,b)=>b.length-a.length).map(escape).join('|'), 'giu');
 const sentenceRules = [
+  [/^Mở giao diện điện thoại để chọn phương tiện và tìm chuyến\.$/,()=> 'Open the phone interface to choose how to travel and find a trip.'],
   [/^Bấm Tìm chuyến để bắt đầu chọn phương tiện\.$/,()=> 'Select Find trips to choose how to travel.'],
   [/^Bước kế: Ra (.+) và xác nhận vé lên xe$/,(_,stop)=>`Next: walk to ${translate(stop)} and confirm boarding`],
   [/^Bước kế: Lên xe tại (.+) đi (.+)$/,(_,address,stop)=>`Next: board at ${address} for ${translate(stop)}`],

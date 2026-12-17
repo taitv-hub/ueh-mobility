@@ -30,7 +30,7 @@ const errors = {
   storage:'Không lưu được trên máy. Tải lại trang sẽ mất chuyến.',
   resumed:'Đã tiếp tục chuyến đang đi.',
   other:'Chuyến đã thay đổi ở tab khác. Hãy kiểm tra trước khi tiếp tục.',
-  fault:'Đã ghi nhận trên máy. Nếu có sự cố, dừng ở nơi an toàn và liên hệ nhân viên.',
+  fault:'Đã lưu báo cáo trên thiết bị. Chưa gửi đến bộ phận hỗ trợ. Hãy dừng xe ở nơi an toàn và liên hệ nhân viên tại cơ sở.',
   replacement:'Đã ghi nhận lỗi trên máy và chọn xe khác tại cùng bãi.',
   scene:'Không mở được 3D. Đang dùng sơ đồ 2D.',
 };

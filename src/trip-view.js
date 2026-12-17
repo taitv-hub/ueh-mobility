@@ -143,7 +143,7 @@ function street({plan,flex,stage,trip}) {
   return `<div class="map-card">
      ${riding ? `<div class="ride-map-title"><span class="ride-dot" aria-hidden="true"></span><strong>Xe của bạn trên tuyến</strong><b data-no-translate>${trip.vehicleId}</b></div>` : ''}
      ${streetMap({mode:plan.mode,riding:stage==='ride',stops:[points[fromCampus(plan)],points[toCampus(plan)]]})}
-     <p class="map-note">${riding?'Cam: đã đi · Xanh: còn lại. Vị trí xe được mô phỏng.':flex?'Nét đứt là đoạn đi bộ. Vị trí cổng và trạm chỉ mang tính minh họa.':'Vùng nét cam là hành lang minh họa giữa hai bãi. Không phải chỉ dẫn đạp xe thực tế.'}</p>
+     <p class="map-note">${riding?'Cam: đã đi · Xanh: còn lại.':flex?'':'Vùng nét cam là hành lang minh họa giữa hai bãi. Không phải chỉ dẫn đạp xe thực tế.'}</p>
   </div>`;
 }
 
@@ -184,7 +184,7 @@ export function renderTripView(ctx) {
   <main class="trip-main" data-stage="${stage}" data-scene-view="${scene}">
     <div class="headline">
       <div>
-        <div class="kicker"><span>Bản mô phỏng</span></div>
+
         <h1>${routeTitle}</h1>
       </div>
       ${!trip?routePicker(plan):pill(flex?'UEH FLEX':'Xe đạp điện')}
@@ -201,6 +201,7 @@ export function renderTripView(ctx) {
       </section>
       <section class="trip-action-pane" aria-label="Thông tin chuyến">
         <div class="flow">
+          ${(stage==='plan'||stage==='walk')?' <small class="demo-boundary">Chế độ trải nghiệm, chưa kết nối dịch vụ vận hành.</small>':''}
           ${panel}
           <p class="notice" role="status" ${notice?'':'hidden'}>${notice||''}</p>
           <aside class="journey-help" data-help-bubble hidden role="status"><p data-help-text></p><button type="button" data-help-close>Đóng</button></aside>
@@ -208,15 +209,15 @@ export function renderTripView(ctx) {
             `class="primary" ${full&&!alt?'disabled':''}`)}
           ${walk||(!flex&&stage==='ride')?`<div class="split low">
              ${walk?btn('cancel',flex?'Hủy giữ chỗ':'Hủy chọn xe'):''}
-             ${!flex ? (trip.fault?'<span>Đã ghi nhận lỗi trên máy</span>':btn('fault','Báo lỗi xe (mẫu)')):''}
+             ${!flex ? ((walk?trip.fault:trip.fault===trip.vehicleId)?'<span>Đã lưu báo cáo trên thiết bị</span>':btn('fault',walk?'Báo hỏng và đổi xe':'Báo sự cố xe')):''}
           </div>`:''}
         </div>
       </section>
     </div>
     <footer>
-      <span>Vị trí, thời gian và số chỗ đều là mô phỏng. Không đặt xe thật.</span>
+
       ${!flex?`<details class="ops">
-        <summary>Điều phối thử nghiệm</summary>
+        <summary>Tình trạng bãi xe</summary>
         ${['A','E'].map(c=>{
           const inv=inventory(trip||plan,c,ctx.blocked && c===dest.campus);
           return `<p><b>${inv.bay.id}</b> · ${inv.available.length} <span>xe sẵn sàng</span> · ${inv.docks} <span>chỗ trả trống</span> · ${inv.charging} <span>đang sạc</span></p>`;

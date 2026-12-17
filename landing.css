@@ -784,3 +784,11 @@ nav a:hover {
   .network-directory-grid li { grid-template-columns:minmax(95px,auto) 1fr; }
 }
 .intro-replay-link::after { content:none; }
+
+.phone-entry{display:block;box-sizing:border-box;width:min(100%,324px);margin-inline:auto;padding:8px;border:1px solid #829e9e;border-radius:29px;background:#143739;box-shadow:0 18px 44px #16484c29;color:#143739;text-decoration:none}
+.phone-entry-screen{display:grid;gap:14px;overflow:hidden;background:#f8fcfb;border-radius:21px;padding:14px}
+.phone-entry-screen strong{font-size:19px}
+.phone-entry-screen svg{display:block;width:100%;height:auto;border-radius:12px}
+.phone-entry-cta{display:grid;place-items:center;background:#005e69;color:white;border-radius:10px;min-height:46px;padding:6px;text-align:center}
+.phone-entry:focus-visible{outline:3px solid #007e8b;outline-offset:4px}
+@media(max-width:680px){.hero .quick-stops,.hero .hero-actions .intro-replay-link{display:none}.hero h1{margin-bottom:10px}}

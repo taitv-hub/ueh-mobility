@@ -109,3 +109,13 @@ test('Charging bikes cannot unlock; QR, dock and fault transitions are validated
     assert.equal(replay({...returned,returnedLot:'OTHER'}).error,'stale');
   }
 });
+
+test('A fault on the replaced bike is reportable during its ride after reload',()=>{
+  const p=route('E302','A.201','ebike');
+  const bike=inventory(p,'E').available[0];
+  const replacement=reportFault(selectBike(p,bike.id,now).trip).trip;
+  assert.notEqual(replacement.vehicleId,bike.id);
+  const next=inventory(p,'E').atBay.find(b=>b.id===replacement.vehicleId);
+  const active=replay(unlock(replacement,next.code,now).trip).trip;
+  assert.equal(reportFault(active).trip.fault,next.id);
+});

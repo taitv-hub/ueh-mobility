@@ -3,8 +3,7 @@ import { STORE_KEY, restore } from './mobility.js';
 import { consumeHelpHandoff } from './help-tour.js';
 
 const vi={
-  demoArea:'Bản mô phỏng · Cơ sở A và E',
-  introTitle:'Đi giữa hai cơ sở', introCopy:'Chọn xe phù hợp, tìm chuyến và xem đường tới đúng phòng học.',
+  introTitle:'Campus Link', introCopy:'Tra cứu chuyến đi và chỉ đường đến phòng học.',
   step1:'Bước 1 / 2', step2:'Bước 2 / 2', modeTitle:'Bạn muốn đi bằng gì?',
   flex:'Xe buýt UEH FLEX', flexCopy:'Xem giờ đón, chọn ghế và quét vé.',
   ebike:'Xe đạp điện', bikeCopy:'Nhận xe tại bãi và tự đi tới cơ sở kia.',
@@ -19,8 +18,7 @@ const vi={
   routeTip:'Chọn phòng hoặc trạm xuất phát. Bạn sẽ thấy danh sách phòng ở cơ sở còn lại. Bấm Xem chuyến để mở bản đồ.'
 };
 const en={
-  demoArea:'Demo · Campuses A and E',
-  introTitle:'Travel between campuses', introCopy:'Pick how to travel, find a ride and get directions to your room.',
+  introTitle:'Campus Link', introCopy:'Find departures and get directions to your classroom.',
   step1:'Step 1 of 2', step2:'Step 2 of 2', modeTitle:'How do you want to travel?',
   flex:'UEH FLEX shuttle', flexCopy:'Check pickup times, pick a seat and scan your ticket.',
   ebike:'E-bike', bikeCopy:'Pick up a bike and ride to the other campus.',

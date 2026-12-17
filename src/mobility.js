@@ -139,7 +139,7 @@ export function dock(trip, bay, forcedFull=false) {
 }
 export function reportFault(trip) {
   if (!trip || trip.mode!=='ebike' || !['walking','riding'].includes(trip.status)) return notOK('invalid');
-  if (trip.fault) return notOK('alreadyReported');
+  if (trip.fault===trip.vehicleId || (trip.status==='walking' && trip.fault)) return notOK('alreadyReported');
   const next = inventory(trip,fromCampus(trip)).available.find(b=>b.id!==trip.vehicleId);
   if (trip.status==='walking' && !next) return notOK('bikeUnavailable');
   return accepted({...trip,fault:trip.vehicleId,vehicleId:trip.status==='walking'?next.id:trip.vehicleId});

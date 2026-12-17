@@ -1,6 +1,6 @@
 // Opt-in guidance for the real current action. This module never dispatches journey actions.
 const copy = {
-  findTrip: 'Bấm Tìm chuyến để bắt đầu chọn phương tiện.',
+  findTrip: 'Mở giao diện điện thoại để chọn phương tiện và tìm chuyến.',
   pickBus: 'Xe đã đầy. Chọn xe khác để thấy ghế trống.',
   book: 'Chọn xe, chọn ghế trống rồi bấm Giữ chỗ để nhận vé mẫu.',
   sampleTicket: 'Đối chiếu xe và ghế trên vé. Quét vé mẫu để mô phỏng lên xe ngay.',
@@ -28,7 +28,7 @@ export function mountJourneyHelp({action = 'findTrip'} = {}) {
   if (action === 'newTrip') helpOpen=false;
   const bubble = document.querySelector('[data-help-bubble]');
   const target = action === 'findTrip'
-    ? document.querySelector('.hero-actions a[href*="start.html"],.hero-actions a[href*="trip.html"]')
+    ? document.querySelector('.phone-entry,.hero-actions a[href*="start.html"],.hero-actions a[href*="trip.html"]')
     : document.querySelector(`.primary[data-action="${action}"]`);
   if (!bubble || !target) return;
   const toggles = [...document.querySelectorAll('[data-help-toggle]')];

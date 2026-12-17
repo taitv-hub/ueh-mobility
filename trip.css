@@ -424,3 +424,5 @@ footer { padding:18px 0; font-size:12px }
 @media(max-width:860px) {
   .trip-map-frame.is-riding .osm-map { height:clamp(235px,37svh,370px); }
 }
+
+.demo-boundary{display:block;margin:0 0 .65rem;color:#4c6665;font-size:.75rem;line-height:1.4}

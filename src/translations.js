@@ -1,5 +1,16 @@
 // Full copy takes priority over the shared vocabulary for generated labels.
 export const english = {
+  'Hệ thống cơ sở UEH':'UEH campuses',
+  'Mở giao diện điện thoại':'Open mobile experience',
+  'UEH FLEX · Xe đạp điện':'UEH FLEX · E-bike',
+  'Cam: đã đi · Xanh: còn lại.':'Orange: covered · Teal: remaining.',
+  'Tình trạng bãi xe':'Bike bay status',
+  'Chế độ trải nghiệm, chưa kết nối dịch vụ vận hành.':'Preview only; not connected to live operations.',
+  'Báo hỏng và đổi xe':'Report and switch bikes',
+  'Báo sự cố xe':'Report a bike issue',
+  'Đã lưu báo cáo trên thiết bị':'Report saved on this device',
+  'Đã lưu báo cáo trên thiết bị. Chưa gửi đến bộ phận hỗ trợ. Hãy dừng xe ở nơi an toàn và liên hệ nhân viên tại cơ sở.':'Report saved on this device, not sent to support. Stop somewhere safe and contact campus staff.',
+
   'Xem intro':'Watch intro',
   'Từ cửa phòng này':'From one classroom',
   'đến cửa phòng kia.':'to another.',
@@ -294,6 +305,11 @@ export const terms = {
   'KHUNG GIỜ ĐÓN':'PICKUP WINDOW',
   'LỐI LÊN TẦNG':'LIFT OR STAIRS',
   'Thang máy (ưu tiên)':'Lift preferred',
+  'Cầu thang cánh Đông Bắc':'Northeast staircase',
+  'Sơ đồ dẫn đường 3D · Cơ sở A':'3D wayfinding diagram · Campus A',
+  'Sơ đồ dẫn đường 3D · Cơ sở E':'3D wayfinding diagram · Campus E',
+  'Mô hình 3D Cơ sở A':'Campus A 3D model',
+  'Mô hình nhẹ Cơ sở E':'Lightweight Campus E model',
   'Cầu thang bộ':'Stairs',
   'Thang máy':'Lift',
   'Cầu thang':'Stairs',

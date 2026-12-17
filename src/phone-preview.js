@@ -38,4 +38,12 @@ frame.addEventListener('load',()=>{
   outerObserver.observe(document.documentElement,settings);
 });
 url.searchParams.set('lang',document.documentElement.lang);
-frame.src=url.href;
+if (!direct && query.get('intro') === '1' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const intro = new URL('./intro.html', location.href);
+  intro.searchParams.set('after','phone');
+  intro.searchParams.set('lang',document.documentElement.lang);
+  frame.src=intro.href;
+  const address = new URL(location.href);
+  address.searchParams.delete('intro');
+  history.replaceState(history.state,'',address);
+} else frame.src=url.href;
