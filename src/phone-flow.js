@@ -2,7 +2,7 @@ import { rooms, stations, parking, vehicles, FLEX_SEAT_CAPACITY } from './data.j
 import { book, scanTicket } from './flex.js';
 import { getFlexFleetSnapshot, reserveFlexSeat } from './flex-fleet.js';
 import { scanVehicle, returnVehicle } from './scooter.js';
-import { planCampusRoute } from './campus-nav.js';
+import { planCampusRoute } from './campus-nav.js?v=20261217-campus-link';
 
 export const slots = ['08:00–08:15', '08:30–08:45', '09:00–09:15'];
 export const roomById = (id) => rooms.find((x) => x.id === id);

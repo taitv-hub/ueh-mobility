@@ -24,9 +24,9 @@ function seatButton({id,kind},selected,locked) {
 export function seatGrid(bus, selected) {
   const current = bus.mine || selected;
   const windows = '<i></i><i></i><i></i>';
-  return `<section class="seat-area" aria-label="Sơ đồ ghế mẫu">
+  return `<section class="seat-area" aria-label="Sơ đồ ghế">
     <div class="cabin-heading">
-      <strong>Sơ đồ ghế mẫu</strong>
+      <strong>Sơ đồ ghế</strong>
       <span class="seat-choice" role="status" aria-atomic="true">
         <span class="sr">${bus.mine?'Ghế của bạn':'Đang chọn'}</span>
         <b data-seat-id data-no-translate>${current}</b> · <span data-seat-position>${seatPosition(current)}</span>
@@ -51,7 +51,7 @@ export function seatGrid(bus, selected) {
       </div>
       <div class="cabin-interior">
         <div class="cabin-windows is-left" aria-hidden="true">${windows}</div>
-        <div class="seat-grid" role="group" aria-label="Sơ đồ ghế mẫu">
+        <div class="seat-grid" role="group" aria-label="Sơ đồ ghế">
           <span class="cabin-aisle" aria-hidden="true"><span>Lối đi</span></span>
           ${seatLayout(bus).map(s=>seatButton(s,selected,!!bus.mine)).join('')}
         </div>

@@ -19,6 +19,11 @@ test('Vietnamese is unchanged; explicit URLs take priority over saved preference
   assert.equal(languageFrom('http://localhost/','en'),'en');
   assert.equal(languageFrom('http://localhost/?lang=invalid',null),'vi');
 });
+test('Glossary does not replace fragments inside Vietnamese words or damage composed lift labels',()=>{
+  assert.equal(translate('Lầu 2 · Thang máy (phía Bắc giếng trời nhỏ)'), 'Floor 2 · Lift (north of the small atrium)');
+  assert.equal(translate('trời'), 'trời');
+  assert.equal(translate('Tra cứu chuyến đi và chỉ đường đến phòng học.'),'Find departures and get directions to your classroom.');
+});
 
 test('Indoor directions for every supported room, mode and access choice have English copy',()=>{
   for (const room of rooms) for (const direction of ['to_room','from_room'])

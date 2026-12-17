@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#005e69">
-  <meta name="description" content="CampusLink, đề xuất kết nối các cơ sở UEH. Trải nghiệm mẫu từ cửa phòng tới cửa phòng ở tuyến A ↔ E bằng xe buýt FLEX hoặc xe đạp điện.">
-  <title>CampusLink | Từ cửa phòng đến cửa phòng</title>
+  <meta name="description" content="Campus Link: tra cứu chuyến đi giữa Cơ sở A và Cơ sở E bằng xe buýt UEH FLEX hoặc xe đạp điện và chỉ đường đến phòng học.">
+  <title>Campus Link</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="./landing.css?v=mobile02">
-  <link rel="stylesheet" href="./language.css?v=20261214c">
-  <link rel="stylesheet" href="./uiux.css?v=ueh4">
-  <link rel="stylesheet" href="./intro.css?v=campuslink01">
-  <link rel="stylesheet" href="./intro-network.css?v=campuslink01">
-  <script type="module" src="./src/i18n.js?v=mobile02"></script>
-  <script type="module" src="./src/intro-entry.js?v=20261216a"></script>
+  <link rel="stylesheet" href="./landing.css?v=20261217-campus-link">
+  <link rel="stylesheet" href="./language.css?v=20261217-campus-link">
+  <link rel="stylesheet" href="./uiux.css?v=20261217-campus-link">
+  <link rel="stylesheet" href="./intro.css?v=20261217-campus-link">
+  <link rel="stylesheet" href="./intro-network.css?v=20261217-campus-link">
+  <script type="module" src="./src/i18n.js?v=20261217-campus-link"></script>
+  <script type="module" src="./src/intro-entry.js?v=20261217-campus-link"></script>
 </head>
 <body>
   <a class="skip" href="#noi-dung">Đến nội dung chính</a>
@@ -26,7 +26,6 @@
         <a class="wordmark" href="./" aria-label="Campus Link, trang chủ">
           <span data-no-translate>Campus Link</span>
         </a>
-
       </div>
       <nav aria-label="Điều hướng chính">
         <button type="button" class="help-toggle" data-help-toggle aria-expanded="false">Hướng dẫn</button>
@@ -40,8 +39,9 @@
     <div class="hero-band">
       <div class="container hero">
         <section class="hero-copy" aria-labelledby="hero-title">
-          <p class="tag"><span></span> ĐỀ XUẤT KẾT NỐI HỆ THỐNG UEH</p>
+          <p class="tag"><span></span> CƠ SỞ A ↔ CƠ SỞ E</p>
           <h1 id="hero-title" data-no-translate>Campus Link</h1>
+          <p class="lead">Tra cứu chuyến đi và chỉ đường đến phòng học.</p>
 
           <div class="hero-actions">
             <aside class="journey-help" data-help-bubble hidden role="status"><p data-help-text></p><button type="button" data-help-close>Đóng</button></aside>
@@ -60,7 +60,21 @@
           </div>
         </section>
 
-        <div class="hero-device"><a class="phone-entry" href="./phone.html?intro=1" aria-label="Mở giao diện điện thoại"><span class="phone-entry-screen"><strong data-no-translate>Campus Link</strong><svg viewBox="0 0 240 140" aria-hidden="true" fill="none"><rect width="240" height="140" fill="#e8f2ef"/><path d="M-10 50 245 8M-10 100 245 55M-10 150 245 105M35-10 66 145M111-10 142 145M188-10 219 145" stroke="white" stroke-width="8"/><path d="M45 41 122 28 140 120 209 109" stroke="#005e69" stroke-width="5" stroke-linejoin="round"/><circle cx="45" cy="41" r="7" fill="white" stroke="#005e69" stroke-width="3"/><circle cx="209" cy="109" r="7" fill="#005e69" stroke="white" stroke-width="3"/></svg><span>UEH FLEX · Xe đạp điện</span><b class="phone-entry-cta">Mở giao diện điện thoại</b></span></a></div>
+        <div class="hero-device">
+          <a class="phone-entry" href="./phone.html?intro=1" aria-label="Mở giao diện điện thoại">
+            <span class="phone-entry-frame" aria-hidden="true">
+              <iframe
+                class="phone-entry-preview"
+                src="./trip.html?preview=1&amp;from=E302&amp;to=A.201&amp;mode=flex"
+                title=""
+                tabindex="-1"
+                aria-hidden="true"
+                loading="eager"
+              ></iframe>
+            </span>
+            <span class="phone-entry-label">Mở giao diện điện thoại <span aria-hidden="true">→</span></span>
+          </a>
+        </div>
       </div>
     </div>
 
@@ -69,7 +83,8 @@
       <details class="network-directory" open>
         <summary>Xem danh sách cơ sở UEH</summary>
         <div class="network-directory-grid">
-          <section><h3>TP. Hồ Chí Minh</h3>
+          <section>
+            <h3>TP. Hồ Chí Minh</h3>
             <ul>
               <li><b>Cơ sở A</b><span>59C Nguyễn Đình Chiểu</span></li>
               <li><b>Cơ sở B</b><span>279 Nguyễn Tri Phương</span></li>
@@ -85,11 +100,20 @@
           </section>
           <section>
             <h3>Ký túc xá tại TP.HCM</h3>
-            <ul><li>135 Trần Hưng Đạo</li><li>43–45 Nguyễn Chí Thanh</li><li><b>UEH Green Living Hub</b><span>Tại khu Cơ sở N</span></li></ul>
+            <ul>
+              <li>135 Trần Hưng Đạo</li>
+              <li>43–45 Nguyễn Chí Thanh</li>
+              <li><b>UEH Green Living Hub</b><span>Tại khu Cơ sở N</span></li>
+            </ul>
             <h3>UEH Mekong · Vĩnh Long</h3>
-            <ul><li><b>Cơ sở 1</b><span>1B Nguyễn Trung Trực</span></li><li><b>Cơ sở 2</b><span>Phước Hậu</span></li></ul>
+            <ul>
+              <li><b>Cơ sở 1</b><span>1B Nguyễn Trung Trực</span></li>
+              <li><b>Cơ sở 2</b><span>Phước Hậu</span></li>
+            </ul>
             <h3>UEH Nexus Nha Trang · Khánh Hòa</h3>
-            <ul><li>Khu trường học Bắc Hòn Ông</li></ul>
+            <ul>
+              <li>Khu trường học Bắc Hòn Ông</li>
+            </ul>
           </section>
         </div>
       </details>
@@ -98,8 +122,8 @@
     <section class="container start" id="tuyen-diem-don" aria-labelledby="start-title">
       <div class="section-lead">
         <p class="tag"><span></span> PHƯƠNG TIỆN KẾT NỐI A ↔ E</p>
-        <h2 id="start-title">Hai cách đi học giữa hai cơ sở</h2>
-        <p>Giữ nguyên phòng học đã chọn dù bạn đổi phương tiện hay chuyển qua từng chặng đi bộ – đi xe – vào tòa.</p>
+        <h2 id="start-title">Hai cách đi giữa hai cơ sở</h2>
+        <p>Giữ nguyên phòng học đã chọn khi chuyển qua từng chặng đi bộ, đi xe và vào tòa.</p>
       </div>
       <div class="ride-grid">
         <article class="ride flex">
@@ -110,7 +134,7 @@
             <span class="ride-chip">Tuyến A ↔ E</span>
           </div>
           <h3>Xe buýt UEH FLEX</h3>
-          <p>So sánh thời gian đón và số ghế trống theo chiều đi. Chọn ghế rồi quét vé trên đúng xe.</p>
+          <p>Xem giờ đón, chọn ghế trống theo chiều đi và xác nhận vé khi lên đúng xe.</p>
         </article>
 
         <article class="ride ebike">
@@ -121,7 +145,7 @@
             <span class="ride-chip accent">Bãi E-P1 ↔ Bãi A-P1</span>
           </div>
           <h3>Xe đạp điện</h3>
-          <p>Xem pin và chỗ trả trước khi đi. Quét mã xe hoặc nhập tay, sau đó xác nhận trả đúng bãi để tiếp tục vào phòng.</p>
+          <p>Xem pin và chỗ trả trước khi nhận xe, sau đó xác nhận trả đúng bãi để tiếp tục vào phòng.</p>
         </article>
       </div>
     </section>
@@ -129,7 +153,7 @@
     <section class="container guide" id="huong-dan" aria-labelledby="guide-title">
       <div class="section-lead">
         <p class="tag"><span></span> CÁCH SỬ DỤNG</p>
-        <h2 id="guide-title">Ba bước liền mạch tới cửa phòng</h2>
+        <h2 id="guide-title">Ba bước tới cửa phòng</h2>
       </div>
       <ol class="steps">
         <li>
@@ -139,8 +163,8 @@
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 11-8 11s-8-5-8-11a8 8 0 1116 0z"/><circle cx="12" cy="10" r="2.5"/></svg>
             </span>
           </div>
-          <h3>Từ phòng ra đúng cổng &amp; điểm đón</h3>
-          <p>Chỉ đường từ phòng hiện tại qua hành lang và lõi thang ra cổng trường, đồng thời phân biệt rõ cổng tòa nhà (54 Nguyễn Văn Thủ / 59C Nguyễn Đình Chiểu) với điểm đón FLEX ngoài phố.</p>
+          <h3>Từ phòng ra cổng và điểm đón</h3>
+          <p>Đi theo hành lang và cầu thang ra cổng trường (54 Nguyễn Văn Thủ hoặc 59C Nguyễn Đình Chiểu) tới điểm đón FLEX hoặc bãi xe.</p>
         </li>
         <li>
           <div class="step-top">
@@ -149,8 +173,8 @@
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v3m8-3v3M8 15h.01m8 0h.01M9 6h6"/></svg>
             </span>
           </div>
-          <h3>Theo dõi chuyến tới hoặc quét xe đạp điện</h3>
-          <p>Giữ 1 chỗ trên FLEX-01 / FLEX-02 và xác nhận mã vé khi lên xe, hoặc mở khóa xe đạp điện EB-01 / EB-02 và trả đúng bãi quy định tại cơ sở đến.</p>
+          <h3>Xác nhận chuyến đi giữa hai cơ sở</h3>
+          <p>Giữ ghế và quét vé trên FLEX-01 / FLEX-02, hoặc mở khóa xe đạp điện EB-01 / EB-02 và trả đúng bãi tại cơ sở đến.</p>
         </li>
         <li>
           <div class="step-top">
@@ -159,8 +183,8 @@
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M7 21V4h10v17m-4-9h.01"/></svg>
             </span>
           </div>
-          <h3>Vào sảnh, chọn thang và tới cửa phòng</h3>
-          <p>Xem mặt bằng 2D, mô hình không gian 3D và hướng dẫn rẽ từng bước từ cổng vào qua thang máy hoặc cầu thang bộ tới đúng cửa phòng học như A.201, A.302 hay E302.</p>
+          <h3>Vào sảnh, chọn thang tới cửa phòng</h3>
+          <p>Xem sơ đồ 2D, mô hình 3D và hướng dẫn từng bước qua thang máy hoặc cầu thang bộ tới đúng cửa phòng học.</p>
         </li>
       </ol>
     </section>
@@ -170,7 +194,6 @@
     <div class="container footer">
       <div class="footer-brand">
         <strong data-no-translate>Campus Link</strong>
-        <p><a href="./phone.html">Khung điện thoại</a></p>
         <p>Dữ liệu bản đồ © OpenStreetMap contributors (ODbL).</p>
       </div>
       <div class="footer-links">

@@ -1,13 +1,15 @@
 // Translate the presentation layer only: route IDs, form values, tickets and the
 // running journey remain in their original state. No network translation service.
-import { english, terms } from './translations.js?v=mobile02';
-import { mountJourneyHelp } from './help-tour.js';
+import { english, terms } from './translations.js?v=20261217-campus-link';
+import { mountJourneyHelp } from './help-tour.js?v=20261217-campus-link';
 
 const normalize = s => s.replace(/\s+/g, ' ').trim();
 const exact = new Map(Object.entries(english).map(([vi, en]) => [normalize(vi).toLowerCase(), en]));
 const glossary = new Map(Object.entries(terms).map(([vi, en]) => [vi.toLowerCase(), en]));
 const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const pattern = new RegExp([...glossary.keys()].sort((a,b)=>b.length-a.length).map(escape).join('|'), 'giu');
+const pattern = new RegExp([...glossary.keys()].sort((a,b)=>b.length-a.length).map(key=>
+  (/^[\p{L}\p{N}]/u.test(key)?'(?<![\\p{L}\\p{N}])':'')+escape(key)+
+  (/[\p{L}\p{N}]$/u.test(key)?'(?![\\p{L}\\p{N}])':'' )).join('|'), 'giu');
 const sentenceRules = [
   [/^Mở giao diện điện thoại để chọn phương tiện và tìm chuyến\.$/,()=> 'Open the phone interface to choose how to travel and find a trip.'],
   [/^Bấm Tìm chuyến để bắt đầu chọn phương tiện\.$/,()=> 'Select Find trips to choose how to travel.'],
@@ -103,13 +105,14 @@ if (typeof document !== 'undefined') {
     }
     if (root.nodeType !== 1 && root.nodeType !== 9) return;
     if (root.nodeType === 1) {
-      if (root.matches(excluded) || root.closest('[data-no-translate]')) return;
+      if ((root.matches(excluded) && root.tagName!=='TEXTAREA') || root.closest('[data-no-translate]')) return;
       for (const name of ['aria-label','title','alt','placeholder']) {
         if (!root.hasAttribute(name)) continue;
         let memory = attrs.get(root);
         if (!memory) { memory = new Map(); attrs.set(root,memory); }
         syncValue(name,root.getAttribute(name),null,value=>root.setAttribute(name,value),memory);
       }
+      if(root.tagName==='TEXTAREA') return; // Localize its label, never the user's report.
     }
     for (const child of [...root.childNodes]) visit(child);
   }
@@ -124,8 +127,10 @@ if (typeof document !== 'undefined') {
     observe();
   });
   function observe() {
-    observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','alt','placeholder']});
+    const root=document.documentElement;
+    if(root?.isConnected) observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','alt','placeholder']});
   }
+  window.addEventListener('pagehide',()=>observer.disconnect());
   function mountSwitch() {
     if (!toggles.isConnected) {
       const host = document.querySelector('.trip-nav-links, .nav-inner nav, .site-header .page-width');
@@ -146,6 +151,8 @@ if (typeof document !== 'undefined') {
       history.replaceState(history.state,'',url);
     }
     observe();
+    document.dispatchEvent(new CustomEvent('campuslink:language',{detail:next}));
+    if(window.parent!==window) window.parent.postMessage({type:'campuslink:language',lang:next},location.origin);
   }
   toggles.addEventListener('click',event=>{
     const button = event.target.closest('[data-language]');

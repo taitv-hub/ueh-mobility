@@ -8,9 +8,9 @@ import {
   CAMPUS_A_VOIDS,
   CAMPUS_E_RULES,
   planCampusRoute,
-} from './campus-nav.js';
+} from './campus-nav.js?v=20261217-campus-link';
 import { roomsForCampus } from './data.js';
-import { mountWebGLScene } from './scene-webgl.js';
+import { mountWebGLScene } from './scene-webgl.js?v=20261217-campus-link';
 
 const v = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -51,7 +51,9 @@ function buildCampusEWorld(room, nav, mode, direction) {
         isTarget ? '#df7f4e' : '#9bb4ad'
       );
       // Đánh dấu cửa phòng
-      box(rb.door[0], y + 0.02, rb.door[1], 0.34, 0.72, 0.16, isTarget ? '#165f4a' : '#4a7a6c');
+      const selectedPath=nav.pathsByFloor[f];
+      const door=isTarget&&selectedPath?(direction==='from_room'?selectedPath[0]:selectedPath.at(-1)):rb.door;
+      box(door[0], y + 0.02, door[1], 0.34, 0.72, 0.16, isTarget ? '#165f4a' : '#4a7a6c');
     }
   }
   for (let f = 0; f <= room.floor; f++) {
@@ -78,8 +80,11 @@ function buildCampusEWorld(room, nav, mode, direction) {
       ? [room.id, nav.coreLabel, 'Sảnh trệt E', 'Cổng 54 Nguyễn Văn Thủ', isFlex ? 'Trạm FLEX E (06 PKB)' : 'Bãi xe đạp điện E-P1']
       : [isFlex ? 'Trạm FLEX E (06 PKB)' : 'Bãi xe đạp điện E-P1', 'Cổng 54 Nguyễn Văn Thủ', 'Sảnh trệt E', nav.coreLabel, room.door];
 
-  const stepIdx = Math.max(1, Math.floor((points.length - 1) / (labels.length - 1)));
-  const indices = labels.map((_, k) => (k === labels.length - 1 ? points.length - 1 : Math.min(points.length - 1, k * stepIdx)));
+  const nearest=target=>points.reduce((best,p,i)=>p.distanceTo(target)<points[best].distanceTo(target)?i:best,0);
+  const core=CAMPUS_E_RULES.cores[nav.coreId];
+  const anchors=[0,core?nearest(v(core.point[0],room.floor*floorH,core.point[1])):0,
+    nearest(v(9.1,0,4.55)),nearest(v(14.1,0,7.2)),points.length-1];
+  const indices=direction==='from_room'?anchors:[0,anchors[3],anchors[2],anchors[1],points.length-1];
 
   return {
     points,

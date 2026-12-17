@@ -72,9 +72,13 @@ details[open]>label, details[open]>.split { margin-top:10px }
 .fallback-map { display:grid; place-items:center; height:100%; font-size:24px }
 .leaflet-container { font-family:var(--font-sans) }
 .leaflet-container .leaflet-control-attribution { font-size:10px; line-height:1.6 }
-.bus-live-chip { display:flex; justify-content:center; align-items:center; width:68px; height:26px; padding:0; background:var(--ink) }
-.bus-live-chip.is-picked { background:var(--ueh-blue); box-shadow:0 0 0 5px #005e6926 }
-.map-pin-tip { font-size:11px; padding:3px 7px }
+.bus-live-chip { display:flex; justify-content:center; align-items:center; width:68px; height:26px; padding:0; background:var(--ink); z-index:10 }
+.bus-live-chip.is-picked { background:var(--ueh-blue); box-shadow:0 0 0 5px #005e6926; z-index:30 }
+.map-pin-tip { font-size:11.5px; font-weight:600; padding:3px 7px; white-space:nowrap }
+@media(max-width:420px) {
+  .trip-map-frame .map-pin-tip { font-size:11px; padding:2px 6px; white-space:nowrap }
+  .trip-map-frame .street-name-chip span { font-size:10px }
+}
 .trip-map-stops { padding:17px 18px 12px; display:grid; gap:12px; grid-template-columns:1fr 1fr }
 .trip-map-stops>div { display:flex; gap:9px; align-items:flex-start }
 .trip-map-stops small { display:block; letter-spacing:.09em; font-size:10px; font-weight:600 }
@@ -425,4 +429,21 @@ footer { padding:18px 0; font-size:12px }
   .trip-map-frame.is-riding .osm-map { height:clamp(235px,37svh,370px); }
 }
 
-.demo-boundary{display:block;margin:0 0 .65rem;color:#4c6665;font-size:.75rem;line-height:1.4}
+.demo-boundary,.service-notice{display:block;margin:0 0 .35rem;color:#4c6665;font-size:.82rem;line-height:1.45}
+.incident-panel{display:grid;gap:10px;padding:12px;border:1px solid var(--border-strong);border-radius:12px;background:var(--surface-subtle)}
+.incident-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 8px}
+.incident-head strong{font-size:14px;color:var(--ink)}
+.incident-head small{font-size:12px;color:var(--muted)}
+.incident-panel textarea{display:block;width:100%;min-height:76px;border:1px solid var(--border-strong);border-radius:10px;background:#fff;padding:9px 11px;font:inherit;font-size:14px;color:var(--ink);resize:vertical}
+.incident-gps-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.incident-gps-btn{min-height:44px;font-size:13px;padding:8px 12px}
+.incident-gps-status{font-size:12.5px;color:var(--muted)}
+.incident-error{margin:0;padding:8px 10px;border-radius:9px;background:#fff0df;color:#8a350f;font-size:13px;font-weight:500}
+.incident-saved{margin:0;padding:9px 11px;border-radius:10px;background:var(--ueh-blue-soft);color:var(--ueh-blue);font-size:13px;font-weight:500}
+.incident-actions{display:flex;gap:8px;flex-wrap:wrap}
+.incident-save-btn{flex:1 1 160px;min-height:44px;background:var(--ueh-blue);color:#fff;border-color:var(--ueh-blue)}
+.incident-save-btn:hover{background:#064449;color:#fff}
+.incident-close-btn{min-height:44px}
+@media(max-width:415px){
+  .incident-gps-btn,.incident-save-btn,.incident-close-btn{width:100%}
+}

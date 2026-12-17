@@ -4,26 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#005e69">
-<meta name="description" content="Xem phim giới thiệu CampusLink: đề xuất kết nối các cơ sở UEH từ cửa phòng đến cửa phòng.">
-<title>Giới thiệu CampusLink</title>
-<link rel="stylesheet" href="./intro-replay.css?v=mobile02">
-<link rel="stylesheet" href="./language.css?v=campuslink01">
-<script type="module" src="./src/i18n.js?v=mobile02"></script>
-<script type="module" src="./src/intro-video.js?v=mobile02"></script>
+<meta name="description" content="Giới thiệu Campus Link.">
+<title>Giới thiệu Campus Link</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="./intro-replay.css?v=20261217-campus-link">
+<link rel="stylesheet" href="./language.css?v=20261217-campus-link">
+<script type="module" src="./src/i18n.js?v=20261217-campus-link"></script>
+<script type="module" src="./src/intro-video.js?v=20261217-campus-link"></script>
 </head>
 <body>
 <header class="site-header"><div class="page-width">
-<a href="./" data-no-translate>CampusLink</a>
+<a href="./" data-no-translate>Campus Link</a>
 <a href="./">Trở về trang chủ</a>
 </div></header>
 <main class="intro-screen">
-<div class="screen-heading"><h1>Giới thiệu CampusLink</h1>
+<div class="screen-heading"><h1>Giới thiệu Campus Link</h1>
 </div>
-<video id="intro-video" controls muted playsinline preload="metadata" width="390" height="844" aria-label="Xem phim giới thiệu dự án"></video>
+<video id="intro-video" controls autoplay muted playsinline preload="metadata" width="390" height="844" aria-label="Xem phim giới thiệu dự án"></video>
+<button type="button" id="intro-play" class="launch" hidden>Phát intro</button>
 <noscript><a href="./assets/intro/intro-vi.mp4">Xem phim giới thiệu dự án</a></noscript>
 <p class="screen-hint" hidden></p>
 <a class="launch" id="intro-skip" href="./">Bỏ qua intro</a>
-<a class="launch" data-intro-launch href="./start.html">Bắt đầu hành trình</a>
 </main>
 </body>
 </html>

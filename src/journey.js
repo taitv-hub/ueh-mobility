@@ -1,6 +1,6 @@
 // Kết nối hành trình 3 chặng liền mạch từ cửa phòng đi đến cửa phòng đích cho cả hai chiều E ↔ A.
 import { stations, parking, vehicles } from './data.js';
-import { planCampusRoute } from './campus-nav.js';
+import { planCampusRoute } from './campus-nav.js?v=20261217-campus-link';
 
 const [outbound, additions] = await Promise.all([
   import('./road-samples.js').catch(() => ({ roadSamples: {} })),

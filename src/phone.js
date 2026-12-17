@@ -1,11 +1,11 @@
 import { rooms, stations, parking, campuses } from './data.js';
 import { osmCorridor } from './data/osm-corridor.js';
 import { makeQR } from './qr.js';
-import { indoorMap } from './map.js';
-import { roadFor, flexJourney, scenePanel } from './journey.js';
-import { indoorWorld, playScene } from './scene.js';
+import { indoorMap } from './map.js?v=20261217-campus-link';
+import { roadFor, flexJourney, scenePanel } from './journey.js?v=20261217-campus-link';
+import { indoorWorld, playScene } from './scene.js?v=20261217-campus-link';
 import { setSharedFlexTickets, subscribeFlexFleet, getFlexFleetSnapshot } from './flex-fleet.js';
-import { advance, details, initial, slots } from './phone-flow.js';
+import { advance, details, initial, slots } from './phone-flow.js?v=20261217-campus-link';
 
 const icons = {
   route: '<circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h9a3 3 0 000-6H8a3 3 0 010-6h9"/>',

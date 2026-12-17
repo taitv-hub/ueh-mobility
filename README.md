@@ -1,4 +1,4 @@
-# CampusLink — đề xuất kết nối các cơ sở UEH
+# Campus Link
 
 Bản thử nghiệm VI/EN giữa **Campus A ↔ E**, không đặt xe thật, không điều khiển khóa và không thu thông tin sinh viên. [Ghi chú kiểm thử, dữ liệu mẫu và giới hạn](docs/PREVIEW-20261214.md).
 
@@ -11,15 +11,15 @@ Có thể chạy từ PowerShell ngay tại thư mục này: `.\Mo-UEH-Mobility.
 
 Tùy chọn cho lập trình viên có Node 18+: `node server.js`; kiểm thử `node --test tests/*.test.js`.
 
-## Phần trình diễn CampusLink
+## Phần trình diễn Campus Link
 
-Trang chủ chiếu intro một lần mỗi phiên. Chọn VI hoặc EN rồi bấm xem để mở phiên bản cùng ngôn ngữ, kể cả trên trang video. Nút **Xem intro** luôn tồn tại, kể cả sau khi đã xem hoặc khi dùng khung điện thoại. Nếu bật giảm chuyển động hay trình duyệt không phát được bản tương tác, nút mở trang MP4 có nút phát và hỗ trợ phát trong trang trên điện thoại. Trang đích, vé đã lưu và tên thư mục GitHub không đổi.
+Trang chủ hiển thị giao diện chuyến đi thật trong khung điện thoại dọc. Bấm toàn bộ khung hoặc nhãn **Mở giao diện điện thoại** để xem intro đúng VI/EN, phát tắt tiếng trong điện thoại. Bỏ qua hoặc xem hết sẽ tới chọn phương tiện, điểm đi, phòng đến và bản đồ chuyến. Nếu trình duyệt chặn tự phát hoặc bật giảm chuyển động, dùng **Phát intro** hoặc **Bỏ qua intro**. Hướng dẫn chỉ mở khi bấm.
 
 Mạng cơ sở đầu intro dùng danh sách từ [Kho tri thức UEH](https://hotro.ueh.edu.vn/bai-viet/dia-chi-cac-co-so-cua-ueh-12008). Nền đường và mặt nước từ OpenStreetMap/OpenMapTiles, phân bố nhẹ để đọc trên điện thoại. Chỉ có 144 Phạm Đức Sơn được đánh dấu theo khu vực tuyến phố, không gán tọa độ số nhà. Đây là sơ đồ giới thiệu phạm vi đề xuất, không phải mạng tuyến xe đang hoạt động. [Danh sách điểm đón/trả thí điểm FLEX do DSA công bố](https://dsa.ueh.edu.vn/tin-tuc/ueh-flex-giai-phap-di-chuyen-linh-hoat-mo-rong-ket-noi-giao-thong-xanh-tai-ueh/) là phạm vi riêng tại TP.HCM. Web chỉ mô phỏng đặt xe/các bước thực hiện cho A ↔ E. Xe buýt FLEX và xe đạp điện là hai cách đi, không phải chuyến nhiều phương tiện.
 
 ## Bấm thử
 
-Mở **Tìm chuyến** hoặc **Khung điện thoại**. Chọn phương tiện trước, rồi chọn điểm đi và phòng đến ở cơ sở kia. Ví dụ **UEH FLEX → E302 → A.201 → Xem chuyến**. **Hướng dẫn** chỉ hiện khi bấm; chuyến đang đi được đề nghị tiếp tục.
+Mở khung điện thoại trên trang chủ. Chọn phương tiện trước, rồi chọn điểm đi và phòng đến ở cơ sở kia. Ví dụ **UEH FLEX → E302 → A.201 → Xem chuyến**. Chuyến đang đi được đề nghị tiếp tục.
 
 * **FLEX:** chọn xe và ghế trống trên sơ đồ mẫu. Ghế A/D sát cửa sổ; B/C cạnh lối đi. Giữ ghế, quét vé mẫu hoặc nhập mã, xác nhận xuống xe để xem đường vào phòng.
 * **Xe đạp điện:** chọn xe còn pin, đi bộ ra bãi, dùng mã mẫu hoặc nhập mã, sau đó trả đúng bãi đích. Lượt thuê chỉ kết thúc khi trả thành công.

@@ -1,11 +1,12 @@
-import { showSeatChoice } from './seat-cabin.js';
-import { renderTripView, eta } from './trip-view.js?v=campuslink01';
-import { mountJourneyHelp } from './help-tour.js';
+import { showSeatChoice } from './seat-cabin.js?v=20261217-campus-link';
+import { renderTripView, eta } from './trip-view.js?v=20261217-campus-link';
+import { mountJourneyHelp } from './help-tour.js?v=20261217-campus-link';
 import { roomById, vehicles, parking } from './data.js';
 import { startScanner, stopScanner } from './qr.js';
-import { roadFor } from './journey.js';
-import { mountRoute } from './route-map.js?v=20261214d';
-import { planCampusRoute } from './campus-nav.js';
+import { roadFor } from './journey.js?v=20261217-campus-link';
+import { mountRoute } from './route-map.js?v=20261217-campus-link';
+import { planCampusRoute } from './campus-nav.js?v=20261217-campus-link';
+import { INCIDENTS_KEY, createIncident, restoreIncidents } from './incidents.js?v=20261217-campus-link';
 import {
   STORE_KEY, route, fromCampus, toCampus, fleet, seatLayout, stopsFor, inventory, ticketQR,
   hold, missed, reminderDue, board, alight, selectBike, unlock, reportFault, dock, restore
@@ -31,24 +32,35 @@ const errors = {
   resumed:'Đã tiếp tục chuyến đang đi.',
   other:'Chuyến đã thay đổi ở tab khác. Hãy kiểm tra trước khi tiếp tục.',
   fault:'Đã lưu báo cáo trên thiết bị. Chưa gửi đến bộ phận hỗ trợ. Hãy dừng xe ở nơi an toàn và liên hệ nhân viên tại cơ sở.',
-  replacement:'Đã ghi nhận lỗi trên máy và chọn xe khác tại cùng bãi.',
+  replacement:'Đã chọn xe khác tại cùng bãi. Xe hỏng được đánh dấu trên thiết bị.',
+  incidentDescription:'Nhập mô tả sự cố.',
+  incidentLocation:'Nhập địa điểm gần bạn hoặc chọn lấy vị trí.',
+  incidentRide:'Chỉ báo sự cố khi đang đi xe đạp điện.',
+  incidentStorage:'Chưa lưu được báo cáo. Hãy thử lại trên thiết bị này.',
   scene:'Không mở được 3D. Đang dùng sơ đồ 2D.',
 };
 
 const app=document.querySelector('#app');
 const $=selector=>app.querySelector(selector);
 const query=new URLSearchParams(location.search);
+const preview=query.get('preview')==='1';
 let plan=route(query.get('from'),query.get('to'),query.get('mode'));
 let trip=null, notice='', seat='', busId='', bikeId='', bayId='';
 let scene='2d', access='Thang máy', floor=null, streetView=false;
 let release=()=>{}, current, generation=0, volatile=false, saved;
+let incidentOpen=false, incidentError='', incidentLocationStatus='idle';
+let incidentDraft={description:'',landmark:'',position:null};
+let reports=[];
+try {reports=restoreIncidents(localStorage.getItem(INCIDENTS_KEY));} catch {}
 
 function readStore() {
+  if(preview) return null;
   try { return localStorage.getItem(STORE_KEY); }
   catch { volatile=true; return null; }
 }
 
 function writeStore() {
+  if(preview) return;
   if (volatile) return;
   try {
     if (trip && trip.status!=='done') {
@@ -64,6 +76,8 @@ function writeStore() {
 function resetView() {
   scene='2d'; floor=null; access='Thang máy'; streetView=false;
   seat=''; busId=''; bikeId=''; bayId='';
+  incidentOpen=false; incidentError=''; incidentLocationStatus='idle';
+  incidentDraft={description:'',landmark:'',position:null};
 }
 
 function resume(other=false) {
@@ -102,7 +116,10 @@ function makeView() {
     transportMode:plan.mode,accessPreference:access==='Thang máy'?'lift':'stairs'});
   const activeAccess=nav && !nav.liftAvailable?'Cầu thang':access;
   return {plan,trip,stage,flex,walk,bus,rows,bike,seat,bayId,blocked:bayId==='FULL',room,nav,streetView,
-    floor:floor??room?.floor,scene,access:activeAccess,notice:notice || (volatile?errors.storage:'')};
+    floor:floor??room?.floor,scene,access:activeAccess,notice:notice || (volatile?errors.storage:''),
+    serviceNotice:stage==='plan'?'Chế độ trải nghiệm: thao tác được lưu trên thiết bị, chưa kết nối hệ thống vận hành.':'',
+    incidentOpen,incidentError,incidentLocationStatus,incidentDraft,
+    incident:reports.findLast(r=>r.tripId===trip?.id)||null};
 }
 
 function say(message) {
@@ -161,8 +178,8 @@ async function openScene(ctx,id) {
   };
   try {
     await load3d();
-    const {indoorWorld}=await import('./scene.js');
-    const {mountWebGLScene}=await import('./scene-webgl.js');
+    const {indoorWorld}=await import('./scene.js?v=20261217-campus-link');
+    const {mountWebGLScene}=await import('./scene-webgl.js?v=20261217-campus-link');
     if (generation!==id) return;
     const host=$('.playback');
     if (!host) return;
@@ -184,6 +201,10 @@ function render({editor=false,focus='',jump=false}={}) {
   const id=++generation;
   current=makeView();
   app.innerHTML=renderTripView(current);
+  if ($('#incident-description')) $('#incident-description').value=incidentDraft.description;
+  if ($('#incident-location')) $('#incident-location').value=incidentDraft.landmark;
+  if ($('#incident-point') && incidentDraft.category) $('#incident-point').value=incidentDraft.category;
+  if ($('[data-action=incidentGPS]')) $('[data-action=incidentGPS]').disabled=incidentLocationStatus==='requesting';
   if ($('.picker')) $('.picker').open=editor;
   const action=$('.primary').dataset.action;
   mountJourneyHelp({action});
@@ -224,6 +245,37 @@ function handle(a,v='') {
   if (dirty()) return;
   if (missed(trip)) {tick(); return;}
   notice='';
+  if (a.startsWith('incident') && trip?.mode==='ebike' && trip.status==='riding') {
+    if (a==='incidentOpen') {incidentOpen=true;incidentError='';render({focus:'#incident-description'});return;}
+    if (a==='incidentClose') {incidentOpen=false;render({focus:'[data-action=incidentOpen]'});return;}
+    incidentDraft.description=$('#incident-description')?.value||'';
+    incidentDraft.landmark=$('#incident-location')?.value||'';
+    incidentDraft.category=$('#incident-point')?.value||'';
+    if (a==='incidentGPS') {
+      const tripId=trip.id;
+      incidentLocationStatus='requesting';render();
+      const update=(position)=>{
+        if(trip?.id!==tripId||trip.status!=='riding') return;
+        incidentDraft.position=position;
+        incidentLocationStatus=position?'ready':'denied';render();
+      };
+      if (!navigator.geolocation) update(null);
+      else navigator.geolocation.getCurrentPosition(p=>update({latitude:p.coords.latitude,longitude:p.coords.longitude,accuracy:p.coords.accuracy}),()=>update(null),{timeout:10000,maximumAge:60000});
+      return;
+    }
+    if (a==='incidentSave') {
+      const result=createIncident(trip,incidentDraft);
+      if(!result.ok) {incidentError=errors[result.error];render();return;}
+      try {
+        const latest=restoreIncidents(localStorage.getItem(INCIDENTS_KEY));
+        const next=[...latest,result.report].slice(-50);
+        localStorage.setItem(INCIDENTS_KEY,JSON.stringify(next));reports=next;
+        incidentOpen=false;incidentError='';render({focus:'[data-action=incidentOpen]'});
+      } catch {incidentError=errors.incidentStorage;render();}
+      return;
+    }
+    return;
+  }
   if (a==='cancel' && current.walk) { clearTrip(); render({jump:true}); return; }
   if (a==='newTrip' && current.stage==='done') {
     clearTrip();
@@ -273,7 +325,7 @@ function handle(a,v='') {
   if (a==='view' && ['2d','3d'].includes(v)) {
     scene=v;render({focus:'[data-scene-mode][aria-pressed=true]'});return;
   }
-  if (a==='fault') return commit(reportFault(trip),current.walk?errors.replacement:errors.fault);
+  if (a==='fault' && current.walk) return commit(reportFault(trip),errors.replacement);
   if (a==='camera' && current.walk) {
     const id=generation;
     const bus=$('#boardingBus')?.value;
@@ -302,11 +354,16 @@ app.addEventListener('click',event=>{
 app.addEventListener('change',event=>{
   if (dirty()) return;
   const {id,value}=event.target;
+  if(id==='incident-point') {incidentDraft.category=value;return;}
   if (id==='access') {access=value;render({focus:'#access'});return;}
   if (id==='lot') {bayId=value;notice='';render({focus:'#lot'});return;}
   if (trip || !['origin','room'].includes(id)) return;
   plan=route(id==='origin'?value:plan.origin,id==='room'?value:plan.room,plan.mode);
   resetView();render({editor:true,focus:'#'+id});
+});
+app.addEventListener('input',event=>{
+  if(event.target.id==='incident-description') incidentDraft.description=event.target.value;
+  if(event.target.id==='incident-location') incidentDraft.landmark=event.target.value;
 });
 app.addEventListener('toggle',e=>{if(e.target.matches('.entry-method')&&!e.target.open) stopScanner();},true);
 app.addEventListener('keydown',e=>{
@@ -331,7 +388,7 @@ if (query.get('demo')==='1' && !trip && roomById(plan.origin)) {
   const id=generation;
   try {
     await load3d();
-    const {openContinuous}=await import('./continuous.js');
+    const {openContinuous}=await import('./continuous.js?v=20261217-campus-link');
     if (generation===id) openContinuous({origin:roomById(plan.origin),destination:roomById(plan.room),mode:plan.mode});
   } catch {say(errors.scene);}
 }

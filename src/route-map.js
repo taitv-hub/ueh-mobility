@@ -231,7 +231,7 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
   for (const seg of activeRide ? [] : [walkStartCoords, walkEndCoords]) {
     if (seg.length >= 2) {
       L.polyline(seg.map(ll), { dashArray: '4 7', color: '#c95119', weight: 4 })
-        .bindTooltip('Đoạn đi bộ nối tòa nhà ↔ cổng / điểm đón (mô phỏng chưa khảo sát thực địa)')
+        .bindTooltip('Đi bộ')
         .addTo(map);
     }
   }
@@ -315,6 +315,14 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
         markers.set(v.id,marker);
       }
       marker.setLatLng(pos).setZIndexOffset(chosen?220:110);
+      if(chosen && !activeRide) {
+        const first=map.latLngToContainerPoint(ll(a)),last=map.latLngToContainerPoint(ll(b));
+        const nearStart=pt.distanceTo(first)<90,nearEnd=pt.distanceTo(last)<90;
+        const stopCampus=nearStart?startCampus:nearEnd?endCampus:null;
+        const anchor=stopCampus==='E'?-18:stopCampus==='A'?52:13;
+        const node=marker.getElement();
+        if(node) node.style.marginTop=-anchor+'px';
+      }
       const node=marker.getElement();
       if (node) {node.hidden=hidden;node.setAttribute('aria-label',v.id);if(activeRide)node.dataset.activeRide='true';}
       if (follow&&chosen&&!riding) map.panTo(pos,{animate:false});

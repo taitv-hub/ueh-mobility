@@ -1,9 +1,9 @@
 import { stations, parking, vehicles } from './data.js';
 import { osmCorridor } from './data/osm-corridor.js';
-import { indoorMap } from './map.js';
-import { roadFor, scenePanel, flexJourney } from './journey.js';
-import { indoorWorld, playScene } from './scene.js';
-import { planCampusRoute } from './campus-nav.js';
+import { indoorMap } from './map.js?v=20261217-campus-link';
+import { roadFor, scenePanel, flexJourney } from './journey.js?v=20261217-campus-link';
+import { indoorWorld, playScene } from './scene.js?v=20261217-campus-link';
+import { planCampusRoute } from './campus-nav.js?v=20261217-campus-link';
 
 const DURATION = [5800, 2100, 8500, 2100, 5300];
 const GROUP = [0, 0, 1, 2, 2];

@@ -6,7 +6,7 @@
 import {
   CAMPUS_A_ELEVATIONS,
   CAMPUS_E_RULES,
-} from './campus-nav.js';
+} from './campus-nav.js?v=20261217-campus-link';
 import { roomsForCampus } from './data.js';
 import { createModelToggle } from './model-toggle.js';
 import { createCampusENeighborhood, loadCampusENeighborhood } from './campus-e-neighborhood.js';
@@ -781,7 +781,7 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
     // preview strip only appears while the open-data neighborhood loads.
     const streetX = (16.5 - 5.1) * SCALE_E;
     const temporaryRoad = new THREE.Mesh(
-      trackGeo(new THREE.BoxGeometry(9.5, 0.14, 96)),
+      trackGeo(new THREE.BoxGeometry(7.5, 0.14, 96)),
       trackMat(new THREE.MeshStandardMaterial({ color: 0x687178, roughness: 0.95 }))
     );
     temporaryRoad.position.set(streetX, -0.15, 4);

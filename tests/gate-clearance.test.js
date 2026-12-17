@@ -3,6 +3,19 @@ import assert from 'node:assert/strict';
 import {CAMPUS_E_RULES, planCampusRoute} from '../src/campus-nav.js';
 import {roomsForCampus} from '../src/data.js';
 
+// Continuous segment/rectangle clipping catches a thin room crossing between samples.
+function entersRoom(a,b,box,inset) {
+  let lo=0,hi=1;
+  for(let axis=0;axis<2;axis++) {
+    const min=box[axis]+inset,max=box[axis+2]-inset,d=b[axis]-a[axis];
+    if(Math.abs(d)<1e-12) {if(a[axis]<=min||a[axis]>=max)return false;continue;}
+    const t1=(min-a[axis])/d,t2=(max-a[axis])/d;
+    lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2));
+    if(hi<=lo+1e-9)return false;
+  }
+  return hi>lo+1e-9;
+}
+
 test('E approaches the gate perpendicular to the frontage after reaching the sidewalk centerline', () => {
   for (const transportMode of ['flex','ebike']) {
     const wp = planCampusRoute({roomId:'E302',transportMode}).waypoints3D;
@@ -22,11 +35,9 @@ test('A and E floor routes do not enter interiors of mapped rooms before reachin
         const rooms = campus === 'E' ? CAMPUS_E_RULES.floorBoxesByFloor(+floor) :
           roomsForCampus(campus).filter(r => r.floor === +floor);
         const inset = campus === 'A' ? .15 : .04;
-        for (let i=1;i<path.length;i++) for (let j=1;j<=30;j++) {
-          const [x,y] = path[i].map((n,k) => path[i-1][k] + (n-path[i-1][k])*j/30);
+        for (let i=1;i<path.length;i++) {
           for (const r of rooms) {
-            const [a,b,c,d] = r.box;
-            assert(!(x>a+inset && x<c-inset && y>b+inset && y<d-inset),
+            assert(!entersRoom(path[i-1],path[i],r.box,inset),
               `${room.id}: route enters ${r.id} on floor ${floor}`);
           }
         }

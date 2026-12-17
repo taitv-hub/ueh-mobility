@@ -1,6 +1,6 @@
 import { rooms, stations, parking } from './data.js';
 import { STORE_KEY, restore } from './mobility.js';
-import { consumeHelpHandoff } from './help-tour.js';
+import { consumeHelpHandoff } from './help-tour.js?v=20261217-campus-link';
 
 const vi={
   introTitle:'Campus Link', introCopy:'Tra cứu chuyến đi và chỉ đường đến phòng học.',
@@ -13,7 +13,7 @@ const vi={
   originPlaceholder:'Chọn điểm xuất phát', destPlaceholder:'Chọn phòng đến', chooseOrigin:'Chọn điểm đi trước',
   nodeFlex:'Trạm FLEX', nodeBike:'Bãi xe điện', noOrigin:'Chọn điểm đi để xem các phòng đến phù hợp.',
   classroom:'Phòng học', room:'Phòng', active:'Tiếp tục chuyến đang đi trước khi chọn chuyến mới.',
-  disclaimer:'Dữ liệu minh họa. Không đặt hoặc mở khóa xe thật.', docTitle:'Bắt đầu chuyến | CampusLink',
+  disclaimer:'', docTitle:'Bắt đầu chuyến | Campus Link',
   help:'Hướng dẫn', closeTip:'Đóng', modeTip:'Chọn FLEX để đi xe buýt hoặc Xe đạp điện để tự đi. Sau đó bạn sẽ chọn điểm đi và phòng đến.',
   routeTip:'Chọn phòng hoặc trạm xuất phát. Bạn sẽ thấy danh sách phòng ở cơ sở còn lại. Bấm Xem chuyến để mở bản đồ.'
 };
@@ -28,7 +28,7 @@ const en={
   originPlaceholder:'Choose a starting point', destPlaceholder:'Choose a room', chooseOrigin:'Choose a starting point first',
   nodeFlex:'FLEX stop', nodeBike:'E-bike bay', noOrigin:'Choose a starting point to see rooms at the other campus.',
   classroom:'Classroom', room:'Room', active:'Continue your active trip before starting a new one.',
-  disclaimer:'Demo only. No real booking or bike unlocking.', docTitle:'Start a trip | CampusLink',
+  disclaimer:'', docTitle:'Start a trip | Campus Link',
   help:'Help', closeTip:'Close', modeTip:'Pick FLEX for a shuttle or E-bike to ride yourself. Next, choose where to start and which room to visit.',
   routeTip:'Choose a room or stop to start from. The list shows rooms on the other campus. Select See trips to open the map.'
 };
@@ -158,5 +158,5 @@ $('#close-tip').addEventListener('click',()=>{helpOpen=false;render();$('#wizard
 window.addEventListener('pageshow',()=>{updateActive(copy());if(plan.mode)updateRouteControls();});
 window.addEventListener('popstate',()=>{plan=stateFromUrl();render(true);});
 window.addEventListener('storage',e=>{if(e.key===STORE_KEY||e.key===null)render();});
-new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+document.addEventListener('campuslink:language',()=>render());
 render();

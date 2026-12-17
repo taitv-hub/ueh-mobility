@@ -78,7 +78,7 @@ export const CAMPUS_E_RULES = {
     flex: {
       id: 'E_FLEX_STOP',
       label: 'Trạm FLEX E (06 Phan Kế Bính)',
-      localPath: [[14.1, 7.2], [15.4, 7.2], [15.4, 9.8], [18.6, 9.8]],
+      localPath: [[14.1,7.2],[14.828,7.2],[14.828,22.059],[3.154,21.865],[1.505,21.767],[-14.308,21.588]],
       lonLatPath: [
         [106.69888, 10.7898],
         [106.699142, 10.790083],
@@ -90,12 +90,12 @@ export const CAMPUS_E_RULES = {
     ebike: {
       id: 'E_BIKE_BAY',
       label: 'Bãi xe đạp điện E-P1 (cổng 54 Nguyễn Văn Thủ)',
-      localPath: [[14.1, 7.2], [15.0, 7.2], [15.0, 6.6]],
+      localPath: [[14.1,7.2],[14.828,7.2],[14.828,6.6]],
       lonLatPath: [
         [106.69893, 10.78975],
         [106.69888, 10.7898],
       ],
-      distanceM: 18,
+      distanceM: 4,
       note: 'Bãi xe đạp điện E-P1 đặt sát cổng 54 Nguyễn Văn Thủ (vị trí bãi mô phỏng).',
     },
   },
@@ -227,17 +227,18 @@ export const CAMPUS_A_CORES = {
   A_LIFT: {
     id: 'A_LIFT',
     kind: 'lift',
-    point: [26.15, 21.8],
-    access: [24.8, 21.8],
+    // North-facing landing, not the solid west jamb of the reconstructed shaft.
+    point: [27.5, 24.05],
+    access: [27.5, 25.1],
     floors: [0, 1, 2, 3],
     planLabels: { 0: 'Thang máy', 1: 'Thang máy', 2: 'Thang máy', 3: 'Thang máy' },
-    label: 'Thang máy (tây giếng trời nhỏ)',
+    label: 'Thang máy (phía Bắc giếng trời nhỏ)',
   },
   A_STAIR_SOUTH: {
     id: 'A_STAIR_SOUTH',
     kind: 'stairs',
-    point: [36.5, 3.8],
-    accessByFloor: { 0: [35.2, 4.6], 1: [36.5, 6.8], 2: [36.5, 6.8], 3: [35.2, 6.8] },
+    point: [36.5, 5.8],
+    accessByFloor: { 0: [36.5, 6.8], 1: [36.5, 6.8], 2: [36.5, 6.8], 3: [36.5, 6.8] },
     floors: [0, 1, 2, 3],
     planLabels: { 0: 'CT4 (Sảnh 2)', 1: 'CT4', 2: 'CT4', 3: 'CT2 (Sảnh S1)' },
     label: 'Cầu thang trung tâm mặt NĐC',
@@ -278,6 +279,7 @@ function buildCampusAFloorNodes(floor) {
     W_LIFT: [24.8, 21.8],
     W_N: [24.8, 25.1],
     W_CT1: [24.8, 37.8],
+    N_LIFT: [27.5,25.1],
     CW_S: [39.72, 6.8],
     CW_DOOR201: [39.72, 11.2],
     CW_N: [39.72, 25.1],
@@ -295,7 +297,8 @@ function buildCampusAFloorNodes(floor) {
     ['W_MID', 'W_LIFT'],
     ['W_LIFT', 'W_N'],
     ['W_N', 'W_CT1'],
-    ['W_N', 'CN_203'],
+    ['W_N', 'N_LIFT'],
+    ['N_LIFT', 'CN_203'],
     ['CN_203', 'CN_114'],
     ['CN_114', 'CW_N'],
     ['CW_N', 'CN_E'],
@@ -313,23 +316,16 @@ function buildCampusAFloorNodes(floor) {
     // Tầng trệt: Cổng 59C NĐC -> Sảnh 2 -> hành lang; Cổng 17 PNT / Bãi A-P1 -> Sảnh 1 / lối PNT
     nodes.GATE_NDC = [25.5, -2.5];
     nodes.LOBBY_S2 = [25.5, 3.8];
-    nodes.STAIR_S_GF = [35.2, 4.6];
-    nodes.LOBBY_S1 = [12.0, 3.8];
-    nodes.PNT_PORCH_S = [-0.6, 3.8];
-    nodes.GATE_PNT = [-0.6, 37.8];
+    nodes.LOBBY_TURN = [25.5,6.8];
+    nodes.GATE_PNT = [-0.8, 37.8];
     nodes.BIKE_BAY_AP1 = [2.2, 37.8];
-    nodes.REAR_LINK = [24.8, 39.2];
     edges.push(
       ['GATE_NDC', 'LOBBY_S2'],
       ['LOBBY_S2', 'W_S'],
-      ['LOBBY_S2', 'STAIR_S_GF'],
-      ['STAIR_S_GF', 'CS_W'],
-      ['LOBBY_S2', 'LOBBY_S1'],
-      ['LOBBY_S1', 'PNT_PORCH_S'],
-      ['PNT_PORCH_S', 'GATE_PNT'],
+      ['LOBBY_S2', 'LOBBY_TURN'],
+      ['LOBBY_TURN', 'CS_W'],
       ['GATE_PNT', 'BIKE_BAY_AP1'],
-      ['BIKE_BAY_AP1', 'REAR_LINK'],
-      ['REAR_LINK', 'W_CT1']
+      ['BIKE_BAY_AP1', 'W_CT1']
     );
   } else if (floor === 2) {
     // Lầu 2: hành lang mặt trước nối sang A.217
@@ -409,6 +405,7 @@ function dijkstraIndices(n, startIdx, endIdx, weightFn) {
       }
     }
   }
+  if (!Number.isFinite(dist[endIdx])) return [];
   const out = [];
   for (let cur = endIdx; cur >= 0; cur = prev[cur]) {
     out.push(cur);
@@ -656,7 +653,8 @@ function planCampusARoute(room, direction, isFlex, wantLift, forceStairs, forceL
       ]
     : [
         campusALocalToLonLat([2.2, 37.8]),
-        parking.A.lonLat,
+        // The street pin is approximate; do not connect it diagonally through OCB.
+        campusALocalToLonLat([-0.8,37.8]),
       ];
 
   const candidateCoreIds = forceLift
@@ -701,23 +699,25 @@ function planCampusARoute(room, direction, isFlex, wantLift, forceStairs, forceL
   // Dựng tọa độ 3D theo hệ mét Campus A (X, Y, Z_up)
   const z0 = CAMPUS_A_ELEVATIONS[0];
   const zF = CAMPUS_A_ELEVATIONS[room.floor];
-  const waypoints3D = [];
-  if (direction === 'from_room') {
-    for (const [x, y] of pathsByFloor[room.floor]) waypoints3D.push([x, y, zF]);
-    waypoints3D.push([best.core.point[0], best.core.point[1], (zF + z0) / 2]);
-    for (const [x, y] of pathsByFloor[0]) waypoints3D.push([x, y, z0]);
-  } else {
-    for (const [x, y] of pathsByFloor[0]) waypoints3D.push([x, y, z0]);
-    waypoints3D.push([best.core.point[0], best.core.point[1], (zF + z0) / 2]);
-    for (const [x, y] of pathsByFloor[room.floor]) waypoints3D.push([x, y, zF]);
+  // Build the ascending route once so the return follows exactly the same landings.
+  const ascending=best.groundSeg.map(([x,y])=>[x,y,z0]);
+  for(let f=1;f<=room.floor;f++) {
+    const zPrev=CAMPUS_A_ELEVATIONS[f-1],zNext=CAMPUS_A_ELEVATIONS[f];
+    if(best.core.id==='A_STAIR_SOUTH') {
+      const mid=(zPrev+zNext)/2;
+      ascending.push([35.45,5.8,zPrev],[35.45,2.95,mid],[37.65,2.95,mid],
+        [37.65,5.8,zNext],[36.5,5.8,zNext]);
+    } else ascending.push([best.core.point[0],best.core.point[1],zNext]);
   }
+  ascending.push(...best.upperSeg.slice(1).map(([x,y])=>[x,y,zF]));
+  const waypoints3D=direction==='from_room'?ascending.reverse():ascending;
 
   const floorCoreTag = best.core.planLabels[room.floor] || best.core.label;
   const gfCoreTag = best.core.planLabels[0] || best.core.label;
   const coreDisplay =
     best.core.kind === 'lift'
-      ? 'Thang máy (tây giếng trời nhỏ)'
-      : `${best.core.label} (${gfCoreTag === floorCoreTag ? floorCoreTag : `${gfCoreTag} → ${floorCoreTag}`})`;
+      ? 'Thang máy (phía Bắc giếng trời nhỏ)'
+      : `${best.core.label} (${gfCoreTag === floorCoreTag ? floorCoreTag : direction==='from_room'?`${floorCoreTag} → ${gfCoreTag}`:`${gfCoreTag} → ${floorCoreTag}`})`;
 
   const steps =
     direction === 'from_room'
@@ -752,6 +752,8 @@ function planCampusARoute(room, direction, isFlex, wantLift, forceStairs, forceL
     coreLabel: coreDisplay,
     usedLift: best.core.kind === 'lift',
     liftAvailable: true,
+    entranceHasSteps:isFlex,
+    accessibilityNote:isFlex?'Cổng 59C có bậc. Lối 17 Phạm Ngọc Thạch có dốc; chưa xác minh toàn tuyến không bậc.':'Lối 17 Phạm Ngọc Thạch có dốc; chưa xác minh toàn tuyến không bậc.',
     fallbackReason: '',
     gateLabel: entryLabel,
     endpointLabel,
