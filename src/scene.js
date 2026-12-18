@@ -149,7 +149,7 @@ function buildCampusAWorld(room, nav, mode, direction) {
   }
 
   const isFlex = mode === 'flex';
-  const entryName = isFlex ? 'Cổng 59C NĐC' : 'Bãi A-P1 (17 PNT)';
+  const entryName = isFlex ? 'Cổng 59C NĐC' : 'Bãi A-P1 · 3 Công trường Quốc Tế';
   const labels =
     direction === 'to_room'
       ? [entryName, 'Sảnh trệt A', nav.coreLabel, `Hành lang ${room.floorLabel}`, room.door]

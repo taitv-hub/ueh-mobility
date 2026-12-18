@@ -9,6 +9,7 @@ import {
 } from './campus-nav.js?v=20261217-campus-link';
 import { roomsForCampus } from './data.js';
 import { createModelToggle } from './model-toggle.js';
+import { addBikeBay } from './bay-scene.js';
 import { createCampusENeighborhood, loadCampusENeighborhood } from './campus-e-neighborhood.js';
 import { CAMPUS_E_STOREY_HEIGHT, buildCampusEJointBacking, campusEStoreyPlacement } from './campus-e-stack.js';
 
@@ -243,6 +244,74 @@ function makeWalkerMesh() {
   return group;
 }
 
+function makeAmbientCarMesh(colorHex, trackGeo, trackMat) {
+  const group = new THREE.Group();
+  const bodyMat = trackMat(new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.42, metalness: 0.14 }));
+  const cabinMat = trackMat(new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.46, metalness: 0.1 }));
+  const glassMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x26444c, roughness: 0.18, metalness: 0.35 }));
+  const tireMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x1a2022, roughness: 0.88 }));
+  const rimMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xc2ccd0, roughness: 0.35, metalness: 0.6 }));
+  const headMat = trackMat(new THREE.MeshBasicMaterial({ color: 0xf7f2d0 }));
+  const tailMat = trackMat(new THREE.MeshBasicMaterial({ color: 0xd94b34 }));
+
+  // Forward along +Z
+  const lower = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.76, 0.56, 3.88)), bodyMat);
+  lower.position.set(0, 0.52, 0);
+  const cabin = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.52, 0.54, 2.08)), cabinMat);
+  cabin.position.set(0, 1.04, -0.18);
+  const windshield = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.42, 0.42, 2.12)), glassMat);
+  windshield.position.set(0, 1.03, -0.18);
+  const sideGlass = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.55, 0.38, 1.72)), glassMat);
+  sideGlass.position.set(0, 1.04, -0.2);
+
+  group.add(lower, cabin, windshield, sideGlass);
+
+  for (const lx of [-0.62, 0.62]) {
+    const hl = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.28, 0.14, 0.06)), headMat);
+    hl.position.set(lx, 0.56, 1.94);
+    const tl = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.28, 0.14, 0.06)), tailMat);
+    tl.position.set(lx, 0.58, -1.94);
+    group.add(hl, tl);
+  }
+
+  const wheels = [];
+  for (const wx of [-0.82, 0.82]) {
+    for (const wz of [-1.22, 1.22]) {
+      const wheel = new THREE.Group();
+      wheel.position.set(wx, 0.30, wz);
+      const tire = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.30, 0.30, 0.22, 12)), tireMat);
+      tire.rotation.z = Math.PI / 2;
+      const hub = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.16, 0.16, 0.24, 10)), rimMat);
+      hub.rotation.z = Math.PI / 2;
+      wheel.add(tire, hub);
+      group.add(wheel);
+      wheels.push(wheel);
+    }
+  }
+  group.userData = { wheels };
+  return group;
+}
+
+function makeAmbientSidewalkWalker(shirtColor, trackGeo, trackMat) {
+  const group = new THREE.Group();
+  const legMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x223339, roughness: 0.82 }));
+  const shirtMat = trackMat(new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.68 }));
+  const skinMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xd9a27c, roughness: 0.78 }));
+
+  const leftLeg = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.16, 0.68, 0.18)), legMat);
+  leftLeg.position.set(-0.11, 0.34, 0);
+  const rightLeg = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.16, 0.68, 0.18)), legMat);
+  rightLeg.position.set(0.11, 0.34, 0);
+  const torso = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.42, 0.58, 0.24)), shirtMat);
+  torso.position.set(0, 0.96, 0);
+  const head = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.16, 10, 8)), skinMat);
+  head.position.set(0, 1.42, 0);
+
+  group.add(leftLeg, rightLeg, torso, head);
+  group.userData = { leftLeg, rightLeg };
+  return group;
+}
+
 function makeFlexBusMesh() {
   const group = new THREE.Group();
   const bodyMat = new THREE.MeshStandardMaterial({ color: 0x005e69, roughness: 0.45 });
@@ -462,7 +531,7 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
     ${inspect && controls ? '<button type="button" data-zoom="in" aria-label="Phóng to">+</button><button type="button" data-zoom="out" aria-label="Thu nhỏ">−</button>' : ''}
     ${isCampusA ? `<button type="button" data-load-glb aria-pressed="false">Hiện bối cảnh 3D</button>` : ''}
     <span class="scene-status-chip" role="status" data-scene-status>${
-      isCampusA ? 'Đang tải mô hình Cơ sở A…' : isCampusE ? 'Đang tải mô hình nhẹ Cơ sở E…' : 'WebGL 3D · Xe xung quanh mô phỏng'
+      isCampusA ? 'Đang tải mô hình Cơ sở A…' : isCampusE ? 'Đang tải mô hình nhẹ Cơ sở E…' : 'WebGL 3D · Bối cảnh giao thông'
     }</span>
     ${inspect ? '<p id="model-gesture-help" class="scene-gesture">Kéo để xoay. Chụm hai ngón để thu phóng; kéo hai ngón để dịch góc nhìn.</p>' : ''}`;
 
@@ -525,6 +594,13 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.62;
     scene.add(ground);
+    if(world.baySnapshot) {
+      addBikeBay(THREE,scene,world.baySnapshot,{
+        toWorld:([x,y],h=0)=>campusAToThreeVec([x,y,-.55+h]),trackGeo,trackMat,
+      });
+      host.dataset.bayId=world.baySnapshot.id;
+      host.dataset.bayFree=world.baySnapshot.docks??'unknown';
+    }
 
     // Đánh dấu khối sáng nhẹ tại đúng phòng đích (ví dụ A.201)
     const r = world.room;
@@ -542,23 +618,27 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
     const rVis = buildRouteVisuals(routeVisualHolder, routePoints, 0.22);
     activeArrows = rVis.arrows;
 
-    // Xe mô phỏng chạy trên Nguyễn Đình Chiểu (Y_plan ≈ -7.5) & Phạm Ngọc Thạch (X_plan ≈ -6.5)
-    for (let k = 0; k < 4; k++) {
-      const car = new THREE.Group();
-      const cBody = new THREE.Mesh(
-        trackGeo(new THREE.BoxGeometry(3.8, 1.3, 1.8)),
-        trackMat(new THREE.MeshStandardMaterial({ color: k % 2 === 0 ? 0x005e69 : 0xd9753b, roughness: 0.5 }))
-      );
-      cBody.position.y = 0.7;
-      car.add(cBody);
+    // Xe mô phỏng hai chiều đúng làn trên Nguyễn Đình Chiểu & Phạm Ngọc Thạch + người đi bộ vỉa hè
+    const aCarSpecs = [
+      { axis: 'x', fixed: CAMPUS_A_CENTER[1] - (-7.2), min: -65, max: 65, speed: 7.4, dir: -1, phase: 0.1, color: 0x0f6772 },
+      { axis: 'x', fixed: CAMPUS_A_CENTER[1] - (-10.6), min: -65, max: 65, speed: 8.6, dir: 1, phase: 0.62, color: 0xd9753b },
+      { axis: 'z', fixed: -5.8 - CAMPUS_A_CENTER[0], min: -45, max: 55, speed: 6.8, dir: -1, phase: 0.25, color: 0x2b5d6b },
+      { axis: 'z', fixed: -9.4 - CAMPUS_A_CENTER[0], min: -45, max: 55, speed: 7.9, dir: 1, phase: 0.78, color: 0x4b746f },
+    ];
+    for (const sp of aCarSpecs) {
+      const car = makeAmbientCarMesh(sp.color, trackGeo, trackMat);
       scene.add(car);
-      if (k < 2) {
-        const zThree = CAMPUS_A_CENTER[1] - (-7.2 - k * 2.4);
-        ambientMovers.push({ obj: car, axis: 'x', fixed: zThree, min: -65, max: 65, speed: 7 + k * 1.5, dir: -1, y: -0.5 });
-      } else {
-        const xThree = -6.8 - (k - 2) * 2.4 - CAMPUS_A_CENTER[0];
-        ambientMovers.push({ obj: car, axis: 'z', fixed: xThree, min: -45, max: 55, speed: 6.5, dir: k === 2 ? 1 : -1, y: -0.5 });
-      }
+      ambientMovers.push({ obj: car, ...sp, y: -0.5 });
+    }
+    const aWalkerSpecs = [
+      { axis: 'x', fixed: CAMPUS_A_CENTER[1] - (-3.8), min: -34, max: 30, speed: 1.25, dir: 1, phase: 0.18, color: 0x005e69 },
+      { axis: 'x', fixed: CAMPUS_A_CENTER[1] - (-4.2), min: -34, max: 30, speed: 1.15, dir: -1, phase: 0.72, color: 0xd9753b },
+      { axis: 'z', fixed: -3.2 - CAMPUS_A_CENTER[0], min: -16, max: 20, speed: 1.2, dir: -1, phase: 0.44, color: 0x3f6e62 },
+    ];
+    for (const wp of aWalkerSpecs) {
+      const walker = makeAmbientSidewalkWalker(wp.color, trackGeo, trackMat);
+      scene.add(walker);
+      ambientMovers.push({ obj: walker, ...wp, y: -0.45 });
     }
 
     const floorGroups = new Map();
@@ -582,7 +662,8 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
       const showModel = camMode === 'overview' && (aMeshAvailable || detailedModel);
       const detailed = Boolean(showModel && detailedModel);
       architectureGroup.visible = Boolean(showModel && !detailed);
-      contextGroup.visible = Boolean(showModel && !detailed);
+      contextGroup.visible = Boolean(!detailed && (showModel || world.baySnapshot && walkerY<1));
+      if(contextGroup.visible && world.baySnapshot)showExtraContext();
       if (detailedModel) detailedModel.visible = detailed;
       ground.visible = !detailed;
       routeSchematic.visible = !showModel;
@@ -613,6 +694,8 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
       }
     };
 
+    const activeFloorA = world.room.floor;
+    const floorTintA = [0x8b9ea4, 0x95a8ae, 0x8ea2a8, 0x99acb1, 0x7e9298];
     loadCampusAArchitecture()
       .then(arch => {
         if (disposed) return;
@@ -620,13 +703,22 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
         for (const [bKey, items] of arch.entries()) {
           const holder = new THREE.Group();
           const isFloor = bKey.startsWith('floor-');
+          const floorIdx = isFloor ? Number(bKey.split('-')[1]) : -1;
+          const isActiveFloor = isFloor && floorIdx === activeFloorA;
           const isShell = bKey === 'shell';
+          const tintHex = isActiveFloor
+            ? 0xc6bba8
+            : isFloor
+              ? floorTintA[floorIdx % floorTintA.length]
+              : isShell
+                ? 0x738892
+                : 0x839798;
           for (const { geo, rgb, opacity } of items) {
             const mat = trackMat(
               new THREE.MeshStandardMaterial({
                 color: new THREE.Color(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255)
-                  .lerp(new THREE.Color(isFloor ? 0x9daeb4 : isShell ? 0x738892 : 0x839798), 0.38),
-                roughness: 0.78,
+                  .lerp(new THREE.Color(tintHex), isActiveFloor ? 0.48 : 0.38),
+                roughness: isActiveFloor ? 0.72 : 0.80,
                 metalness: 0.04,
                 transparent: opacity < 0.99,
                 opacity,
@@ -724,6 +816,13 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
     const DAE_YAW = 0;
     const toEMeters = ([lx, lyHeight, lz]) =>
       new THREE.Vector3((lx - 5.1) * SCALE_E, (lyHeight / 2.4) * FLOOR_STEP_M + 0.16, (lz - 3.6) * SCALE_E);
+    if(world.baySnapshot) {
+      addBikeBay(THREE,scene,world.baySnapshot,{
+        toWorld:([x,z],h=0)=>toEMeters([x,h,z]),trackGeo,trackMat,
+      });
+      host.dataset.bayId=world.baySnapshot.id;
+      host.dataset.bayFree=world.baySnapshot.docks??'unknown';
+    }
 
     routePoints = world.nav.waypoints3D.map(toEMeters);
     actor = makeWalkerMesh();
@@ -739,9 +838,11 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
       const slabD = (f === 0 ? 9.0 : 7.4) * SCALE_E;
       const slabCx = ((f === 0 ? 6.45 : 5.1) - 5.1) * SCALE_E;
       const slabCz = ((f === 0 ? 4.4 : 3.6) - 3.6) * SCALE_E;
+      const isActiveE = f === world.room.floor;
+      const slabColor = isActiveE ? 0xc2b9a8 : f % 2 === 0 ? 0x96a9ae : 0xa3b4b7;
       const slab = new THREE.Mesh(
         trackGeo(new THREE.BoxGeometry(slabW, 0.22, slabD)),
-        trackMat(new THREE.MeshStandardMaterial({ color: 0x9baeb3, roughness: 0.85 }))
+        trackMat(new THREE.MeshStandardMaterial({ color: slabColor, roughness: 0.85 }))
       );
       slab.position.set(slabCx, y - 0.11, slabCz);
       fg.add(slab);
@@ -809,26 +910,26 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
     }).catch(()=>{
       if (!disposed) host.dataset.campusContextReady='unavailable';
     });
-    for (let k = 0; k < 4; k++) {
-      const car = new THREE.Group();
-      const cBody = new THREE.Mesh(
-        trackGeo(new THREE.BoxGeometry(1.75, 1.2, 3.6)),
-        trackMat(new THREE.MeshStandardMaterial({ color: k % 2 === 0 ? 0x005e69 : 0xf26f33, roughness: 0.5 }))
-      );
-      cBody.position.y = 0.68;
-      car.add(cBody);
+    const eCarSpecs = [
+      { fixed: streetX - 1.9, min: -42, max: 48, speed: 7.5, dir: 1, phase: 0.15, color: 0x0f6772 },
+      { fixed: streetX - 1.9, min: -42, max: 48, speed: 8.6, dir: 1, phase: 0.65, color: 0x3b6c75 },
+      { fixed: streetX + 1.9, min: -42, max: 48, speed: 7.8, dir: -1, phase: 0.30, color: 0xd9753b },
+      { fixed: streetX + 1.9, min: -42, max: 48, speed: 9.0, dir: -1, phase: 0.82, color: 0x4b746f },
+    ];
+    for (const sp of eCarSpecs) {
+      const car = makeAmbientCarMesh(sp.color, trackGeo, trackMat);
       scene.add(car);
-      const laneX = k < 2 ? streetX - 2.1 : streetX + 2.1;
-      ambientMovers.push({
-        obj: car,
-        axis: 'z',
-        fixed: laneX,
-        min: -42,
-        max: 48,
-        speed: 7.5 + (k % 2) * 1.6,
-        dir: k < 2 ? 1 : -1,
-        y: 0,
-      });
+      ambientMovers.push({ obj: car, axis: 'z', ...sp, y: 0 });
+    }
+    const sidewalkX = (14.85 - 5.1) * SCALE_E;
+    const eWalkerSpecs = [
+      { fixed: sidewalkX - 0.35, min: -34, max: 38, speed: 1.25, dir: 1, phase: 0.22, color: 0x005e69 },
+      { fixed: sidewalkX + 0.35, min: -34, max: 38, speed: 1.18, dir: -1, phase: 0.68, color: 0xd9753b },
+    ];
+    for (const wp of eWalkerSpecs) {
+      const walker = makeAmbientSidewalkWalker(wp.color, trackGeo, trackMat);
+      scene.add(walker);
+      ambientMovers.push({ obj: walker, axis: 'z', ...wp, y: 0 });
     }
 
     let modelFloorRecords = null;
@@ -872,9 +973,10 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
         scene.add(daeRoot);
 
         const palette = {
-          floor: [0x909e9e, 0xc3bbab],
-          slab: [0x83989a, 0xa1b0ac],
-          wall: [0x63828a, 0x769298],
+          floor: [0x8b9a9c, 0xc9beab],
+          floorAlt: [0x95a4a6, 0xc9beab],
+          slab: [0x7e9396, 0xb1bcae],
+          wall: [0x618088, 0x7a969b],
         };
         const records = new Map();
         for (const def of floorDefs) {
@@ -884,10 +986,14 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
           container.position.set(-horizontalCenter[0], placement.y, -horizontalCenter[1]);
           container.scale.y = placement.scaleY;
           const active = Number(def.floor === world.room.floor);
+          const parityPalette = partKind =>
+            partKind === 'floor' && !active && def.floor % 2 === 1
+              ? palette.floorAlt[0]
+              : (palette[partKind] || palette.wall)[active];
           for (const part of def.surfaces) {
             const mat = trackMat(new THREE.MeshStandardMaterial({
-              color: (palette[part.kind] || palette.wall)[active],
-              roughness: 0.94,
+              color: parityPalette(part.kind),
+              roughness: active ? 0.88 : 0.94,
               metalness: 0,
               flatShading: true,
               side: THREE.DoubleSide,
@@ -1102,14 +1208,23 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
     }
     for (const mv of ambientMovers) {
       const span = mv.max - mv.min;
-      const off = ((tSec * mv.speed) % span + span) % span;
+      const phaseOffset = (mv.phase || 0) * span;
+      const off = ((tSec * mv.speed + phaseOffset) % span + span) % span;
       const val = mv.dir > 0 ? mv.min + off : mv.max - off;
       if (mv.axis === 'x') {
         mv.obj.position.set(val, mv.y, mv.fixed);
-        mv.obj.rotation.y = mv.dir > 0 ? 0 : Math.PI;
+        mv.obj.rotation.y = mv.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
       } else {
         mv.obj.position.set(mv.fixed, mv.y, val);
-        mv.obj.rotation.y = mv.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+        mv.obj.rotation.y = mv.dir > 0 ? 0 : Math.PI;
+      }
+      if (mv.obj.userData.wheels) {
+        for (const w of mv.obj.userData.wheels) w.rotation.x = tSec * mv.speed * 2.2;
+      }
+      if (mv.obj.userData.leftLeg) {
+        const legSwing = Math.sin(tSec * mv.speed * 3.8 + phaseOffset) * 0.42;
+        mv.obj.userData.leftLeg.rotation.x = legSwing;
+        mv.obj.userData.rightLeg.rotation.x = -legSwing;
       }
     }
   }
@@ -1228,7 +1343,7 @@ export function mountWebGLScene(host, world, onFinish = () => {}, onPosition) {
   if (seek) {
     seek.oninput = () => {
       progress = Number(seek.value) / 1000;
-      syncActorAndHud(performance.now(), false);
+      syncActorAndHud(performance.now(), camMode==='follow');
     };
     seek.onchange = () => {
       if (progress >= 1) complete();

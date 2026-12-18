@@ -786,13 +786,13 @@ nav a:hover {
 .intro-replay-link::after { content:none; }
 
 .hero-device{min-width:0}
-.phone-entry{display:flex;flex-direction:column;align-items:center;gap:12px;box-sizing:border-box;width:min(100%,352px);margin-inline:auto;color:var(--ueh-blue);text-decoration:none}
-.phone-entry-frame{display:block;width:100%;height:600px;padding:6px;border:1px solid #8aa4a4;border-radius:30px;background:#143739;box-shadow:0 18px 44px #16484c24;overflow:hidden;transition:transform 180ms ease,box-shadow 180ms ease}
-.phone-entry:hover .phone-entry-frame{transform:translateY(-2px);box-shadow:0 22px 48px #16484c33}
-.phone-entry-preview{display:block;width:100%;height:100%;border:0;border-radius:24px;background:#ffffff;pointer-events:none}
+.phone-entry{display:flex;flex-direction:column;align-items:center;gap:12px;box-sizing:border-box;width:min(100%,372px);margin-inline:auto;color:var(--ueh-blue);text-decoration:none}
+.phone-entry-frame{box-sizing:border-box;display:block;width:100%;padding:6px;border:1px solid #8aa4a4;border-radius:32px;background:#143739;box-shadow:0 18px 44px rgba(22,72,76,.16);overflow:hidden;transition:transform 180ms ease,box-shadow 180ms ease}
+.phone-entry:hover .phone-entry-frame{transform:translateY(-2px);box-shadow:0 22px 48px rgba(22,72,76,.22)}
+.phone-entry-preview{display:block;width:100%;height:680px;border:0;border-radius:26px;background:#ffffff;pointer-events:none}
 .phone-entry-label{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;font-size:14.5px;font-weight:600;color:var(--ueh-blue)}
 .phone-entry:hover .phone-entry-label{color:var(--ueh-blue-dark);text-decoration:underline}
-.phone-entry:focus-visible{outline:3px solid #007e8b;outline-offset:4px;border-radius:30px}
+.phone-entry:focus-visible{outline:3px solid #007e8b;outline-offset:4px;border-radius:32px}
 @media(max-width:840px){
   .hero-copy{display:grid;grid-template-columns:minmax(0,1fr)}
   .hero-device{margin-top:20px}
@@ -803,7 +803,7 @@ nav a:hover {
   .hero-actions{margin-top:12px}
   .phone-entry{width:100%;border-radius:14px}
   .phone-entry:focus-visible{border-radius:14px}
-  .phone-entry-frame{padding:0;border:1px solid var(--line);border-radius:14px;background:#ffffff;box-shadow:none;height:clamp(460px,68vh,560px)}
+  .phone-entry-frame{padding:0;border:1px solid var(--line);border-radius:14px;background:#ffffff;box-shadow:none}
   .phone-entry:hover .phone-entry-frame{transform:none;box-shadow:none}
-  .phone-entry-preview{border-radius:13px}
+  .phone-entry-preview{height:clamp(460px,68vh,560px);border-radius:13px}
 }

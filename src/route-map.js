@@ -1,3 +1,4 @@
+import { bayLayouts, bayLocalToLonLat } from './bay-layout.js';
 import { stations, parking, campuses } from './data.js';
 import { osmCorridor } from './data/osm-corridor.js';
 import { getFlexFleetSnapshot, subscribeFlexFleet } from './flex-fleet.js';
@@ -188,8 +189,12 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
   const compactStart = isFlex ? `Đón · ${startCampus}` : parking[startCampus].id;
   const compactEnd = isFlex ? `Xuống · ${endCampus}` : parking[endCampus].id;
   const tipFor = campus => campus==='E' ? {direction:'top',offset:[0,-13]} : {direction:'bottom',offset:[0,13]};
-  pin(a, compactStart, '#005e69', true, tipFor(startCampus));
-  pin(b, compactEnd, '#f26f33', true, tipFor(endCampus));
+  const startPin=pin(a, compactStart, '#005e69', true, tipFor(startCampus));
+  const endPin=pin(b, compactEnd, '#f26f33', true, tipFor(endCampus));
+  if(!isFlex)for(const [marker,campus]of[[startPin,startCampus],[endPin,endCampus]]){
+    const snap=extra.baySnapshots?.[campus];
+    if(snap)marker.bindPopup(snap.dataStatus==='unknown'?'Chưa có dữ liệu':`<b>${snap.id}</b> · ${snap.availableCount} xe sẵn sàng · ${snap.docks} chỗ trả trống`);
+  }
   if (stops.length === 3 && sample.stops?.[1]) {
     pin(sample.stops[1], 'Trạm FLEX V · 115 Trần Quốc Thảo', '#2d6d82', false);
   }
@@ -198,7 +203,7 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
   if (isFlex && !activeRide) {
     pin(campuses.E.gates.NVT.lonLat, 'Cổng E · 54 Nguyễn Văn Thủ', '#3a5a40', false);
     pin(campuses.A.gates.NDC.lonLat, 'Cổng A · 59C Nguyễn Đình Chiểu', '#3a5a40', false);
-    pin(campuses.A.gates.PNT.lonLat, 'Cổng phụ 17 Phạm Ngọc Thạch · Bãi A-P1', '#6b5344', false);
+    pin(campuses.A.gates.PNT.lonLat, 'Cổng phụ 17 Phạm Ngọc Thạch', '#6b5344', false);
   } else if (!isFlex) {
     pin(stations.E.lonLat, 'Trạm FLEX E · 06 Phan Kế Bính', '#2d6d82', false);
     pin(stations.A.lonLat, 'Trạm FLEX A · Đ/d 138B Nguyễn Đình Chiểu', '#2d6d82', false);
@@ -211,21 +216,21 @@ export function mountRoute(sample, mode, stops, done, extra = {}) {
     startCampus === 'E'
       ? isFlex
         ? [campuses.E.lonLat, campuses.E.gates.NVT.lonLat, [106.699142, 10.790083], a]
-        : [campuses.E.lonLat, a]
+        : bayLayouts.E.walkLocal.map(p=>bayLocalToLonLat('E',p))
       : startCampus === 'A'
         ? isFlex
           ? [campuses.A.lonLat, campuses.A.gates.NDC.lonLat, a]
-          : [campuses.A.lonLat, a]
+          : bayLayouts.A.walkLocal.map(p=>bayLocalToLonLat('A',p))
         : [];
   const walkEndCoords =
     endCampus === 'A'
       ? isFlex
         ? [b, campuses.A.gates.NDC.lonLat, campuses.A.lonLat]
-        : [b, campuses.A.lonLat]
+        : bayLayouts.A.walkLocal.slice().reverse().map(p=>bayLocalToLonLat('A',p))
       : endCampus === 'E'
         ? isFlex
           ? [b, [106.699142, 10.790083], campuses.E.gates.NVT.lonLat, campuses.E.lonLat]
-          : [b, campuses.E.lonLat]
+          : bayLayouts.E.walkLocal.slice().reverse().map(p=>bayLocalToLonLat('E',p))
         : [];
 
   for (const seg of activeRide ? [] : [walkStartCoords, walkEndCoords]) {

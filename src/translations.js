@@ -711,3 +711,25 @@ Object.assign(english, {
   'Thu nhỏ': 'Zoom out',
   'Kéo để xoay. Chụm hai ngón để thu phóng; kéo hai ngón để dịch góc nhìn.': 'Drag to rotate. Pinch to zoom; drag with two fingers to pan.',
 });
+Object.assign(english, {
+  'Thiết kế 15 ô':'15 designed spaces',
+  'Dự kiến 25–30 xe; chưa xác nhận mặt bằng':'25–30 bikes proposed; site layout unconfirmed',
+  'Chưa có dữ liệu':'Data unavailable',
+  'Pin mẫu':'Sample battery level',
+  'Chưa có dữ liệu bãi đi.':'Departure bay data unavailable.',
+  'Bãi đi hết xe sẵn sàng.':'No bikes ready at the departure bay.',
+  'Chưa có dữ liệu bãi trả.':'Return bay data unavailable.',
+  'Bãi trả đang đầy. Chờ có chỗ trước khi nhận xe.':'The return bay is full. Wait for an empty space before picking up a bike.',
+  'Chưa có dữ liệu bãi. Chưa thể xác nhận nhận hoặc trả xe.':'Bay data unavailable. Bike pickup or return cannot be confirmed.',
+  'Bãi ngoài trường tại khuôn viên 3 Công trường Quốc Tế. Cổng và vị trí đỗ đề xuất, cần xác nhận.':'Off-campus bay in the precinct at 3 Công trường Quốc Tế. The proposed gate and rack require verification.',
+  'Khuôn viên 3 Công trường Quốc Tế':'Precinct at 3 Công trường Quốc Tế',
+});
+Object.assign(terms, {
+  'khuôn viên 3 Công trường Quốc Tế':'precinct at 3 Công trường Quốc Tế',
+  'lối bãi chưa xác nhận':'bay entrance unverified',
+});
+Object.assign(english, {'Không đặt chỗ hoặc mở khóa xe thật. Dữ liệu bãi chưa kết nối.':'Does not reserve or unlock a real vehicle. Bay data is not connected.','Pin':'Battery'});
+Object.assign(terms, {'Sân trước Cơ sở E':'Campus E front courtyard'});
+Object.assign(english, {'Bãi xe đạp điện E-P1: sân trước, trong cổng trường':'E-bike bay E-P1: front courtyard, inside the campus gate'});
+Object.assign(terms, {'Bãi A-P1: khuôn viên 3 Công trường Quốc Tế':'Bay A-P1: precinct at 3 Công trường Quốc Tế'});
+Object.assign(english, {'Báo lỗi':'Report issue','Bãi A-P1 · 3 Công trường Quốc Tế':'Bay A-P1 · 3 Công trường Quốc Tế'});

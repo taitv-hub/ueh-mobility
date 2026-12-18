@@ -1,8 +1,11 @@
+import { translate } from './i18n.js?v=20261217-campus-link';
+import { createBikeMapCanvas } from './bike-navigation-screen.js';
 import { rooms, stations, parking } from './data.js';
 import { STORE_KEY, restore } from './mobility.js';
 import { consumeHelpHandoff } from './help-tour.js?v=20261217-campus-link';
 
 const vi={
+  bikeIntroTitle:'Xe đạp điện, tự chọn hành trình', chooseBikeOrigin:'Chọn điểm đi',
   introTitle:'Campus Link', introCopy:'Tra cứu chuyến đi và chỉ đường đến phòng học.',
   step1:'Bước 1 / 2', step2:'Bước 2 / 2', modeTitle:'Bạn muốn đi bằng gì?',
   flex:'Xe buýt UEH FLEX', flexCopy:'Xem giờ đón, chọn ghế và quét vé.',
@@ -18,6 +21,7 @@ const vi={
   routeTip:'Chọn phòng hoặc trạm xuất phát. Bạn sẽ thấy danh sách phòng ở cơ sở còn lại. Bấm Xem chuyến để mở bản đồ.'
 };
 const en={
+  bikeIntroTitle:'E-bike, your route', chooseBikeOrigin:'Choose a starting point',
   introTitle:'Campus Link', introCopy:'Find departures and get directions to your classroom.',
   step1:'Step 1 of 2', step2:'Step 2 of 2', modeTitle:'How do you want to travel?',
   flex:'UEH FLEX shuttle', flexCopy:'Check pickup times, pick a seat and scan your ticket.',
@@ -46,6 +50,21 @@ const stateFromUrl=()=>{
 };
 let plan=stateFromUrl();
 let active;
+let bikeViewer, viewerPending=false, viewerGeneration=0;
+async function syncBikeViewer(){
+  const section=$('#ebike-intro'),host=$('#ebike-viewer-host');
+  if(!section||!host)return;
+  section.hidden=plan.mode!=='ebike';
+  if(section.hidden){viewerGeneration++;bikeViewer?.dispose();bikeViewer=null;return;}
+  const options={lang:document.documentElement.lang,mapCanvas:createBikeMapCanvas({...plan,lang:document.documentElement.lang}),disableWebGL:new URLSearchParams(location.search).get('webgl')==='off'};
+  if(bikeViewer){bikeViewer.setLanguage?.(options.lang);bikeViewer.setMapCanvas?.(options.mapCanvas);return;}
+  if(viewerPending)return;
+  const id=++viewerGeneration;viewerPending=true;
+  try{const {mountEbikeViewer}=await import('./ebike-viewer.js');if(id!==viewerGeneration)return;bikeViewer=await mountEbikeViewer(host,options);if(id!==viewerGeneration){bikeViewer?.dispose();bikeViewer=null;}}
+  catch{host.dataset.viewerState='fallback';}
+  finally{viewerPending=false;if(id!==viewerGeneration&&plan.mode==='ebike')queueMicrotask(syncBikeViewer);}
+}
+
 let helpOpen=false;
 try { helpOpen=consumeHelpHandoff(sessionStorage); } catch {}
 function tripURL(trip,guided=false) {
@@ -108,7 +127,7 @@ function render(focus=false) {
     $('#mode-badge').textContent=t[plan.mode];
     pick(start,t.originPlaceholder,['A','E'].map(c=>{
       const stop=(plan.mode==='flex'?stations:parking)[c];
-      return [t.campus+' '+c,[[c,(plan.mode==='flex'?t.nodeFlex:t.nodeBike)+' '+c+' · '+stop.shortAddress],
+      return [t.campus+' '+c,[[c,(plan.mode==='flex'?t.nodeFlex:t.nodeBike)+' '+c+' · '+(t===en?translate(stop.shortAddress):stop.shortAddress)],
         ...[...roomMap.values()].filter(room=>room.campus===c).map(room=>[room.id,roomLabel(room,t)])]];
     }));
     start.value=plan.from;
@@ -119,6 +138,7 @@ function render(focus=false) {
     dest.value=plan.to;
     updateRouteControls();
   }
+  syncBikeViewer();
   if (focus) {
     (plan.mode?$('#route-title'):$('#intro-title')).focus({preventScroll:true});
     window.scrollTo(0,0);
@@ -131,6 +151,7 @@ for (const b of document.querySelectorAll('[data-mode]')) {
     render(true);
   });
 }
+document.querySelector('#choose-bike-origin')?.addEventListener('click',()=>{document.querySelector('#route-form')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});start.focus({preventScroll:true});});
 $('#change-mode').addEventListener('click',()=>{
   plan={...plan,mode:null,from:'',to:''};
   setUrl(true);
@@ -144,7 +165,7 @@ start.addEventListener('change',()=>{
 });
 dest.addEventListener('change',()=>{
   plan.to=roomMap.get(dest.value)?.campus===otherCampus(plan.from)?dest.value:'';
-  setUrl();updateRouteControls();
+  setUrl();updateRouteControls();syncBikeViewer();
 });
 form.addEventListener('submit',e=>{
   e.preventDefault();

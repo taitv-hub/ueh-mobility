@@ -30,7 +30,7 @@ test('Indoor directions for every supported room, mode and access choice have En
     for (const transportMode of ['flex','ebike']) for (const accessPreference of ['auto','lift','stairs']) {
       const nav=planCampusRoute({roomId:room.id,direction,transportMode,accessPreference});
       for (const text of [...nav.steps,nav.fallbackReason||'',nav.provenanceNote||'']) {
-        const english=translate(text).replace(/Nguyễn Văn Thủ|Phan Kế Bính|Nguyễn Đình Chiểu|Phạm Ngọc Thạch|Trần Quốc Thảo|Hồ Con Rùa/g,'');
+        const english=translate(text).replace(/Công trường Quốc Tế|Nguyễn Văn Thủ|Phan Kế Bính|Nguyễn Đình Chiểu|Phạm Ngọc Thạch|Trần Quốc Thảo|Hồ Con Rùa/g,'');
         assert.doesNotMatch(english,/[À-ỹ]/u,`Untranslated instruction: ${text}`);
       }
     }

@@ -1,5 +1,6 @@
 // All inventory, times, QR and check-ins here are local simulations. A single
 // active record owns the seat/bike: never increment counts on clicks or scans.
+import { baySnapshot } from './bike-bays.js';
 import { roomById, parking, vehicles } from './data.js';
 import { getFlexFleetSnapshot, reserveFlexSeat } from './flex-fleet.js';
 import { scanVehicle, returnVehicle } from './scooter.js';
@@ -103,29 +104,23 @@ export function alight(trip) {
 // Snapshots are scoped to this demo trip. Each bay also has a bike awaiting a
 // charge; a fault is a local flag, not a support request sent to a real operator.
 export function inventory(trip, campus, forcedFull=false) {
-  const moved = ['riding','returned'].includes(trip.status);
-  const atBay = vehicles.filter(bike=>{
-    if (moved && trip.vehicleId===bike.id) return trip.status==='returned' && toCampus(trip)===campus;
-    return bike.campus===campus;
-  });
-  const available = atBay.filter(bike=>bike.id!==trip.fault && bike.battery>=20);
-  const capacity = 5;
-  return {bay:parking[campus], capacity, available, atBay,
-    docks:forcedFull?0:capacity-atBay.length, charging:atBay.filter(b=>b.battery<20).length};
+  return baySnapshot(trip||{},campus,typeof forcedFull==='string'?forcedFull:forcedFull?'full':'normal');
 }
 
-export function selectBike(plan, vehicleId, now=Date.now()) {
+export function selectBike(plan, vehicleId, now=Date.now(), scenario='normal') {
   if (plan.mode!=='ebike' || plan.status) return notOK('active');
-  const bikes = inventory(plan,fromCampus(plan));
+  const bikes = inventory(plan,fromCampus(plan),scenario);
   if (!bikes.available.some(b=>b.id===vehicleId)) return notOK('bikeUnavailable');
   return accepted({...route(plan.origin,plan.room,'ebike'), id:makeId(),created:now,status:'walking',vehicleId});
 }
 
-export function unlock(trip, input, now=Date.now()) {
+export function unlock(trip, input, now=Date.now(), scenario='normal') {
   if (!trip || trip.status!=='walking') return notOK('active');
   const scanned = scanVehicle(input);
   if (!scanned.ok || scanned.vehicle.id!==trip.vehicleId) return notOK('wrongBike');
-  const eligible = inventory(trip,fromCampus(trip)).available;
+  const snapshot=inventory(trip,fromCampus(trip),scenario);
+  if(snapshot.dataStatus==='unknown')return notOK('bayUnknown');
+  const eligible = snapshot.available;
   if (!eligible.some(b=>b.id===scanned.vehicle.id)) return notOK('bikeUnavailable');
   return accepted({...trip,status:'riding',boarded:now});
 }
@@ -134,7 +129,9 @@ export function dock(trip, bay, forcedFull=false) {
   const campus = toCampus(trip);
   const result = returnVehicle({...trip,campus},bay);
   if (!result.ok) return notOK('wrongBay');
-  if (!inventory(trip,campus,forcedFull).docks) return notOK('fullBay');
+  const destination=inventory(trip,campus,forcedFull);
+  if(destination.dataStatus==='unknown') return notOK('bayUnknown');
+  if (!destination.docks) return notOK('fullBay');
   return accepted({...trip,status:'returned',returnedLot:bay});
 }
 export function reportFault(trip) {

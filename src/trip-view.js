@@ -52,19 +52,26 @@ function flexOptions({rows,bus,seat}) {
     ${bus.isFull ? `<p class="hint">Chuyến này đã đầy. Chọn xe còn chỗ.</p>` : seatGrid(bus,seat)}`;
 }
 
-function bikeOptions({plan,bike}) {
-  const origin = inventory(plan,fromCampus(plan)), destination = inventory(plan,toCampus(plan));
+function bikeOptions({plan,bike,baySnapshots}) {
+  const origin = baySnapshots?.[fromCampus(plan)]||inventory(plan,fromCampus(plan)), destination = baySnapshots?.[toCampus(plan)]||inventory(plan,toCampus(plan));
   return `<div class="bay-info">
-      <span><b>${origin.bay.id}</b><br><strong>${origin.available.length}</strong> <span>xe sẵn sàng</span></span>
+      <span><b>${origin.bay.id}</b><br><strong>${origin.availableCount??'—'}</strong> <span>xe sẵn sàng</span></span>
       <span aria-hidden="true">→</span>
-      <span><b>${destination.bay.id}</b><br><strong>${destination.docks}</strong> <span>chỗ trả trống</span></span>
+      <span><b>${destination.bay.id}</b><br><strong>${destination.docks??'—'}</strong> <span>chỗ trả trống</span></span>
     </div>
     <div class="vehicles" role="group" aria-label="Chọn xe đạp điện">
     ${origin.available.map(x=>btn('chooseBike',`
       <span class="split"><strong>${x.id}</strong><span class="battery">${x.battery}%</span></span>
-      <span>~${x.rangeKm} km</span>`,x.id,choice(x.id===bike.id))).join('')}
+      <span>Pin</span>`,x.id,choice(x.id===bike?.id))).join('')}
     </div>
-    <p class="muted">Chọn xe sẵn sàng tại bãi để nhận xe.</p>`;
+    <p class="muted">${origin.state==='unknown'?'Chưa có dữ liệu bãi đi.':origin.state==='empty'?'Bãi đi hết xe sẵn sàng.':'Chọn xe sẵn sàng tại bãi để nhận xe.'}</p>
+    ${destination.state==='unknown'?'<p role="status">Chưa có dữ liệu bãi trả.</p>':destination.docks===0?'<p role="status">Bãi trả đang đầy. Chờ có chỗ trước khi nhận xe.</p>':''}
+    ${bayDetails(origin)}${bayDetails(destination)}`;
+}
+
+function bayDetails(snapshot) {
+  const c=snapshot.designCapacity;
+  return `<p class="bay-capacity"><b>${snapshot.id}</b> · <span>${c.confirmed?'Thiết kế 15 ô':'Dự kiến 25–30 xe; chưa xác nhận mặt bằng'}</span>${snapshot.dataStatus==='unknown'?'<br><small>Chưa có dữ liệu</small>':''}${snapshot.campus==='A'?'<br><small>Bãi ngoài trường tại khuôn viên 3 Công trường Quốc Tế. Cổng và vị trí đỗ đề xuất, cần xác nhận.</small>':''}</p>`;
 }
 
 function scanPanel(trip,bike,isFlex,manual) {
@@ -144,11 +151,11 @@ function rideOptions(ctx) {
     <details><summary>Vé đã xác nhận</summary>
       <code>${trip.code}</code> ${btn('scanRepeat','Kiểm tra lại mã vé')}
     </details>`;
-  const dest=inventory(trip,toCampus(plan),blocked);
+  const dest=ctx.baySnapshots?.[toCampus(plan)]||inventory(trip,toCampus(plan),blocked);
   const savedLocal=Boolean(incident || trip?.fault===trip?.vehicleId);
   return `${confirmation(trip,false)}
     <h2>${dest.bay.id} · ${dest.bay.shortAddress}</h2>
-    <div class="split"><span><b>${dest.docks}</b> <span>chỗ trả trống</span></span><span><span>Pin lúc nhận</span> ${bike.battery}%</span></div>
+    <div class="split"><span><b>${dest.docks??'—'}</b> <span>chỗ trả trống</span></span><span><span>Pin lúc nhận</span> ${bike.battery}%</span></div>
     ${incidentOpen?incidentPanel({trip,bike,plan,dest,incidentLocationStatus,incidentError}):''}
     ${!incidentOpen && savedLocal?`<p class="incident-saved" role="status">Đã lưu báo cáo trên thiết bị, chưa gửi đến bộ phận hỗ trợ.</p>`:''}
     <label>Bãi đang trả
@@ -158,7 +165,7 @@ function rideOptions(ctx) {
         ${option('FULL',dest.bay.id+' · Bãi đầy',bayId)}
       </select>
     </label>
-    <p class="muted">Chỉ xác nhận khi xe đã ở đúng bãi.</p>`;
+    <p class="muted">Chỉ xác nhận khi xe đã ở đúng bãi.</p>${bayDetails(dest)}`;
 }
 
 function indoors({trip,walk,nav,room,scene,floor,access}) {
@@ -189,11 +196,11 @@ function indoors({trip,walk,nav,room,scene,floor,access}) {
 function street({plan,flex,stage,trip}) {
   const points = flex ? stations : parking;
   const riding = stage==='ride' && flex;
-  const legend = riding ? 'Cam: đã đi · Xanh: còn lại.' : flex ? 'Đường nét liền: tuyến xe · Đường nét đứt: đi bộ.' : 'Đường nét liền: tuyến kết nối hai bãi.';
+  const legend = riding ? 'Cam: đã đi · Xanh: còn lại.' : flex ? 'Đường nét liền: tuyến xe · Đường nét đứt: đi bộ.' : '';
   return `<div class="map-card">
      ${riding ? `<div class="ride-map-title"><span class="ride-dot" aria-hidden="true"></span><strong>Xe của bạn trên tuyến</strong><b data-no-translate>${trip.vehicleId}</b></div>` : ''}
      ${streetMap({mode:plan.mode,riding:stage==='ride',stops:[points[fromCampus(plan)],points[toCampus(plan)]]})}
-     <p class="map-note">${legend}</p>
+     ${legend?`<p class="map-note">${legend}</p>`:''}
   </div>`;
 }
 
@@ -255,11 +262,11 @@ export function renderTripView(ctx) {
           ${stage==='plan' && serviceNotice ? `<p class="service-notice">${serviceNotice}</p>` : ''}
           <aside class="journey-help" data-help-bubble hidden role="status"><p data-help-text></p><button type="button" data-help-close>Đóng</button></aside>
           ${btn(primary,`<span>${label}</span>${detail?formatCode(detail):''}<span aria-hidden="true">→</span>`,detail||'',
-            `class="primary" ${full&&!alt?'disabled':''}`)}
+            `class="primary" ${full&&!alt||!flex&&stage==='plan'&&(!bike||ctx.baySnapshots?.[toCampus(plan)]?.docks===0||ctx.baySnapshots?.[toCampus(plan)]?.dataStatus==='unknown')?'disabled':''}`)}
           ${walk||(!flex&&stage==='ride')?`<div class="split low">
              ${walk?btn('cancel',flex?'Hủy giữ chỗ':'Hủy chọn xe'):''}
              ${!flex && walk ? (trip?.fault?`<span>Đã lưu báo cáo trên thiết bị</span>`:btn('fault','Báo hỏng và đổi xe')) : ''}
-             ${!flex && stage==='ride' && !incidentOpen ? btn('incidentOpen','Báo sự cố xe') : ''}
+             ${!flex && stage==='ride' && !incidentOpen ? btn('incidentOpen','Báo lỗi') : ''}
           </div>`:''}
         </div>
       </section>
@@ -268,8 +275,8 @@ export function renderTripView(ctx) {
       ${!flex?`<details class="ops">
         <summary>Tình trạng bãi xe</summary>
         ${['A','E'].map(c=>{
-          const inv=inventory(trip||plan,c,ctx.blocked && c===dest.campus);
-          return `<p><b>${inv.bay.id}</b> · ${inv.available.length} <span>xe sẵn sàng</span> · ${inv.docks} <span>chỗ trả trống</span> · ${inv.charging} <span>đang sạc</span></p>`;
+          const inv=ctx.baySnapshots?.[c]||inventory(trip||plan,c,ctx.blocked && c===dest.campus);
+          return `<p><b>${inv.bay.id}</b> · ${inv.availableCount??'—'} <span>xe sẵn sàng</span> · ${inv.docks??'—'} <span>chỗ trả trống</span> · ${inv.charging??'—'} <span>đang sạc</span></p>`;
         }).join('')}
         ${trip?.fault?`<p><b>${trip.fault}</b> · <span>Cần kiểm tra</span></p>`:''}
       </details>`:''}

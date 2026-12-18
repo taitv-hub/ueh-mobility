@@ -253,30 +253,31 @@ ol {
   max-width: 44ch;
 }
 
-/* Fixed phone frame dimensions at every step */
+/* Fixed thin portrait phone frame dimensions matching landing preview */
 .showcase {
-  width: 391px;
+  width: 372px;
+  min-width: 372px;
   max-width: 100%;
   margin-inline: auto;
 }
 
 .device {
-  border: 2px solid #355258;
-  background: #152529;
-  padding: 8px;
-  border-radius: 46px;
+  box-sizing: border-box;
+  border: 1px solid #8aa4a4;
+  background: #143739;
+  padding: 6px;
+  border-radius: 32px;
   position: relative;
-  box-shadow: 0 22px 56px rgba(17, 36, 40, 0.2), inset 0 0 0 1px #7d9296;
+  box-shadow: 0 18px 44px rgba(22, 72, 76, 0.16);
 }
 
 .glass {
-  background: var(--paper);
-  border-radius: 36px;
-  width: 371px;
-  max-width: 100%;
-  height: 740px;
-  min-height: 740px;
-  max-height: 740px;
+  background: #ffffff;
+  border-radius: 26px;
+  width: 100%;
+  height: 680px;
+  min-height: 680px;
+  max-height: 680px;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -1024,7 +1025,7 @@ iframe#phone-app { display:block; border:0; width:100%; background:white }
 @media(max-width:680px) {
   .site-header,.status-bar,.home-bar,.phone-caption { display:none }
   .stage,.showcase,.device,.glass {
-    display:block; width:100%; max-width:none; height:100dvh; min-height:0; max-height:none;
+    display:block; width:100%; min-width:0; max-width:none; height:100dvh; min-height:0; max-height:none;
     margin:0; padding:0; border:0; border-radius:0; box-shadow:none
   }
   iframe#phone-app { height:100% }
@@ -1038,7 +1039,7 @@ iframe#phone-app { display:block; border:0; width:100%; background:white }
 .explain li { border: 0; border-top: 1px solid #dde7e1; border-radius: 0; background: transparent; }
 .explain li[aria-current='step'] { border: 0; border-top: 1px solid #b3c9be; background: #eff4ef; }
 .explain-icon { border-radius: 7px; }
-.device { box-shadow: 0 12px 32px #17382f25; }
+.device { box-shadow: 0 18px 44px rgba(22, 72, 76, 0.16); }
 
 .phone-intro-link { font-size:14px; margin:0; }
 .phone-intro-link a { color:var(--ueh-blue,#005e69); text-decoration:underline; text-underline-offset:3px; display:inline-flex; align-items:center; min-height:36px; }

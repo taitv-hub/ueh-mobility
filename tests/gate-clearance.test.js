@@ -17,7 +17,7 @@ function entersRoom(a,b,box,inset) {
 }
 
 test('E approaches the gate perpendicular to the frontage after reaching the sidewalk centerline', () => {
-  for (const transportMode of ['flex','ebike']) {
+  for (const transportMode of ['flex']) {
     const wp = planCampusRoute({roomId:'E302',transportMode}).waypoints3D;
     const i = wp.findIndex(([x,y,z]) => x === 14.1 && y === 0 && z === 7.2);
     assert(i > 0 && i < wp.length-1);

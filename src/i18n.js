@@ -11,6 +11,12 @@ const pattern = new RegExp([...glossary.keys()].sort((a,b)=>b.length-a.length).m
   (/^[\p{L}\p{N}]/u.test(key)?'(?<![\\p{L}\\p{N}])':'')+escape(key)+
   (/[\p{L}\p{N}]$/u.test(key)?'(?![\\p{L}\\p{N}])':'' )).join('|'), 'giu');
 const sentenceRules = [
+  [/^Nhận xe tại (.+) trong sân trước, phía trong cổng 54 Nguyễn Văn Thủ\.$/,(_,bay)=>`Pick up your bike at ${translate(bay)} in the front courtyard, inside the gate at 54 Nguyễn Văn Thủ.`],
+  [/^Trả xe tại (.+) trong sân trước, rồi đi vào Sảnh công nghệ tương tác\.$/,(_,bay)=>`Return the bike at ${translate(bay)} in the front courtyard, then enter the Interactive Technology Lobby.`],
+  [/^Trả xe tại (.+), ra lối bãi đề xuất rồi theo vỉa hè Phạm Ngọc Thạch về (.+)\.$/,(_,bay,gate)=>`Return the bike at ${translate(bay)}, leave through the proposed bay entrance, then follow the Phạm Ngọc Thạch pavement to ${translate(gate)}.`],
+  [/^Ra vỉa hè Phạm Ngọc Thạch, theo đoạn nối đề xuất tới cổng khuôn viên và (.+)\.$/,(_,bay)=>`Follow the Phạm Ngọc Thạch pavement and proposed connection to the precinct entrance and ${translate(bay)}.`],
+  [/^Bãi A ngoài trường: bố trí và cổng đề xuất theo M01, cần khảo sát xác nhận\. (.+)$/,(_,rest)=>`Off-campus Bay A: layout and gate proposed from M01; site verification required. ${translate(rest)}`],
+  [/^Số thử trên thiết bị: (\d+) ô, (\d+) xe sẵn sàng, (\d+) ô trống\.$/,(_,capacity,ready,free)=>`Local simulation: ${capacity} spaces, ${ready} bikes ready, ${free} empty spaces.`],
   [/^Mở giao diện điện thoại để chọn phương tiện và tìm chuyến\.$/,()=> 'Open the phone interface to choose how to travel and find a trip.'],
   [/^Bấm Tìm chuyến để bắt đầu chọn phương tiện\.$/,()=> 'Select Find trips to choose how to travel.'],
   [/^Bước kế: Ra (.+) và xác nhận vé lên xe$/,(_,stop)=>`Next: walk to ${translate(stop)} and confirm boarding`],

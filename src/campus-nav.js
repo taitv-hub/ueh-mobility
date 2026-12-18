@@ -2,6 +2,8 @@
 // Cùng một kết quả đồ thị cấp dữ liệu cho: (1) Mặt bằng 2D SVG, (2) Cảnh 3D, (3) Chỉ dẫn từng bước.
 
 import { roomById, roomsForCampus, stations, parking } from './data.js';
+import { campusALocalToLonLat } from './site-frame.js';
+import { bayLayouts, bayLocalToLonLat } from './bay-layout.js';
 
 // ============================================================================
 // 1. PHÉP ĐỔI HỆ TỌA ĐỘ RÕ RÀNG (KHÔNG TRỘN LẪN)
@@ -33,34 +35,7 @@ export function campusEViewerNormToDae([nx, ny], bounds) {
   return [lx, lz];
 }
 
-// Campus A: Hệ mét thật 1:1 (Z hướng lên) khớp trực tiếp với site_coordinates.json (không co giãn)
-const CAMPUS_A_FRAME = {
-  originLonLat: [106.695946425, 10.7826371875],
-  kx: 109354.533,
-  ky: 110574.0,
-  matrix: [
-    [-0.7072691516561028, -0.706944373423862],
-    [0.706944373423862, -0.7072691516561027],
-  ],
-  originEN: [-108.31747492398245, 80.73275488368856],
-};
-
-export function campusALocalToLonLat([x, y]) {
-  const [[m00, m01], [m10, m11]] = CAMPUS_A_FRAME.matrix;
-  const E = x * m00 + y * m10 + CAMPUS_A_FRAME.originEN[0];
-  const N = x * m01 + y * m11 + CAMPUS_A_FRAME.originEN[1];
-  return [
-    CAMPUS_A_FRAME.originLonLat[0] + E / CAMPUS_A_FRAME.kx,
-    CAMPUS_A_FRAME.originLonLat[1] + N / CAMPUS_A_FRAME.ky,
-  ];
-}
-
-export function campusALonLatToLocal([lon, lat]) {
-  const dE = (lon - CAMPUS_A_FRAME.originLonLat[0]) * CAMPUS_A_FRAME.kx - CAMPUS_A_FRAME.originEN[0];
-  const dN = (lat - CAMPUS_A_FRAME.originLonLat[1]) * CAMPUS_A_FRAME.ky - CAMPUS_A_FRAME.originEN[1];
-  const [[m00, m01], [m10, m11]] = CAMPUS_A_FRAME.matrix;
-  return [dE * m00 + dN * m01, dE * m10 + dN * m11];
-}
+export { campusALocalToLonLat, campusALonLatToLocal } from './site-frame.js';
 
 // ============================================================================
 // 2. CAMPUS E — ĐỒ THỊ TẦNG, QUY TẮC THANG & CỔNG 54 NGUYỄN VĂN THỦ
@@ -90,13 +65,10 @@ export const CAMPUS_E_RULES = {
     ebike: {
       id: 'E_BIKE_BAY',
       label: 'Bãi xe đạp điện E-P1 (cổng 54 Nguyễn Văn Thủ)',
-      localPath: [[14.1,7.2],[14.828,7.2],[14.828,6.6]],
-      lonLatPath: [
-        [106.69893, 10.78975],
-        [106.69888, 10.7898],
-      ],
-      distanceM: 4,
-      note: 'Bãi xe đạp điện E-P1 đặt sát cổng 54 Nguyễn Văn Thủ (vị trí bãi mô phỏng).',
+      localPath: bayLayouts.E.walkLocal,
+      lonLatPath: bayLayouts.E.walkLocal.map(p=>bayLocalToLonLat('E',p)),
+      distanceM: 5,
+      note: 'Bãi E-P1 ở sân trước, phía trong cổng 54 Nguyễn Văn Thủ; thiết kế 15 ô, bố trí minh họa.',
     },
   },
   floorBoxesByFloor(floor) {
@@ -467,6 +439,8 @@ export function planCampusRoute({
 
 function planCampusERoute(room, direction, isFlex, wantLift, forceStairs, forceLift = false) {
   const gate = CAMPUS_E_RULES.gate;
+  const walkAnchor=isFlex?gate.point:bayLayouts.E.walkLocal[0];
+  const walkLabel=isFlex?gate.label:'Sân trước Cơ sở E';
   const outdoor = isFlex ? CAMPUS_E_RULES.outdoor.flex : CAMPUS_E_RULES.outdoor.ebike;
   const startFloor = direction === 'from_room' ? room.floor : 0;
   const endFloor = direction === 'from_room' ? 0 : room.floor;
@@ -493,8 +467,8 @@ function planCampusERoute(room, direction, isFlex, wantLift, forceStairs, forceL
 
   if (room.floor === 0) {
     const p = direction === 'from_room'
-      ? eFloorPath(doors[0], gate.point, 0)
-      : eFloorPath(gate.point, doors[0], 0);
+      ? eFloorPath(doors[0], walkAnchor, 0)
+      : eFloorPath(walkAnchor, doors[0], 0);
     best = {
       core: null,
       door: doors[0],
@@ -506,7 +480,7 @@ function planCampusERoute(room, direction, isFlex, wantLift, forceStairs, forceL
       const core = CAMPUS_E_RULES.cores[coreId];
       for (const door of doors) {
         const roomToCore = dedupePath([...eFloorPath(door, core.access, room.floor), core.point]);
-        const coreToGate = dedupePath([core.point, ...eFloorPath(core.access, gate.point, 0)]);
+        const coreToGate = dedupePath([core.point, ...eFloorPath(core.access, walkAnchor, 0)]);
         const walkCost =
           (polylineLength(roomToCore) + polylineLength(coreToGate)) * CAMPUS_E_TOUR_SCALE;
         const verticalPenalty =
@@ -589,17 +563,17 @@ function planCampusERoute(room, direction, isFlex, wantLift, forceStairs, forceL
                 best.core.kind === 'lift'
                   ? `Đi ${coreName} xuống Tầng trệt (Sảnh công nghệ tương tác).`
                   : `Xuống ${coreName} theo vế thang về Tầng trệt (Sảnh công nghệ tương tác).`,
-                `Từ ${coreName}, đi qua sảnh trệt ra ${gate.label} (~${Math.round(polylineLength(pathsByFloor[0], CAMPUS_E_TOUR_SCALE))} m).`,
+                `Từ ${coreName}, đi qua sảnh trệt ra ${walkLabel} (~${Math.round(polylineLength(pathsByFloor[0], CAMPUS_E_TOUR_SCALE))} m).`,
               ]
-            : [`Đi qua sảnh trệt ra ${gate.label}.`]),
+            : [`Đi qua sảnh trệt ra ${walkLabel}.`]),
           isFlex
             ? `Ra khỏi cổng 54 Nguyễn Văn Thủ, đi bộ theo vỉa hè sang ${outdoor.label} (~${outdoor.distanceM} m, đoạn nối mô phỏng).`
-            : `Ra cổng 54 Nguyễn Văn Thủ tới ngay ${outdoor.label} để nhận xe đạp điện.`,
+            : `Nhận xe tại ${outdoor.label} trong sân trước, phía trong cổng 54 Nguyễn Văn Thủ.`,
         ]
       : [
           isFlex
             ? `Từ ${outdoor.label}, đi bộ theo vỉa hè về ${gate.label} (~${outdoor.distanceM} m, đoạn nối mô phỏng).`
-            : `Sau khi trả xe tại ${outdoor.label}, đi qua ${gate.label} vào Sảnh công nghệ tương tác.`,
+            : `Trả xe tại ${outdoor.label} trong sân trước, rồi đi vào Sảnh công nghệ tương tác.`,
           ...(best.core
             ? [
                 `Qua sảnh trệt Cơ sở E tới ${coreName} (~${Math.round(polylineLength(pathsByFloor[0], CAMPUS_E_TOUR_SCALE))} m).`,
@@ -642,20 +616,16 @@ function planCampusARoute(room, direction, isFlex, wantLift, forceStairs, forceL
   const entryPoint = isFlex ? [25.5, -2.5] : [2.2, 37.8];
   const entryLabel = isFlex
     ? 'Cổng 59C Nguyễn Đình Chiểu (Sảnh 2)'
-    : 'Cổng 17 Phạm Ngọc Thạch (Bãi A-P1)';
+    : 'Cổng 17 Phạm Ngọc Thạch';
   const endpointLabel = isFlex
     ? `${stations.A.name} (Đối diện 138B Nguyễn Đình Chiểu)`
-    : `${parking.A.name} (17 Phạm Ngọc Thạch)`;
+    : `${parking.A.name} (khuôn viên 3 Công trường Quốc Tế; lối bãi chưa xác nhận)`;
   const outdoorLonLat = isFlex
     ? [
         campusALocalToLonLat([25.5, -2.5]),
         stations.A.lonLat,
       ]
-    : [
-        campusALocalToLonLat([2.2, 37.8]),
-        // The street pin is approximate; do not connect it diagonally through OCB.
-        campusALocalToLonLat([-0.8,37.8]),
-      ];
+    : bayLayouts.A.walkLocal.map(campusALocalToLonLat);
 
   const candidateCoreIds = forceLift
     ? ['A_LIFT']
@@ -710,7 +680,9 @@ function planCampusARoute(room, direction, isFlex, wantLift, forceStairs, forceL
     } else ascending.push([best.core.point[0],best.core.point[1],zNext]);
   }
   ascending.push(...best.upperSeg.slice(1).map(([x,y])=>[x,y,zF]));
-  const waypoints3D=direction==='from_room'?ascending.reverse():ascending;
+  const outside=bayLayouts.A.walkLocal.slice(1).map(([x,y])=>[x,y,-.45]);
+  const entire=isFlex?ascending:[...outside].reverse().concat(ascending);
+  const waypoints3D=direction==='from_room'?entire.reverse():entire;
 
   const floorCoreTag = best.core.planLabels[room.floor] || best.core.label;
   const gfCoreTag = best.core.planLabels[0] || best.core.label;
@@ -729,12 +701,12 @@ function planCampusARoute(room, direction, isFlex, wantLift, forceStairs, forceL
           `Tại Tầng trệt, ${summarizeFloorTurn(pathsByFloor[0], 1, true)} ra ${entryLabel}.`,
           isFlex
             ? `Từ cổng 59C Nguyễn Đình Chiểu, đi bộ sang ${endpointLabel} (~45 m).`
-            : `Nhận xe đạp điện tại ${endpointLabel}.`,
+            : `Ra vỉa hè Phạm Ngọc Thạch, theo đoạn nối đề xuất tới cổng khuôn viên và ${endpointLabel}.`,
         ]
       : [
           isFlex
             ? `Xuống xe tại ${endpointLabel}, đi bộ dọc vỉa hè vào ${entryLabel} (~45 m).`
-            : `Trả xe đúng tại ${endpointLabel}, theo lối đi bộ hiên Phạm Ngọc Thạch vào khu trệt Cơ sở A.`,
+            : `Trả xe tại ${endpointLabel}, ra lối bãi đề xuất rồi theo vỉa hè Phạm Ngọc Thạch về ${entryLabel}.`,
           `Qua sảnh Tầng trệt (+0.30 m), ${summarizeFloorTurn(pathsByFloor[0], 1, true)} tới ${coreDisplay}.`,
           best.core.kind === 'lift'
             ? `Đi thang máy lên ${room.floorLabel} (+${zF.toFixed(2)} m).`
@@ -764,7 +736,7 @@ function planCampusARoute(room, direction, isFlex, wantLift, forceStairs, forceL
     waypoints3D,
     outdoorWalkLonLat: direction === 'from_room' ? outdoorLonLat : [...outdoorLonLat].reverse(),
     steps,
-    provenanceNote: `Mặt bằng & cửa phòng đối chiếu ${room.sourcePng} và mô hình Campus A V3 (1:1 m); đồ thị hành lang giữ nguyên hai khoảng thông tầng, chưa có định vị trong nhà.`,
+    provenanceNote: `${isFlex?'':'Bãi A ngoài trường: bố trí và cổng đề xuất theo M01, cần khảo sát xác nhận. '}Mặt bằng & cửa phòng đối chiếu ${room.sourcePng} và mô hình Campus A V3 (1:1 m); đồ thị hành lang giữ nguyên hai khoảng thông tầng, chưa có định vị trong nhà.`,
   };
 }
 

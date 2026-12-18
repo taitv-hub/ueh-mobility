@@ -1,4 +1,5 @@
 // Kết nối hành trình 3 chặng liền mạch từ cửa phòng đi đến cửa phòng đích cho cả hai chiều E ↔ A.
+import { bayLayouts, bayLocalToLonLat } from './bay-layout.js';
 import { stations, parking, vehicles } from './data.js';
 import { planCampusRoute } from './campus-nav.js?v=20261217-campus-link';
 
@@ -17,7 +18,15 @@ export function roadFor(mode, from, to, plan) {
     const key = plan.stops.join('');
     return key === 'EA' ? roadSamples.flex : routes[key];
   }
-  return routes[`${from}${to}-ebike`] || routes[`${from}${to}-scooter`] || roadSamples.scooter;
+  const original=routes[`${from}${to}-ebike`] || routes[`${from}${to}-scooter`] || roadSamples.scooter;
+  const aAccess=bayLayouts.A.rideLocal.map(p=>bayLocalToLonLat('A',p));
+  const eAccess=bayLayouts.E.rideLocal.map(p=>bayLocalToLonLat('E',p));
+  // Replace only the obsolete final driveway, retaining the directional street route.
+  const middle=original.geometry.coordinates.slice(1,-1);
+  const coords=from==='E' ? [...eAccess,...middle,...aAccess.slice().reverse()] : [...aAccess,...middle,...eAccess.slice().reverse()];
+  const distance=coords.slice(1).reduce((n,p,i)=>n+Math.hypot((p[0]-coords[i][0])*109354.533,(p[1]-coords[i][1])*110574),0);
+  return {...original,geometry:{type:'LineString',coordinates:coords},distance:Math.round(distance),
+    stops:[parking[from].lonLat,parking[to].lonLat],steps:['Ra cổng bãi và theo tuyến phố đề xuất.','Đến đúng bãi trả, xác nhận trả xe rồi đi bộ tới phòng.']};
 }
 
 export function journeyPanel(origin, destination, mode, leg, allowed, accessPref = 'auto') {

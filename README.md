@@ -40,3 +40,11 @@ Mở khung điện thoại trên trang chủ. Chọn phương tiện trước, r
 * `src/journey.js`, `src/map.js`, `src/route-map.js` nối chặng trong nhà với bản đồ ngoài đường. `src/road-samples.js`, `src/route-library.js` lưu tuyến đường mẫu.
 * `src/scene.js`, `index.html`, `extra.css` hiển thị và điều khiển cảnh đi bộ, xe buýt và xe điện. `vendor/three.min.js`, `vendor/LICENSE-three.txt` cung cấp thư viện dựng cảnh và giấy phép.
 * `tests/journey.test.js` kiểm tra thứ tự trạm trước và sau khi đặt. `README.md` ghi cách chạy, cách thử và nguồn dữ liệu.
+
+## Xe đạp và bãi xe (18/12/2026)
+
+Chọn Xe đạp điện để xem xe3D trước form. Ba nút Pin / Giá đỡ / Màn hình đưa camera tới đúng bộ phận; Đặt lại góc nhìn trở về toàn xe. Bản đồ trên điện thoại lấy cùng dữ liệu OSM và tuyến đã chọn. Xe Blender107KB không dùng thương hiệu hay asset thương mại. Nếu không có WebGL, ảnh từ cùng mô hình và thông tin vẫn có; `start.html?mode=ebike&webgl=off` kiểm nhánh ảnh thay thế.
+
+Bãi E nằm trong sân trước (thiết kế15ô), tách khỏi FLEX06PhanKếBính. A-P1 đã chuyển ra khuôn viên3Công trường Quốc Tế. Ghim địa điểm không phải cổng/bãi: lối bãi và dãy đỗ được bố trí đề xuất theo M01, chờ xác nhận; sức chứa thiết kế25–30. Các số xe/ô trống chỉ là trạng thái trên thiết bị, không lấy từ hệ thống bãi. Không đặt hoặc mở khóa xe thật.
+
+`src/bay-layout.js` giữ một bộ vị trí/layout, `src/bike-bays.js` cấp snapshot cho map, thẻ và3D. Kiểm trạng thái trên đường dẫn trip bằng `bayCampus=A&bayState=empty|full|unknown` (hoặc E). Unknown không được coi là0; không nhận/trả khi chưa có dữ liệu, không trả khi đầy, không tạo lượt trùng khi tải lại.

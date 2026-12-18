@@ -23,6 +23,7 @@ const errors = {
   wrongBike:'Mã không khớp với xe đã chọn. Kiểm tra lại mã trên xe.',
   wrongBay:'Sai bãi. Hãy đến bãi trả đã chọn, chuyến chưa kết thúc.',
   fullBay:'Bãi đang đầy. Chờ có chỗ rồi chọn lại bãi để trả xe.',
+  bayUnknown:'Chưa có dữ liệu bãi. Chưa thể xác nhận nhận hoặc trả xe.',
   bikeUnavailable:'Xe này không sẵn sàng. Chọn xe khác.',
   active:'Bạn đang có một chuyến. Không tạo thêm lượt mới.',
   alreadyReported:'Lỗi này đã được ghi nhận trên máy.',
@@ -98,6 +99,7 @@ function dirty() {
 
 const stages={held:'walk',walking:'walk',boarded:'ride',riding:'ride',alighted:'room',returned:'room',done:'done'};
 const scenario=()=>trip?{}:{fullBus:query.get('demoFull')};
+const bayScenario=campus=>query.get('bayCampus')===campus && ['empty','full','unknown'].includes(query.get('bayState'))?query.get('bayState'):'normal';
 function makeView() {
   const stage=stages[trip?.status] || 'plan';
   const walk=stage==='walk';
@@ -109,15 +111,17 @@ function makeView() {
     const free=seatLayout(bus).filter(x=>x.kind==='free');
     seat=trip?.seat || free.find(x=>x.id===seat)?.id || free[0]?.id || '';
   }
-  const bike=!flex && (vehicles.find(b=>b.id===(trip?.vehicleId||bikeId)) || inventory(plan,fromCampus(plan)).available[0]);
+  const available=inventory(trip||plan,fromCampus(plan),bayScenario(fromCampus(plan))).available;
+  const bike=!flex && (trip?vehicles.find(b=>b.id===trip.vehicleId):available.find(b=>b.id===bikeId)||available[0]);
   if (bike) bikeId=bike.id;
   const room=roomById(walk?plan.origin:plan.room);
   const nav=room && planCampusRoute({roomId:room,direction:walk?'from_room':'to_room',
     transportMode:plan.mode,accessPreference:access==='Thang máy'?'lift':'stairs'});
   const activeAccess=nav && !nav.liftAvailable?'Cầu thang':access;
-  return {plan,trip,stage,flex,walk,bus,rows,bike,seat,bayId,blocked:bayId==='FULL',room,nav,streetView,
+  const baySnapshots=Object.fromEntries(['A','E'].map(c=>[c,inventory(trip||plan,c,bayId==='FULL'&&c===toCampus(plan)?'full':bayScenario(c))]));
+  return {plan,trip,stage,flex,walk,bus,rows,bike,seat,bayId,blocked:bayId==='FULL',room,nav,streetView,baySnapshots,
     floor:floor??room?.floor,scene,access:activeAccess,notice:notice || (volatile?errors.storage:''),
-    serviceNotice:stage==='plan'?'Chế độ trải nghiệm: thao tác được lưu trên thiết bị, chưa kết nối hệ thống vận hành.':'',
+    serviceNotice:stage==='plan'?'Không đặt chỗ hoặc mở khóa xe thật. Dữ liệu bãi chưa kết nối.':'',
     incidentOpen,incidentError,incidentLocationStatus,incidentDraft,
     incident:reports.findLast(r=>r.tripId===trip?.id)||null};
 }
@@ -185,7 +189,9 @@ async function openScene(ctx,id) {
     if (!host) return;
     host.dataset.sceneInspect='true';
     host.addEventListener('scene:asset-error',failed,{once:true});
-    const dispose=mountWebGLScene(host,indoorWorld(ctx.room,ctx.plan.mode,ctx.walk?'from_room':'to_room',ctx.access));
+    const world=indoorWorld(ctx.room,ctx.plan.mode,ctx.walk?'from_room':'to_room',ctx.access);
+    world.baySnapshot=ctx.baySnapshots[ctx.room.campus];
+    const dispose=mountWebGLScene(host,world);
     if (!dispose) throw Error('WebGL unavailable');
     release=()=>{
       host.removeEventListener('scene:asset-error',failed);
@@ -212,7 +218,7 @@ function render({editor=false,focus='',jump=false}={}) {
     const stops=stopsFor(plan);
     const sample=roadFor(plan.mode,fromCampus(plan),toCampus(plan),{stops});
     release=mountRoute(sample,plan.mode,stops,()=>{}, {
-      trip, getFleet:now=>fleet(trip||plan,now,scenario()),
+      trip, baySnapshots:current.baySnapshots, getFleet:now=>fleet(trip||plan,now,scenario()),
       getSelectedBusId:()=>busId,
       onBusClick:id=>{if(!trip) handle('pickBus',id);}
     });
@@ -315,7 +321,12 @@ function handle(a,v='') {
       bikeId=v;render({focus:'[data-action=chooseBike][aria-pressed=true]'});return;
     }
     if (a==='book' && current.flex) return commit(hold(plan,busId,seat,Date.now(),scenario()));
-    if (a==='beginWalk' && !current.flex) return commit(selectBike(plan,bikeId));
+    if (a==='beginWalk' && !current.flex) {
+      const destination=current.baySnapshots[toCampus(plan)];
+      if(destination.dataStatus==='unknown'){say(errors.bayUnknown);return;}
+      if(!destination.docks){say(errors.fullBay);return;}
+      return commit(selectBike(plan,bikeId,Date.now(),bayScenario(fromCampus(plan))));
+    }
     return;
   }
   if (a==='street') {streetView=!streetView;render({jump:true});return;}
@@ -331,7 +342,7 @@ function handle(a,v='') {
     const bus=$('#boardingBus')?.value;
     startScanner($('#scanner'),value=>{
       if (generation!==id || dirty()) return;
-      commit(current.flex?board(trip,value,bus):unlock(trip,value));
+      commit(current.flex?board(trip,value,bus):unlock(trip,value,Date.now(),bayScenario(fromCampus(trip))));
     });
     return;
   }
@@ -339,9 +350,9 @@ function handle(a,v='') {
   if (a==='scanTicket') return commit(board(trip,$('#ticketCode').value,$('#boardingBus').value));
   if (a==='scanRepeat') return commit(board(trip,ticketQR(trip),trip.vehicleId));
   if (a==='alight') return commit(alight(trip));
-  if (a==='sampleVehicle' && current.walk && !current.flex) return commit(unlock(trip,current.bike.code));
-  if (a==='unlock') return commit(unlock(trip,$('#vehicleCode').value));
-  if (a==='return') return commit(dock(trip,bayId==='FULL'?parking[toCampus(trip)].id:$('#lot').value,bayId==='FULL'));
+  if (a==='sampleVehicle' && current.walk && !current.flex) return commit(unlock(trip,current.bike.code,Date.now(),bayScenario(fromCampus(trip))));
+  if (a==='unlock') return commit(unlock(trip,$('#vehicleCode').value,Date.now(),bayScenario(fromCampus(trip))));
+  if (a==='return') return commit(dock(trip,bayId==='FULL'?parking[toCampus(trip)].id:$('#lot').value,bayId==='FULL'?'full':bayScenario(toCampus(trip))));
   if (a==='arriveDoor' && current.stage==='room') {
     trip={...trip,status:'done'}; writeStore(); render({jump:true});
   }

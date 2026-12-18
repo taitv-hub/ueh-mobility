@@ -202,7 +202,7 @@ function renderCampusASvg(room, nav, viewFloor, threeD) {
       ${poly}
       ${coresSvg}
       <text x="${tx(26)}" y="314" text-anchor="middle" font-size="10.5" font-weight="600" fill="#00464f">CỔNG 59C NGUYỄN ĐÌNH CHIỂU ↓</text>
-      <text transform="translate(15 ${ty(24)}) rotate(-90)" text-anchor="middle" font-size="10" font-weight="600" fill="#00464f">← CỔNG 17 PHẠM NGỌC THẠCH · A-P1</text>
+      <text transform="translate(15 ${ty(24)}) rotate(-90)" text-anchor="middle" font-size="10" font-weight="600" fill="#00464f">← CỔNG 17 PHẠM NGỌC THẠCH</text>
     </g>
   </svg>`;
 }

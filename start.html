@@ -9,6 +9,7 @@
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
  <link rel="stylesheet" href="./start.css?v=20261217-campus-link">
+ <link rel="stylesheet" href="./ebike-viewer.css?v=20261218-ebike">
  <link rel="stylesheet" href="./language.css?v=20261217-campus-link">
  <script type="module" src="./src/i18n.js?v=20261217-campus-link"></script>
  <script type="module" src="./src/start.js?v=20261217-campus-link"></script>
@@ -23,7 +24,6 @@
 
     <h1 id="intro-title" tabindex="-1" data-text="introTitle">Campus Link</h1>
     <p data-text="introCopy">Tra cứu chuyến đi và chỉ đường đến phòng học.</p>
-    <div class="on-mini-route" aria-hidden="true"><span>A</span><i></i><svg viewBox="0 0 24 24"><path d="m8 10 4-4 4 4M12 6v11" /></svg><i></i><span>E</span></div>
    </div>
    <div class="on-stage">
     <p class="on-step" data-text="step1">Bước 1 / 2</p>
@@ -43,6 +43,17 @@
   <section id="route-setup" aria-labelledby="route-title" hidden>
    <button type="button" class="on-back" id="change-mode"><span aria-hidden="true">‹</span><span data-text="changeMode">Đổi phương tiện</span></button>
    <div class="on-route-head"><p class="on-step" data-text="step2">Bước 2 / 2</p><span id="mode-badge"></span></div>
+   <section id="ebike-intro" class="ebike-intro" hidden aria-labelledby="ebike-intro-title">
+    <div id="ebike-viewer-host" class="ebike-viewer-host">
+     <div class="ebv-stage">
+      <img class="ebv-poster" src="./assets/previews/ebike.png" alt="Xe đạp điện Campus Link có giá đỡ điện thoại trên ghi-đông">
+     </div>
+    </div>
+    <div class="ebike-intro-body">
+     <h2 id="ebike-intro-title" data-text="bikeIntroTitle">Xe đạp điện Campus Link</h2>
+     <button type="button" id="choose-bike-origin" class="ebike-intro-btn" data-text="chooseBikeOrigin">Chọn điểm xuất phát</button>
+    </div>
+   </section>
    <h1 id="route-title" tabindex="-1" data-text="routeTitle">Chọn hành trình</h1>
    <p class="on-route-copy" data-text="routeCopy">Chọn điểm đi và phòng đến ở cơ sở còn lại.</p>
    <form id="route-form" class="on-form">

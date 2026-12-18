@@ -17,3 +17,10 @@
   - Leaflet, Three.js (r128), jsQR, qrcode-generator — giấy phép lưu tại thư mục `vendor/`.
 
 - Logo UEH University trong đoạn mở đầu: [UEH](https://www.ueh.edu.vn/images/ueh-logo.jpg) · [Hệ thống nhận diện UEH](https://www.ueh.edu.vn/he-thong-nhan-dien-ueh/), ảnh gốc lưu cục bộ cho bản mô phỏng độc lập.
+
+## E-bike asset update (18 December 2026)
+
+- `assets/models/campus-link-ebike.glb` (107,372 bytes,4,882 triangles) and `assets/previews/ebike.png` were authored for Campus Link using the included procedural Blender script `tools/build-campus-bike.py`. Original geometry/materials; no downloaded commercial mesh/texture, TIER logo/decal, or UEH fleet claim.
+- Shape reference only: https://3dmodels.org/vi/3d-models/tier-electric-bike-2022/#360view . The reference model is not included or redistributed.
+- The phone texture is rendered from the same locally cached OpenStreetMap corridor and selected route as Campus Link's map (ODbL attribution retained). It is not a live GPS feed.
+- The E courtyard15-space layout is a design requirement; A off-campus racks/gate are a proposal aligned with the existing M01 yard/entrance gap at3Công trường Quốc Tế, not a surveyed parking installation. A design range25–30 remains unconfirmed. Internal25-space fixtures and bike counts are local simulations, not operating inventory. Gate/rack and connecting walking/cycling segments need site verification.

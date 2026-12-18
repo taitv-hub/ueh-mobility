@@ -1,3 +1,4 @@
+import { bayLayouts } from './bay-layout.js';
 // Dữ liệu trạm công bố UEH; phòng Cơ sở A đối chiếu mặt bằng PDF 2025 (01..05 PNG) + campus_geometry.json;
 // phòng Cơ sở E đối chiếu dữ liệu wayfinding Tech-Convergence-Hub (floor-rooms.ts / room-catalogue.ts).
 // Thời gian, vị trí xe đang chạy, mật độ giao thông và đoạn đi bộ ngoài cổng là dữ liệu mô phỏng.
@@ -269,11 +270,11 @@ export const parking = {
   A: {
     id: 'A-P1',
     name: 'Bãi xe đạp điện A-P1',
-    shortAddress: '17 Phạm Ngọc Thạch',
-    vehicle: 'Cổng xe bãi A-P1 (17 Phạm Ngọc Thạch)',
-    pedestrian: 'Lối đi bộ hiên Phạm Ngọc Thạch',
+    shortAddress: 'Khuôn viên 3 Công trường Quốc Tế',
+    vehicle: 'Lối bãi A-P1 · 3 Công trường Quốc Tế (chưa xác nhận)',
+    pedestrian: 'Vỉa hè Phạm Ngọc Thạch về cổng 17',
     lobby: 'Sảnh 1 Cơ sở A',
-    lonLat: [106.69521, 10.78309],
+    lonLat: bayLayouts.A.lonLat,
   },
   E: {
     id: 'E-P1',
@@ -282,7 +283,7 @@ export const parking = {
     vehicle: 'Cổng xe bãi E-P1 (54 Nguyễn Văn Thủ)',
     pedestrian: 'Cổng đi bộ 54 Nguyễn Văn Thủ',
     lobby: 'Sảnh công nghệ tương tác Tầng trệt E',
-    lonLat: [106.69888, 10.7898],
+    lonLat: bayLayouts.E.lonLat,
   },
 };
 
