@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07565c">
+  <title>Ví | Campus Link</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="./account.css?v=20261218-account">
+  <link rel="stylesheet" href="./language.css?v=20261217-campus-link">
+  <script type="module" src="./src/i18n.js?v=20261217-campus-link"></script>
+  <script type="module" src="./src/account-app.js?v=20261218-account"></script>
+</head>
+<body data-account-page="wallet">
+  <header class="acc-nav">
+    <div class="acc-width acc-bar">
+      <a class="acc-logo" href="./" data-no-translate>Campus Link</a>
+      <div class="trip-nav-links" data-no-translate>
+        <button type="button" id="account-logout" class="acc-logout" data-copy="logout">Đăng xuất</button>
+      </div>
+    </div>
+    <nav class="acc-width acc-subnav" aria-label="Điều hướng" data-no-translate>
+      <a href="./start.html" data-page="start" data-copy="navStart">Chuyến mới</a>
+      <a href="./my-trips.html" data-page="trips" data-copy="navTrips">Chuyến đi</a>
+      <a href="./wallet.html" data-page="wallet" aria-current="page" data-copy="navWallet">Ví</a>
+    </nav>
+  </header>
+
+  <main id="account-main" class="acc-width acc-main" data-no-translate>
+    <div class="acc-head">
+      <h1 data-copy="walletTitle">Ví</h1>
+    </div>
+
+    <p id="account-status" class="acc-status" role="status" aria-live="polite"></p>
+
+    <section class="acc-balance-card" aria-labelledby="balance-label">
+      <span id="balance-label" class="acc-balance-label" data-copy="balanceLabel">Số dư</span>
+      <output id="wallet-balance" class="acc-balance">—</output>
+    </section>
+
+    <section class="acc-card" aria-labelledby="topup-amount-label">
+      <label id="topup-amount-label" class="acc-label" for="wallet-amount">
+        <span data-copy="amountLabel">Số tiền</span>
+        <select id="wallet-amount" name="amount">
+          <option value="20000">20.000 VND</option>
+          <option value="50000">50.000 VND</option>
+          <option value="100000">100.000 VND</option>
+        </select>
+      </label>
+      <button type="button" id="wallet-topup" class="acc-primary" data-copy="topupAction">Thêm số dư</button>
+      <p class="acc-note" data-copy="noPaymentNote">Không phát sinh thanh toán.</p>
+    </section>
+
+    <section class="acc-section" aria-labelledby="wallet-history-heading">
+      <h2 id="wallet-history-heading" data-copy="walletHistoryHeading">Lịch sử ví</h2>
+      <div id="wallet-events" class="acc-stack"></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -168,7 +168,7 @@ if (typeof document !== 'undefined') {
     const link = event.target.closest('a[href]');
     if (!link || link.getAttribute('href').startsWith('#')) return;
     const url = new URL(link.href,location.href);
-    if (url.origin === location.origin && (url.pathname.endsWith('/') || /\/(index|start|trip|phone|intro)\.html$/.test(url.pathname))) {
+    if (url.origin === location.origin && (url.pathname.endsWith('/') || /\/(index|start|trip|phone|intro|account|my-trips|wallet)\.html$/.test(url.pathname))) {
       url.searchParams.set('lang',language);
       link.href = url.href;
     }

@@ -1,3 +1,4 @@
+import { finishLocalTrip } from './account-core.js';
 import { showSeatChoice } from './seat-cabin.js?v=20261217-campus-link';
 import { renderTripView, eta } from './trip-view.js?v=20261217-campus-link';
 import { mountJourneyHelp } from './help-tour.js?v=20261217-campus-link';
@@ -354,7 +355,9 @@ function handle(a,v='') {
   if (a==='unlock') return commit(unlock(trip,$('#vehicleCode').value,Date.now(),bayScenario(fromCampus(trip))));
   if (a==='return') return commit(dock(trip,bayId==='FULL'?parking[toCampus(trip)].id:$('#lot').value,bayId==='FULL'?'full':bayScenario(toCampus(trip))));
   if (a==='arriveDoor' && current.stage==='room') {
-    trip={...trip,status:'done'}; writeStore(); render({jump:true});
+    const completed={...trip,status:'done'};
+    if(!preview&&!finishLocalTrip(completed).ok){notice=errors.storage;render();return;}
+    trip=completed; writeStore(); render({jump:true});
   }
 }
 

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07565c">
+  <title>Đăng nhập | Campus Link</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="./account.css?v=20261218-account">
+  <link rel="stylesheet" href="./language.css?v=20261217-campus-link">
+  <script type="module" src="./src/i18n.js?v=20261217-campus-link"></script>
+  <script type="module" src="./src/account-app.js?v=20261218-account"></script>
+</head>
+<body data-account-page="login">
+  <header class="acc-nav">
+    <div class="acc-width acc-bar">
+      <a class="acc-logo" href="./" data-no-translate>Campus Link</a>
+      <div class="trip-nav-links" data-no-translate>
+        <button type="button" id="account-logout" class="acc-logout" data-copy="logout">Đăng xuất</button>
+      </div>
+    </div>
+    <nav class="acc-width acc-subnav" aria-label="Điều hướng" data-no-translate>
+      <a href="./start.html" data-page="start" data-copy="navStart">Chuyến mới</a>
+      <a href="./my-trips.html" data-page="trips" data-copy="navTrips">Chuyến đi</a>
+      <a href="./wallet.html" data-page="wallet" data-copy="navWallet">Ví</a>
+    </nav>
+  </header>
+
+  <main id="account-main" class="acc-width acc-main" data-no-translate>
+    <div class="acc-head">
+      <h1 data-copy="loginTitle">Đăng nhập</h1>
+    </div>
+
+    <p id="account-status" class="acc-status" role="status" aria-live="polite"></p>
+
+    <section class="acc-card" aria-label="UEH">
+      <button type="button" id="ueh-signin" class="acc-btn-disabled" disabled aria-disabled="true" data-copy="uehSignInDisabled">Đăng nhập UEH chưa khả dụng</button>
+      <p class="acc-note" data-copy="uehAuthNote">Chưa kết nối xác thực UEH.</p>
+    </section>
+
+    <section class="acc-card" aria-labelledby="role-select-label">
+      <label id="role-select-label" class="acc-label" for="account-role">
+        <span data-copy="roleLabel">Hồ sơ trên thiết bị</span>
+        <select id="account-role" name="role">
+          <option value="student" data-copy="roleStudent">Sinh viên</option>
+          <option value="staff" data-copy="roleStaff">Nhân viên</option>
+        </select>
+      </label>
+      <button type="button" id="account-continue" class="acc-primary" data-copy="continueAction">Tiếp tục</button>
+      <p class="acc-note" data-copy="localStorageNote">Hồ sơ chỉ lưu trên thiết bị này.</p>
+    </section>
+
+    <a class="acc-plain-link" href="./" data-copy="backLanding">Trang chủ Campus Link</a>
+  </main>
+</body>
+</html>
